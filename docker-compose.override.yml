@@ -1,0 +1,141 @@
+services:
+    # Extend the shared PHP service for local development
+    app:
+        volumes:
+            - ${PATH_TO_CODE:-./src}:/var/www/html
+        ports:
+            - ${HTTP_ON_HOST:-8080}:80
+        depends_on:
+            - mongodb
+
+
+    # Local development database
+    mongodb:
+        image: mongodb/mongodb-atlas-local:${MONGO_VERSION:?Set MONGO_VERSION in .env}
+        hostname: mongodb
+        restart: unless-stopped
+        ports:
+            - ${MONGO_ON_HOST:-27017}:27017
+        volumes:
+            - mongodb_data:/data/db
+            - mongodb_configdb:/data/configdb
+            - mongodb_mongot:/data/mongot
+        ulimits:
+            nofile:
+                soft: 64000
+                hard: 64000
+        environment:
+            MONGODB_INITDB_ROOT_USERNAME: ${MONGO_USERNAME:?Set MONGO_USERNAME in .env}
+            MONGODB_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:?Set MONGO_PASSWORD in .env}
+            DO_NOT_TRACK: "1"
+        networks:
+            - app_network
+
+
+    # Vite development server for hot module replacement (HMR)
+    vite:
+        build:
+            context: .
+            dockerfile: ./docker/php.dockerfile
+            args:
+                PHP_VERSION: ${PHP_VERSION:?Set PHP_VERSION in .env}
+                PIE_VERSION: ${PIE_VERSION:?Set PIE_VERSION in .env}
+                MONGODB_EXTENSION_VERSION: ${MONGODB_EXTENSION_VERSION:?Set MONGODB_EXTENSION in .env}
+                NODE_VERSION: ${NODE_VERSION:?Set NODE_VERSION in .env}
+        user: laravel
+        ports:
+            - ${VITE_ON_HOST:-5173}:5173
+        volumes:
+            - ${PATH_TO_CODE:-./src}:/var/www/html
+        working_dir: /var/www/html
+        entrypoint: ["npm"]
+        command: ["run", "dev"]
+        depends_on:
+            - app
+        networks:
+            - app_network
+
+
+    # Development tools: invoke them on demand
+    composer:
+        build:
+            context: .
+            dockerfile: ./docker/php.dockerfile
+            args:
+                PHP_VERSION: ${PHP_VERSION:?Set PHP_VERSION in .env}
+                PIE_VERSION: ${PIE_VERSION:?Set PIE_VERSION in .env}
+                MONGODB_EXTENSION_VERSION: ${MONGODB_EXTENSION_VERSION:?Set MONGODB_EXTENSION in .env}
+                NODE_VERSION: ${NODE_VERSION:?Set NODE_VERSION in .env}
+        user: laravel
+        profiles:
+            - tools
+        volumes:
+            - ${PATH_TO_CODE:-./src}:/var/www/html
+        working_dir: /var/www/html
+        entrypoint: ["php", "/usr/local/bin/composer"]
+        networks:
+            - app_network
+
+
+    artisan:
+        build:
+            context: .
+            dockerfile: ./docker/php.dockerfile
+            args:
+                PHP_VERSION: ${PHP_VERSION:?Set PHP_VERSION in .env}
+                PIE_VERSION: ${PIE_VERSION:?Set PIE_VERSION in .env}
+                MONGODB_EXTENSION_VERSION: ${MONGODB_EXTENSION_VERSION:?Set MONGODB_EXTENSION in .env}
+                NODE_VERSION: ${NODE_VERSION:?Set NODE_VERSION in .env}
+        user: laravel
+        profiles:
+            - tools
+        volumes:
+            - ${PATH_TO_CODE:-./src}:/var/www/html
+        working_dir: /var/www/html
+        entrypoint: ["php", "artisan"]
+        networks:
+            - app_network
+
+
+    npm:
+        build:
+            context: .
+            dockerfile: ./docker/php.dockerfile
+            args:
+                PHP_VERSION: ${PHP_VERSION:?Set PHP_VERSION in .env}
+                PIE_VERSION: ${PIE_VERSION:?Set PIE_VERSION in .env}
+                MONGODB_EXTENSION_VERSION: ${MONGODB_EXTENSION_VERSION:?Set MONGODB_EXTENSION in .env}
+                NODE_VERSION: ${NODE_VERSION:?Set NODE_VERSION in .env}
+        user: laravel
+        profiles:
+            - tools
+        volumes:
+            - ${PATH_TO_CODE:-./src}:/var/www/html
+        working_dir: /var/www/html
+        entrypoint: ["npm"]
+        networks:
+            - app_network
+
+
+    # Local readiness notification
+    sonar:
+        build:
+            context: .
+            dockerfile: ./docker/sonar.dockerfile
+            args:
+                PYTHON_VERSION: ${PYTHON_VERSION:?Set PYTHON_VERSION in .env}
+        environment:
+            SONAR_TARGET_URL: http://app:80
+            SONAR_LOCAL_URL: http://localhost:${HTTP_ON_HOST:-8080}
+            SONAR_CHECK_INTERVAL: 5
+            SONAR_REQUEST_TIMEOUT: 3
+        depends_on:
+            - app
+        networks:
+            - app_network
+
+
+volumes:
+    mongodb_data:
+    mongodb_configdb:
+    mongodb_mongot:

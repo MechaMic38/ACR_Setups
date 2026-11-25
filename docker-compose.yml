@@ -1,0 +1,20 @@
+name: ${COMPOSE_PROJECT_NAME:-acr_setups}
+
+services:
+    app:
+        build:
+            context: .
+            dockerfile: ./docker/php.dockerfile
+            args:
+                PHP_VERSION: ${PHP_VERSION:?Set PHP_VERSION in .env}
+                PIE_VERSION: ${PIE_VERSION:?Set PIE_VERSION in .env}
+                MONGODB_EXTENSION_VERSION: ${MONGODB_EXTENSION_VERSION:?Set MONGODB_EXTENSION in .env}
+                NODE_VERSION: ${NODE_VERSION:?Set NODE_VERSION in .env}
+        working_dir: /var/www/html
+        networks:
+            - app_network
+
+
+networks:
+    app_network:
+        driver: bridge
