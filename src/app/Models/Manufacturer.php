@@ -1,0 +1,36 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use MongoDB\Laravel\Eloquent\Model;
+use MongoDB\Laravel\Relations\HasMany;
+
+/**
+ * Eloquent model for manufacturers.
+ *
+ * @property int $id The unique identifier for the manufacturer.
+ * @property string $name The name of the manufacturer.
+ * @property string $img_path The path to the manufacturer image in the storage.
+ */
+#[Table(name: 'manufacturers')]
+#[Fillable([
+    'name',
+    'img_path',
+])]
+class Manufacturer extends Model
+{
+    /**
+     * The path to the storage folder for category images.
+     */
+    public const STORAGE_IMG_PATH = 'images/manufacturers';
+
+    /**
+     * Get the vehicles associated with the manufacturer.
+     */
+    public function vehicles(): HasMany
+    {
+        return $this->hasMany(Vehicle::class);
+    }
+}
