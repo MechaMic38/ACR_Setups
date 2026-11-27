@@ -16,4 +16,13 @@ class GameVersionController extends Controller
     {
         return new GameVersionResource($gameVersion);
     }
+
+    /**
+     * Get the current game version
+     */
+    public function current(Request $request)
+    {
+        $version = GameVersion::where('is_current', true)->firstOrFail();
+        return new GameVersionResource($version);
+    }
 }

@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\SetupBlueprint;
 use App\Models\Vehicle;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -34,18 +35,13 @@ class VehicleSeeder extends Seeder
             $item['category_id'] = (string) $item['category_id'];
             $item['manufacturer_id'] = (string) $item['manufacturer_id'];
 
-            // Seed the setup blueprint
-            $this->call(
-                SetupBlueprintSeeder::class,
-                parameters: [
-                    'vehicleId' => $item['_id'],
-                    'setupBlueprintPath' => $item['setup_blueprint_path']
-                ]
+            // Seed the setup blueprint file
+            $setupBlueprintId = $this->seedSetupBlueprint(
+                $item['_id'],
+                $item['setup_blueprint_path']
             );
-            // Remove the setup blueprint path from the item to avoid storing it in the database,
-            // and add the setup blueprint ID instead
+            $item['setup_blueprint_id'] = $setupBlueprintId;
             unset($item['setup_blueprint_path']);
-            $item['setup_blueprint_id'] = $item['_id'];
 
             // Insert the item into the database
             $vehicle = Vehicle::create($item);
@@ -69,5 +65,26 @@ class VehicleSeeder extends Seeder
                 'img_path' => $imgPath,
             ]);
         }
+    }
+
+    /**
+     * Seed the setup blueprint.
+     *
+     * @param string $vehicleId The ID of the vehicle.
+     * @param string $setupBlueprintPath The path to the setup blueprint JSON file.
+     * @return string The ID of the created setup blueprint.
+     */
+    private function seedSetupBlueprint(string $vehicleId, string $setupBlueprintPath): string
+    {
+        // Load from JSON file
+        $jsonPath = database_path('seeders/assets/json' . '/' . $setupBlueprintPath);
+        $json = File::get($jsonPath);
+        $data = json_decode($json, true);
+
+        $data['vehicle_id'] = $vehicleId;
+
+        // Insert the setup blueprint into the database and return the ID
+        $setupBlueprint = SetupBlueprint::create($data);
+        return $setupBlueprint->id;
     }
 }

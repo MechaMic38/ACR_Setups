@@ -21,6 +21,7 @@ use MongoDB\Laravel\Eloquent\Model;
 #[Table(name: 'locations')]
 #[Fillable([
     'name',
+    'description',
     'country',
     'surface_type',
     'tire_compound_ids',

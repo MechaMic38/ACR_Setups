@@ -19,6 +19,7 @@ use MongoDB\Laravel\Relations\BelongsTo;
     'vehicle_id',
     'valid_from',
     'valid_until',
+    'hash',
 ])]
 class SetupBlueprint extends Model
 {

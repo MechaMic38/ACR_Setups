@@ -31,6 +31,7 @@ Route::get('/categories', [CategoryController::class, 'index'])->name('api.categ
 Route::get('/categories/{category}', [CategoryController::class, 'show'])->name('api.categories.show');
 
 // Game Versions
+Route::get('/game-versions/current', [GameVersionController::class, 'current'])->name('api.game-versions.current');
 Route::get('/game-versions/{gameVersion}', [GameVersionController::class, 'show'])->name('api.game-versions.show');
 
 // Locations
@@ -45,6 +46,7 @@ Route::get('/manufacturers/{manufacturer}', [ManufacturerController::class, 'sho
 Route::get('/setup-blueprints/{setupBlueprint}', [SetupBlueprintController::class, 'show'])->name('api.setup-blueprints.show');
 
 // Setup Definitions
+Route::get('/setup-definitions/current', [SetupDefinitionController::class, 'current'])->name('api.setup-definitions.current');
 Route::get('/setup-definitions/{setupDefinition}', [SetupDefinitionController::class, 'show'])->name('api.setup-definitions.show');
 
 // Tires
