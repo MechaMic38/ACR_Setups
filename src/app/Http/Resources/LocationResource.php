@@ -21,7 +21,7 @@ class LocationResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'surfaceType' => $this->surface_type,
-            'tireCompounds' => $this->tire_compounds,
+            'tireCompoundIds' => $this->tire_compound_ids,
             'imgBannerPath' => Storage::disk('public')->url($this->img_banner_path),
             'imgBgPath' => Storage::disk('public')->url($this->img_bg_path)
         ];

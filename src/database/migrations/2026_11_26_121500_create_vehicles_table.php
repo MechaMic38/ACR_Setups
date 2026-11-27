@@ -14,15 +14,16 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('categories', function (Blueprint $collection) {
-            $collection->index('name');
+            // No action needed here, just creating the collection
         });
 
         Schema::create('manufacturers', function (Blueprint $collection) {
-            $collection->index('name');
+            // No action needed here, just creating the collection
         });
 
         Schema::create('vehicles', function (Blueprint $collection) {
-            $collection->index('name');
+            $collection->index('category_id');
+            $collection->index('manufacturer_id');
         });
     }
 

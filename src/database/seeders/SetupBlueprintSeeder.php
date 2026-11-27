@@ -14,10 +14,10 @@ class SetupBlueprintSeeder extends Seeder
     /**
      * Run the database seeds.
      */
-    public function run(string $vehicleId, string $setupPresetsPath): void
+    public function run(string $vehicleId, string $setupBlueprintPath): void
     {
         // Load from JSON file
-        $jsonPath = database_path('seeders/assets/json' . '/' . $setupPresetsPath);
+        $jsonPath = database_path('seeders/assets/json' . '/' . $setupBlueprintPath);
         $json = File::get($jsonPath);
         $data = json_decode($json, true);
 

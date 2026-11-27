@@ -14,15 +14,11 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('cache', function (Blueprint $collection) {
-            $collection->string('key')->primary();
-            $collection->mediumText('value');
-            $collection->bigInteger('expiration')->index();
+            $collection->index('expiration');
         });
 
         Schema::create('cache_locks', function (Blueprint $collection) {
-            $collection->string('key')->primary();
-            $collection->string('owner');
-            $collection->bigInteger('expiration')->index();
+            $collection->index('expiration');
         });
     }
 

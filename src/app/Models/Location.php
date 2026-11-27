@@ -23,7 +23,7 @@ use MongoDB\Laravel\Eloquent\Model;
     'name',
     'country',
     'surface_type',
-    'tyre_compounds',
+    'tire_compound_ids',
     'img_bg_path',
     'img_banner_path',
 ])]

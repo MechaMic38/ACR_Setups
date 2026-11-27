@@ -39,9 +39,13 @@ class VehicleSeeder extends Seeder
                 SetupBlueprintSeeder::class,
                 parameters: [
                     'vehicleId' => $item['_id'],
-                    'setupPresetsPath' => $item['setup_presets_path']
+                    'setupBlueprintPath' => $item['setup_blueprint_path']
                 ]
             );
+            // Remove the setup blueprint path from the item to avoid storing it in the database,
+            // and add the setup blueprint ID instead
+            unset($item['setup_blueprint_path']);
+            $item['setup_blueprint_id'] = $item['_id'];
 
             // Insert the item into the database
             $vehicle = Vehicle::create($item);

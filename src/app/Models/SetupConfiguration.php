@@ -15,6 +15,7 @@ use MongoDB\Laravel\Relations\BelongsTo;
  */
 #[Table(name: 'setup_configurations')]
 #[Fillable([
+    'tires',
     'settings',
 ])]
 class SetupConfiguration extends Model

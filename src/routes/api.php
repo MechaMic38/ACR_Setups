@@ -3,8 +3,11 @@
 use App\Enums\UserRole;
 use App\Http\Controllers\Api\AuthTokenController;
 use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\GameVersionController;
 use App\Http\Controllers\Api\LocationController;
 use App\Http\Controllers\Api\ManufacturerController;
+use App\Http\Controllers\Api\SetupBlueprintController;
+use App\Http\Controllers\Api\SetupDefinitionController;
 use App\Http\Controllers\Api\TireController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\VehicleController;
@@ -27,6 +30,9 @@ Route::post('/register', [AuthTokenController::class, 'register'])->name('api.au
 Route::get('/categories', [CategoryController::class, 'index'])->name('api.categories.index');
 Route::get('/categories/{category}', [CategoryController::class, 'show'])->name('api.categories.show');
 
+// Game Versions
+Route::get('/game-versions/{gameVersion}', [GameVersionController::class, 'show'])->name('api.game-versions.show');
+
 // Locations
 Route::get('/locations', [LocationController::class, 'index'])->name('api.locations.index');
 Route::get('/locations/{location}', [LocationController::class, 'show'])->name('api.locations.show');
@@ -35,13 +41,19 @@ Route::get('/locations/{location}', [LocationController::class, 'show'])->name('
 Route::get('/manufacturers', [ManufacturerController::class, 'index'])->name('api.manufacturers.index');
 Route::get('/manufacturers/{manufacturer}', [ManufacturerController::class, 'show'])->name('api.manufacturers.show');
 
-// Vehicles
-Route::get('/vehicles', [VehicleController::class, 'index'])->name('api.vehicles.index');
-Route::get('/vehicles/{vehicle}', [VehicleController::class, 'show'])->name('api.vehicles.show');
+// Setup Blueprints
+Route::get('/setup-blueprints/{setupBlueprint}', [SetupBlueprintController::class, 'show'])->name('api.setup-blueprints.show');
+
+// Setup Definitions
+Route::get('/setup-definitions/{setupDefinition}', [SetupDefinitionController::class, 'show'])->name('api.setup-definitions.show');
 
 // Tires
 Route::get('/tires', [TireController::class, 'index'])->name('api.tires.index');
 Route::get('/tires/{tire}', [TireController::class, 'show'])->name('api.tires.show');
+
+// Vehicles
+Route::get('/vehicles', [VehicleController::class, 'index'])->name('api.vehicles.index');
+Route::get('/vehicles/{vehicle}', [VehicleController::class, 'show'])->name('api.vehicles.show');
 
 /*
 |--------------------------------------------------------------------------

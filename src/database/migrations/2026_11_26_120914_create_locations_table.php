@@ -14,11 +14,12 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('tires', function (Blueprint $collection) {
-            $collection->index('name');
+            // No action needed here
         });
 
         Schema::create('locations', function (Blueprint $collection) {
-            $collection->index('name');
+            $collection->index('country');
+            $collection->index('surface_type');
         });
     }
 

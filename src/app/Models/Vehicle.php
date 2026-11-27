@@ -22,6 +22,7 @@ use MongoDB\Laravel\Relations\HasOne;
     'name',
     'category_id',
     'manufacturer_id',
+    'setup_blueprint_id',
     'img_path'
 ])]
 class Vehicle extends Model
@@ -52,6 +53,6 @@ class Vehicle extends Model
      */
     public function setupBlueprint(): HasOne
     {
-        return $this->hasOne(SetupBlueprint::class, '_id', '_id');
+        return $this->hasOne(SetupBlueprint::class);
     }
 }

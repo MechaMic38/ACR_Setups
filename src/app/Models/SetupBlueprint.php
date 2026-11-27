@@ -16,6 +16,9 @@ use MongoDB\Laravel\Relations\BelongsTo;
 #[Table(name: 'setup_blueprints')]
 #[Fillable([
     'settings',
+    'vehicle_id',
+    'valid_from',
+    'valid_until',
 ])]
 class SetupBlueprint extends Model
 {
@@ -24,6 +27,6 @@ class SetupBlueprint extends Model
      */
     public function vehicle(): BelongsTo
     {
-        return $this->belongsTo(Vehicle::class, '_id');
+        return $this->belongsTo(Vehicle::class);
     }
 }

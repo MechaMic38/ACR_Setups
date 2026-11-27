@@ -14,23 +14,34 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('setup_definitions', function (Blueprint $collection) {
-            $collection->id();
-            $collection->timestamps();
+            // No action needed here, just creating the collection
         });
 
         Schema::create('setup_blueprints', function (Blueprint $collection) {
-            $collection->id();
-            $collection->timestamps();
+            $collection->unique(['vehicle_id' => 1, 'valid_from' => 1]);
+            $collection->index(['vehicle_id' => 1, 'valid_until' => 1]);
         });
 
         Schema::create('setup_configurations', function (Blueprint $collection) {
-            $collection->id();
-            $collection->timestamps();
+            // No action needed here, just creating the collection
         });
 
         Schema::create('setups', function (Blueprint $collection) {
-            $collection->id();
-            $collection->timestamps();
+            // Main browse: setups for a vehicle at a location, newest first
+            $collection->index([
+                'vehicle_id' => 1,
+                'location_id' => 1,
+                'created_at' => -1,
+            ]);
+
+            // "My setups"
+            $collection->index([
+                'user_id' => 1,
+                'created_at' => -1,
+            ]);
+
+            // Finding setups tied to a given blueprint (outdated checks on release)
+            $collection->index('setup_blueprint_id');
         });
     }
 

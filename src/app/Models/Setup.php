@@ -22,13 +22,25 @@ use MongoDB\Laravel\Relations\HasOne;
 #[Table(name: 'setups')]
 #[Fillable([
     'surface_condition',
+    'needs_revision',
     'location_id',
     'vehicle_id',
     'config_id',
     'user_id',
+    'game_version_id',
+    'setup_blueprint_id',
 ])]
 class Setup extends Model
 {
+    /**
+     * The model's default values for attributes.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'needs_revision' => false,
+    ];
+
     /**
      * Get the attributes that should be cast.
      *
@@ -71,5 +83,21 @@ class Setup extends Model
     public function configuration(): HasOne
     {
         return $this->hasOne(SetupConfiguration::class, '_id', '_id');
+    }
+
+    /**
+     * Get the setup blueprint associated with the setup.
+     */
+    public function setupBlueprint(): BelongsTo
+    {
+        return $this->belongsTo(SetupBlueprint::class);
+    }
+
+    /**
+     * Get the game version associated with the setup.
+     */
+    public function gameVersion(): BelongsTo
+    {
+        return $this->belongsTo(GameVersion::class);
     }
 }
