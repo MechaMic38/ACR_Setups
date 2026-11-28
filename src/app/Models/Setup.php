@@ -28,7 +28,7 @@ use MongoDB\Laravel\Relations\HasOne;
     'config_id',
     'user_id',
     'game_version_id',
-    'setup_blueprint_id',
+    'blueprint_id',
 ])]
 class Setup extends Model
 {
@@ -50,6 +50,7 @@ class Setup extends Model
     {
         return [
             'surface_condition' => SurfaceConditionEnum::class,
+            'needs_revision' => 'boolean',
         ];
     }
 
@@ -88,9 +89,9 @@ class Setup extends Model
     /**
      * Get the setup blueprint associated with the setup.
      */
-    public function setupBlueprint(): BelongsTo
+    public function blueprint(): BelongsTo
     {
-        return $this->belongsTo(SetupBlueprint::class);
+        return $this->belongsTo(SetupBlueprint::class, 'blueprint_id');
     }
 
     /**

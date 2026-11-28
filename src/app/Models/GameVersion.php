@@ -18,6 +18,18 @@ use MongoDB\Laravel\Relations\BelongsTo;
 class GameVersion extends Model
 {
     /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'is_current' => 'boolean',
+        ];
+    }
+
+    /**
      * Get the setup definition associated with the game version
      */
     public function setupDefinition(): BelongsTo

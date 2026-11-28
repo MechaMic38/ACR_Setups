@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -20,7 +21,7 @@ class GameVersionResource extends JsonResource
             'id' => $this->id,
             'number' => $this->number,
             'name' => $this->name,
-            'releasedAt' => $this->released_at,
+            'releasedAt' => Carbon::parse($this->released_at)->toDateTimeLocalString(),
             'setupDefinitionId' => $this->setup_definition_id,
             'isCurrent' => $this->is_current,
         ];

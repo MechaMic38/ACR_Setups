@@ -6,7 +6,11 @@ use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\GameVersionController;
 use App\Http\Controllers\Api\LocationController;
 use App\Http\Controllers\Api\ManufacturerController;
+use App\Http\Controllers\Api\PasswordController;
+use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\SetupBlueprintController;
+use App\Http\Controllers\Api\SetupConfigurationController;
+use App\Http\Controllers\Api\SetupController;
 use App\Http\Controllers\Api\SetupDefinitionController;
 use App\Http\Controllers\Api\TireController;
 use App\Http\Controllers\Api\UserController;
@@ -42,8 +46,15 @@ Route::get('/locations/{location}', [LocationController::class, 'show'])->name('
 Route::get('/manufacturers', [ManufacturerController::class, 'index'])->name('api.manufacturers.index');
 Route::get('/manufacturers/{manufacturer}', [ManufacturerController::class, 'show'])->name('api.manufacturers.show');
 
+// Setups
+Route::get('/setups', [SetupController::class, 'index'])->name('api.setups.index');
+Route::get('/setups/{setup}', [SetupController::class, 'show'])->name('api.setups.show');
+
 // Setup Blueprints
 Route::get('/setup-blueprints/{setupBlueprint}', [SetupBlueprintController::class, 'show'])->name('api.setup-blueprints.show');
+
+// Setup configurations
+Route::get('/setups/{setup}/configuration', [SetupConfigurationController::class, 'show'])->name('api.setups.configuration.show');
 
 // Setup Definitions
 Route::get('/setup-definitions/current', [SetupDefinitionController::class, 'current'])->name('api.setup-definitions.current');
@@ -68,6 +79,17 @@ Route::get('/vehicles/{vehicle}', [VehicleController::class, 'show'])->name('api
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/logout', [AuthTokenController::class, 'logout'])->name('api.auth.logout');
+
+    // User profile
+    Route::get('/profile', [ProfileController::class, 'show'])->name('api.profile.show');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('api.profile.update');
+    Route::patch('/profile/password', [PasswordController::class, 'update'])->name('api.profile.password.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('api.profile.destroy');
+
+    // Setups
+    Route::post('/setups', [SetupController::class, 'store'])->name('api.setups.store');
+    Route::patch('/setups/{setup}', [SetupController::class, 'update'])->name('api.setups.update');
+    Route::delete('/setups/{setup}', [SetupController::class, 'destroy'])->name('api.setups.destroy');
 });
 
 /*
@@ -84,4 +106,7 @@ Route::middleware(['auth:sanctum', 'role:' . UserRole::ADMIN->value])->group(fun
     // Users
     Route::get('/users', [UserController::class, 'index'])->name('api.users.index');
     Route::get('/users/{user}', [UserController::class, 'show'])->name('api.users.show');
+    Route::post('/users', [UserController::class, 'store'])->name('api.users.store');
+    Route::patch('/users/{user}', [UserController::class, 'update'])->name('api.users.update');
+    Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('api.users.destroy');
 });
