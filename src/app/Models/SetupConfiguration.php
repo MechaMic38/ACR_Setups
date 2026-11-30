@@ -21,6 +21,16 @@ use MongoDB\Laravel\Relations\BelongsTo;
 class SetupConfiguration extends Model
 {
     /**
+     * The positions of the tires in the setup configuration.
+     */
+    public const TIRE_POSITIONS = [
+        'FrontLeft',
+        'FrontRight',
+        'RearLeft',
+        'RearRight',
+    ];
+
+    /**
      * Get the setup associated with the setup configuration.
      */
     public function setup(): BelongsTo
