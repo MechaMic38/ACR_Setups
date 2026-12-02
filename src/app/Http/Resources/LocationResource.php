@@ -20,6 +20,7 @@ class LocationResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
+            'description' => $this->description,
             'surfaceType' => $this->surface_type,
             'tireCompoundIds' => $this->tire_compound_ids,
             'imgBannerPath' => Storage::disk('public')->url($this->img_banner_path),
