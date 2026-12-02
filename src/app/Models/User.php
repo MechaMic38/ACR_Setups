@@ -2,37 +2,62 @@
 
 namespace App\Models;
 
+use App\Enums\UserRole;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Foundation\Auth\User as Authenticatable;
+use MongoDB\Laravel\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
 use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
+use Laravel\Sanctum\HasApiTokens;
+use MongoDB\Laravel\Relations\HasMany;
 
 /**
- * @property int $id
- * @property string $name
- * @property string $email
+ * Eloquent model for users.
+ *
+ * @property int $id The unique identifier for the user.
+ * @property string $username The username of the user.
+ * @property string $email The email address of the user.
+ * @property string $role The role of the user (e.g., admin, user).
  * @property Carbon|null $email_verified_at
- * @property string $password
+ * @property string $password The hashed password of the user.
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
  * @property Carbon|null $two_factor_confirmed_at
  * @property string|null $remember_token
- * @property Carbon|null $created_at
- * @property Carbon|null $updated_at
+ * @property Carbon|null $created_at The timestamp when the user was created.
+ * @property Carbon|null $updated_at The timestamp when the user was last updated.
  */
-#[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
+#[Fillable([
+    'username',
+    'email',
+    'password',
+    'role'
+])]
+#[Hidden([
+    'password',
+    'two_factor_secret',
+    'two_factor_recovery_codes',
+    'remember_token'
+])]
 class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
+    use HasApiTokens, HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
+
+    /**
+     * The default attributes for the model.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'role' => 'user',
+    ];
 
     /**
      * Get the attributes that should be cast.
@@ -45,6 +70,36 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
+            'role' => UserRole::class,
         ];
+    }
+
+    /**
+     * Determine if the user is an administrator.
+     *
+     * @return bool
+     */
+    public function isAdmin(): bool
+    {
+        return $this->role == UserRole::ADMIN;
+    }
+
+    /**
+     * Determine if the user has a given role.
+     *
+     * @param UserRole|string $role
+     * @return bool
+     */
+    public function hasRole($role): bool
+    {
+        return $this->role == $role;
+    }
+
+    /**
+     * Get the setups associated with the user.
+     */
+    public function setups(): HasMany
+    {
+        return $this->hasMany(Setup::class);
     }
 }
