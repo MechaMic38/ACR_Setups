@@ -7,8 +7,9 @@ import * as apiVehicleRoutes from "@/routes/api/vehicles";
 import * as apiVehicleBlueprintRoutes from "@/routes/api/vehicles/blueprint";
 import { Head, Link } from "@inertiajs/react";
 import { useEffect, useState } from "react";
+import { FiChevronLeft, FiRefreshCw, FiSave } from "react-icons/fi";
 
-import UserLayout from "@/layouts/user-layout";
+import SetupEditorLayout from "@/layouts/setup-editor-layout";
 import useAxiosForm from "@/hooks/use-axios-form";
 import type {
     DefinitionGroup,
@@ -27,14 +28,14 @@ import {
     type SetupConfigurationFormData,
 } from "@/lib/setup-configuration";
 import {
+    findFirstBlueprintSettingPath,
     groupHasBlueprintSettings,
 } from "@/components/setup/definition-group-renderer";
 import DefinitionGroupRenderer from "@/components/setup/definition-group-renderer";
+import FormattedDescription from "@/components/setup/formatted-description";
+import SettingInspector from "@/components/setup/setting-inspector";
 import TireConfiguration from "@/components/setup/tire-configuration";
 import SuccessModal from "@/components/modals/success-modal";
-import VehicleCard from "@/components/cards/vehicle-card";
-import LocationCard from "@/components/cards/location-card";
-import ConditionsCard from "@/components/cards/conditions-card";
 
 interface SetupCreationProps {
     location_id: string;
@@ -88,6 +89,7 @@ export default function SetupCreation({
     const [definition, setDefinition] = useState<SetupDefinition | null>(null);
 
     const [activeGroupKey, setActiveGroupKey] = useState<string | null>(null);
+    const [activeSettingPath, setActiveSettingPath] = useState<string | null>(null);
     const [showSuccessModal, setShowSuccessModal] = useState(false);
     const [createdSetupId, setCreatedSetupId] = useState<string | null>(null);
 
@@ -143,6 +145,17 @@ export default function SetupCreation({
         availableGroups[0] ??
         null;
 
+    const firstSettingPath =
+        activeGroup && blueprint
+            ? findFirstBlueprintSettingPath(activeGroup, blueprint)
+            : null;
+
+    // When the selected tab changes, prime the inspector with its first
+    // available setting. Hover/focus subsequently follows the user's position.
+    useEffect(() => {
+        setActiveSettingPath(firstSettingPath);
+    }, [activeGroup?.key, firstSettingPath]);
+
     const changeTire = (position: TirePosition, tireId: string | undefined) => {
         if (!blueprint) return;
 
@@ -180,8 +193,11 @@ export default function SetupCreation({
         }));
     };
 
+    const isLoadingEditor =
+        isProcessingBlueprint || isProcessingDefinition || !blueprint || !definition;
+
     const submitSetup = () => {
-        if (!blueprint || isSaving) return;
+        if (!blueprint || isSaving || isLoadingEditor) return;
 
         postConfiguration(apiSetupRoutes.store.url(), {
             onSuccess: (response) => {
@@ -191,151 +207,165 @@ export default function SetupCreation({
         });
     };
 
-    const isLoadingEditor =
-        isProcessingBlueprint || isProcessingDefinition || !blueprint || !definition;
-
     const formErrorMessages = Object.values(errors ?? {}).filter(Boolean);
+    const activeSetting = activeSettingPath
+        ? definition?.settings[activeSettingPath]
+        : undefined;
+    const activeSettingValue = activeSettingPath
+        ? data.configuration.settings[activeSettingPath]
+        : undefined;
 
     return (
-        <UserLayout>
+        <SetupEditorLayout>
             <Head title="Configure Setup" />
 
-            <div className="border-b border-surfaceContainerHigh bg-surfaceContainer py-8">
-                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                    <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
-                        <div>
+            <div className="min-h-[calc(100dvh-4rem)] bg-surface">
+                <header className="border-b border-surfaceContainerHigh bg-surfaceContainer px-7 py-4">
+                    <div className="flex items-center justify-between gap-6">
+                        <div className="min-w-0">
                             <Link
                                 href={webSetupWizardRoutes.options.url({
                                     query: { location_id, vehicle_id },
                                 })}
-                                className="mb-4 inline-flex items-center text-primary transition hover:text-primary-600"
+                                className="mb-1 inline-flex items-center gap-1 text-xs font-medium text-primary transition hover:text-primary-600"
                             >
-                                <span aria-hidden="true" className="mr-2">←</span>
+                                <FiChevronLeft className="h-3.5 w-3.5" />
                                 Back to options
                             </Link>
-                            <h1 className="text-3xl font-bold text-onSurface">
-                                Configure your setup
-                            </h1>
-                            {vehicle && (
-                                <p className="mt-2 text-sm text-onSurface/65">
-                                    {vehicle.manufacturer.name} {vehicle.name}
-                                </p>
-                            )}
+                            <div className="flex items-baseline gap-3">
+                                <h1 className="text-xl font-bold text-onSurface">
+                                    Configure setup
+                                </h1>
+                                {vehicle && (
+                                    <span className="truncate text-sm text-onSurface/65">
+                                        {vehicle.manufacturer.name} {vehicle.name}
+                                    </span>
+                                )}
+                            </div>
+                            <div className="mt-1 flex items-center gap-2 text-xs text-onSurface/55">
+                                {location && <span>{location.name}</span>}
+                                {location && <span aria-hidden="true">·</span>}
+                                <span className="capitalize">{surface_condition}</span>
+                            </div>
                         </div>
 
-                        <div className="flex flex-wrap gap-3">
+                        <div className="flex shrink-0 items-center gap-2">
                             <button
                                 type="button"
                                 onClick={resetConfiguration}
                                 disabled={!blueprint || isSaving}
-                                className="inline-flex items-center rounded-xl border border-primary bg-surface px-5 py-3 font-medium text-primary transition hover:bg-surfaceContainer disabled:cursor-not-allowed disabled:opacity-50"
+                                className="inline-flex items-center gap-2 rounded-xl border border-surfaceContainerHigh bg-surface px-4 py-2.5 text-sm font-medium text-onSurface/75 transition hover:border-primary/40 hover:bg-surfaceContainer disabled:cursor-not-allowed disabled:opacity-50"
                             >
+                                <FiRefreshCw className="h-4 w-4" />
                                 Reset all
                             </button>
                             <button
                                 type="button"
                                 onClick={submitSetup}
                                 disabled={!blueprint || isLoadingEditor || isSaving}
-                                className="inline-flex items-center rounded-xl bg-primary px-6 py-3 font-medium text-surfaceContainer shadow-sm transition hover:bg-primary-600 disabled:cursor-not-allowed disabled:bg-surfaceContainerHigh disabled:text-onSurface/50 disabled:shadow-none"
+                                className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-surfaceContainer shadow-sm transition hover:bg-primary-600 disabled:cursor-not-allowed disabled:bg-surfaceContainerHigh disabled:text-onSurface/50 disabled:shadow-none"
                             >
+                                <FiSave className="h-4 w-4" />
                                 {isSaving ? "Saving…" : "Save setup"}
                             </button>
                         </div>
                     </div>
-                </div>
-            </div>
+                </header>
 
-            <main className="bg-surface py-8">
-                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                    <div className="grid grid-cols-1 gap-8 lg:grid-cols-4">
-                        <aside className="space-y-6 lg:col-span-1">
-                            {location && <LocationCard location={location} mode="display" />}
-                            {vehicle && <VehicleCard vehicle={vehicle} mode="display" />}
-                            <ConditionsCard surfaceCondition={surface_condition} />
-                        </aside>
+                <main className="space-y-5 px-7 py-5">
+                    <TireConfiguration
+                        tires={location?.tires ?? tires}
+                        configuration={data.configuration}
+                        onChange={changeTire}
+                    />
 
-                        <div className="min-w-0 space-y-6 lg:col-span-3">
-                            <TireConfiguration
-                                tires={location?.tires ?? tires}
-                                configuration={data.configuration}
-                                onChange={changeTire}
-                            />
-
-                            {formErrorMessages.length > 0 && (
-                                <div
-                                    role="alert"
-                                    className="rounded-xl border border-red-500/30 bg-red-500/5 p-4 text-sm text-red-700"
-                                >
-                                    {formErrorMessages.map((message, index) => (
-                                        <p key={index}>{String(message)}</p>
-                                    ))}
-                                </div>
-                            )}
-
-                            {isLoadingEditor ? (
-                                <div className="space-y-5 rounded-xl border border-surfaceContainerHigh bg-surfaceContainer p-6">
-                                    <div className="h-7 w-1/3 animate-pulse rounded bg-surfaceContainerHigh" />
-                                    {[0, 1, 2].map((item) => (
-                                        <div key={item} className="space-y-3">
-                                            <div className="h-5 w-1/4 animate-pulse rounded bg-surfaceContainerHigh" />
-                                            <div className="h-24 animate-pulse rounded-xl bg-surfaceContainerHigh" />
-                                        </div>
-                                    ))}
-                                </div>
-                            ) : availableGroups.length === 0 ? (
-                                <div className="rounded-xl border border-surfaceContainerHigh bg-surfaceContainer p-6 text-center">
-                                    <p className="font-medium text-onSurface">
-                                        No configurable settings are available for this vehicle.
-                                    </p>
-                                </div>
-                            ) : (
-                                <section className="space-y-5">
-                                    <nav
-                                        aria-label="Setup sections"
-                                        className="flex gap-2 overflow-x-auto border-b border-surfaceContainerHigh pb-2"
-                                    >
-                                        {availableGroups.map((group) => {
-                                            const isActive = activeGroup?.key === group.key;
-                                            return (
-                                                <button
-                                                    key={group.key}
-                                                    type="button"
-                                                    onClick={() => setActiveGroupKey(group.key)}
-                                                    aria-current={isActive ? "page" : undefined}
-                                                    className={`shrink-0 rounded-lg px-4 py-2.5 text-sm font-medium transition ${
-                                                        isActive
-                                                            ? "bg-primary text-surfaceContainer"
-                                                            : "text-onSurface/70 hover:bg-surfaceContainer hover:text-onSurface"
-                                                    }`}
-                                                >
-                                                    {group.name}
-                                                </button>
-                                            );
-                                        })}
-                                    </nav>
-
-                                    {activeGroup && (
-                                        <div className="space-y-5">
-                                            {activeGroup.description && (
-                                                <p className="whitespace-pre-line text-sm leading-6 text-onSurface/70">
-                                                    {activeGroup.description}
-                                                </p>
-                                            )}
-                                            <DefinitionGroupRenderer
-                                                group={activeGroup}
-                                                blueprint={blueprint!}
-                                                definition={definition!}
-                                                configuration={data.configuration}
-                                                onSettingChange={changeSetting}
-                                            />
-                                        </div>
-                                    )}
-                                </section>
-                            )}
+                    {formErrorMessages.length > 0 && (
+                        <div
+                            role="alert"
+                            className="rounded-xl border border-red-500/30 bg-red-500/5 p-4 text-sm text-red-700"
+                        >
+                            {formErrorMessages.map((message, index) => (
+                                <p key={index}>{String(message)}</p>
+                            ))}
                         </div>
-                    </div>
-                </div>
-            </main>
+                    )}
+
+                    {isLoadingEditor ? (
+                        <div className="grid grid-cols-[minmax(0,1.65fr)_minmax(320px,0.85fr)] gap-5">
+                            <div className="space-y-5 rounded-2xl border border-surfaceContainerHigh bg-surfaceContainer/45 p-5">
+                                <div className="h-8 w-1/3 animate-pulse rounded bg-surfaceContainerHigh" />
+                                {[0, 1, 2].map((item) => (
+                                    <div key={item} className="h-40 animate-pulse rounded-xl bg-surfaceContainerHigh" />
+                                ))}
+                            </div>
+                            <div className="h-[32rem] animate-pulse rounded-2xl border border-surfaceContainerHigh bg-surfaceContainer/45" />
+                        </div>
+                    ) : availableGroups.length === 0 ? (
+                        <div className="rounded-2xl border border-surfaceContainerHigh bg-surfaceContainer/45 p-8 text-center">
+                            <p className="font-medium text-onSurface">
+                                No configurable settings are available for this vehicle.
+                            </p>
+                        </div>
+                    ) : (
+                        <div className="grid grid-cols-[minmax(0,1.65fr)_minmax(320px,0.85fr)] items-start gap-5">
+                            <section className="min-w-0 space-y-4">
+                                <nav
+                                    aria-label="Setup sections"
+                                    className="flex gap-1 overflow-x-auto rounded-xl border border-surfaceContainerHigh bg-surfaceContainer/55 p-1.5"
+                                >
+                                    {availableGroups.map((group) => {
+                                        const isActive = activeGroup?.key === group.key;
+                                        return (
+                                            <button
+                                                key={group.key}
+                                                type="button"
+                                                onClick={() => setActiveGroupKey(group.key)}
+                                                aria-current={isActive ? "page" : undefined}
+                                                className={`shrink-0 rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors ${
+                                                    isActive
+                                                        ? "bg-primary text-surfaceContainer shadow-sm"
+                                                        : "text-onSurface/65 hover:bg-surface hover:text-onSurface"
+                                                }`}
+                                            >
+                                                {group.name}
+                                            </button>
+                                        );
+                                    })}
+                                </nav>
+
+                                {activeGroup && (
+                                    <div className="space-y-4">
+                                        {activeGroup.description && (
+                                            <div className="rounded-xl border border-surfaceContainerHigh/80 bg-surfaceContainer/30 px-4 py-3">
+                                                <FormattedDescription
+                                                    text={activeGroup.description}
+                                                    className="text-xs leading-5 text-onSurface/65"
+                                                />
+                                            </div>
+                                        )}
+
+                                        <DefinitionGroupRenderer
+                                            group={activeGroup}
+                                            blueprint={blueprint!}
+                                            definition={definition!}
+                                            configuration={data.configuration}
+                                            activeSettingPath={activeSettingPath}
+                                            onSettingChange={changeSetting}
+                                            onSettingFocus={setActiveSettingPath}
+                                        />
+                                    </div>
+                                )}
+                            </section>
+
+                            <SettingInspector
+                                path={activeSettingPath}
+                                definition={activeSetting}
+                                value={activeSettingValue}
+                            />
+                        </div>
+                    )}
+                </main>
+            </div>
 
             <SuccessModal
                 isOpen={showSuccessModal}
@@ -350,6 +380,6 @@ export default function SetupCreation({
                 onRedirect={() => setShowSuccessModal(false)}
                 duration={3000}
             />
-        </UserLayout>
+        </SetupEditorLayout>
     );
 }

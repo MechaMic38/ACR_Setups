@@ -1,6 +1,6 @@
+import type { CSSProperties } from "react";
 import type {
     DefinitionGroup,
-    DefinitionGroupSetting,
     SetupBlueprint,
     SetupDefinition,
     SettingValue,
@@ -9,14 +9,26 @@ import {
     resolveDatabaseOptions,
     type SetupConfigurationFormData,
 } from "@/lib/setup-configuration";
+import {
+    getSubgroupGridStyle,
+    getSubgroupPlacement,
+} from "@/lib/setup-group-layout";
 import SettingControl from "./setting-control";
+import FormattedDescription from "./formatted-description";
 
 interface DefinitionGroupRendererProps {
     group: DefinitionGroup;
     blueprint: SetupBlueprint;
     definition: SetupDefinition;
     configuration: SetupConfigurationFormData;
+    activeSettingPath: string | null;
     onSettingChange: (path: string, value: SettingValue) => void;
+    onSettingFocus: (path: string) => void;
+}
+
+interface NestedGroupProps extends Omit<DefinitionGroupRendererProps, "group"> {
+    group: DefinitionGroup;
+    placement?: CSSProperties;
     depth?: number;
 }
 
@@ -28,11 +40,142 @@ export function groupHasBlueprintSettings(
         if (child.kind === "setting") {
             return Object.prototype.hasOwnProperty.call(
                 blueprint.settings,
-                (child as DefinitionGroupSetting).path,
+                child.path,
             );
         }
+
         return groupHasBlueprintSettings(child, blueprint);
     });
+}
+
+export function findFirstBlueprintSettingPath(
+    group: DefinitionGroup,
+    blueprint: SetupBlueprint,
+): string | null {
+    for (const child of group.children) {
+        if (child.kind === "setting") {
+            if (Object.prototype.hasOwnProperty.call(blueprint.settings, child.path)) {
+                return child.path;
+            }
+            continue;
+        }
+
+        const nestedPath = findFirstBlueprintSettingPath(child, blueprint);
+        if (nestedPath) return nestedPath;
+    }
+
+    return null;
+}
+
+function renderSetting(
+    path: string,
+    props: Omit<NestedGroupProps, "group" | "placement" | "depth">,
+) {
+    const {
+        blueprint,
+        definition,
+        configuration,
+        activeSettingPath,
+        onSettingChange,
+        onSettingFocus,
+    } = props;
+    const setting = blueprint.settings[path];
+    const metadata = definition.settings[path];
+    if (!setting) return null;
+
+    const options =
+        setting.type === "database_reference_set"
+            ? resolveDatabaseOptions(setting, configuration)
+            : [];
+    const waitingForDependency =
+        setting.type === "database_reference_set" &&
+        Boolean(setting.depends_on?.length) &&
+        options.length === 0;
+
+    return (
+        <SettingControl
+            key={path}
+            path={path}
+            definition={metadata}
+            blueprintSetting={setting}
+            value={configuration.settings[path]}
+            options={options}
+            disabled={waitingForDependency}
+            isActive={activeSettingPath === path}
+            onChange={onSettingChange}
+            onFocusSetting={onSettingFocus}
+        />
+    );
+}
+
+function NestedDefinitionGroup({
+    group,
+    blueprint,
+    definition,
+    configuration,
+    activeSettingPath,
+    onSettingChange,
+    onSettingFocus,
+    placement,
+    depth = 1,
+}: NestedGroupProps) {
+    const visibleChildren = group.children.filter((child) => {
+        if (child.kind === "setting") {
+            return Object.prototype.hasOwnProperty.call(
+                blueprint.settings,
+                child.path,
+            );
+        }
+
+        return groupHasBlueprintSettings(child, blueprint);
+    });
+
+    if (visibleChildren.length === 0) return null;
+
+    const settingProps = {
+        blueprint,
+        definition,
+        configuration,
+        activeSettingPath,
+        onSettingChange,
+        onSettingFocus,
+    };
+
+    return (
+        <section
+            className="min-w-0 self-start rounded-2xl border border-surfaceContainerHigh bg-surfaceContainer/45 p-4 shadow-sm"
+            style={placement}
+        >
+            <header className="mb-3 border-b border-surfaceContainerHigh pb-3">
+                <h3 className="text-sm font-bold tracking-wide text-onSurface">
+                    {group.name}
+                </h3>
+                {group.description && (
+                    <FormattedDescription
+                        text={group.description}
+                        className="mt-1 text-xs leading-5 text-onSurface/60"
+                    />
+                )}
+            </header>
+
+            <div className="space-y-2.5">
+                {visibleChildren.map((child) => {
+                    if (child.kind === "setting") {
+                        return renderSetting(child.path, settingProps);
+                    }
+
+                    return (
+                        <NestedDefinitionGroup
+                            key={child.key}
+                            group={child}
+                            {...settingProps}
+                            depth={depth + 1}
+                        />
+                    );
+                })}
+            </div>
+        </section>
+    );
 }
 
 export default function DefinitionGroupRenderer({
@@ -40,78 +183,55 @@ export default function DefinitionGroupRenderer({
     blueprint,
     definition,
     configuration,
+    activeSettingPath,
     onSettingChange,
-    depth = 0,
+    onSettingFocus,
 }: DefinitionGroupRendererProps) {
     const visibleChildren = group.children.filter((child) => {
         if (child.kind === "setting") {
-            return Boolean(blueprint.settings[child.path]);
+            return Object.prototype.hasOwnProperty.call(
+                blueprint.settings,
+                child.path,
+            );
         }
+
         return groupHasBlueprintSettings(child, blueprint);
     });
 
     if (visibleChildren.length === 0) return null;
 
+    const sharedProps = {
+        blueprint,
+        definition,
+        configuration,
+        activeSettingPath,
+        onSettingChange,
+        onSettingFocus,
+    };
+
     return (
-        <section
-            className={
-                depth === 0
-                    ? "space-y-5"
-                    : "space-y-4 rounded-xl border border-surfaceContainerHigh bg-surfaceContainer/30 p-4"
-            }
+        <div
+            className="grid items-start gap-4"
+            style={getSubgroupGridStyle(group.key)}
         >
-            {depth > 0 && (
-                <div>
-                    <h3 className="font-semibold text-onSurface">{group.name}</h3>
-                    {group.description && (
-                        <p className="mt-1 whitespace-pre-line text-sm leading-6 text-onSurface/65">
-                            {group.description}
-                        </p>
-                    )}
-                </div>
-            )}
-
-            <div className="space-y-4">
-                {visibleChildren.map((child) => {
-                    if (child.kind === "group") {
-                        return (
-                            <DefinitionGroupRenderer
-                                key={child.key}
-                                group={child}
-                                blueprint={blueprint}
-                                definition={definition}
-                                configuration={configuration}
-                                onSettingChange={onSettingChange}
-                                depth={depth + 1}
-                            />
-                        );
-                    }
-
-                    const setting = blueprint.settings[child.path];
-                    const metadata = definition.settings[child.path];
-                    const options =
-                        setting.type === "database_reference_set"
-                            ? resolveDatabaseOptions(setting, configuration)
-                            : [];
-                    const waitingForDependency =
-                        setting.type === "database_reference_set" &&
-                        Boolean(setting.depends_on?.length) &&
-                        options.length === 0;
-
+            {visibleChildren.map((child) => {
+                if (child.kind === "setting") {
                     return (
-                        <SettingControl
-                            key={child.path}
-                            path={child.path}
-                            definition={metadata}
-                            blueprintSetting={setting}
-                            value={configuration.settings[child.path]}
-                            options={options}
-                            disabled={waitingForDependency}
-                            onChange={onSettingChange}
-                        />
+                        <div key={child.path} className="min-w-0">
+                            {renderSetting(child.path, sharedProps)}
+                        </div>
                     );
-                })}
-            </div>
-        </section>
+                }
+
+                return (
+                    <NestedDefinitionGroup
+                        key={child.key}
+                        group={child}
+                        {...sharedProps}
+                        placement={getSubgroupPlacement(group.key, child.key)}
+                    />
+                );
+            })}
+        </div>
     );
 }

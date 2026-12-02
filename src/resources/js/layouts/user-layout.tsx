@@ -21,7 +21,14 @@ import {
 } from "react-icons/fi";
 import { LiaCarSideSolid } from "react-icons/lia";
 
-export default function UserLayout({ children }: PropsWithChildren) {
+interface UserLayoutProps extends PropsWithChildren {
+    contentClassName?: string;
+}
+
+export default function UserLayout({
+    children,
+    contentClassName = "mx-auto max-w-7xl p-4 sm:p-6 lg:p-8",
+}: UserLayoutProps) {
     const { url, props } = usePage();
     const user = props.auth.user;
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -338,7 +345,7 @@ export default function UserLayout({ children }: PropsWithChildren) {
 
             {/* Page Content */}
             <main>
-                <div className="mx-auto max-w-7xl p-4 sm:p-6 lg:p-8">
+                <div className={contentClassName}>
                     {children}
                 </div>
             </main>
