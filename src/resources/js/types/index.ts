@@ -11,7 +11,6 @@ export type * from './ui';
 export interface Category {
     id: string;
     name: string;
-    imgPath: string;
 }
 
 export interface Location {
@@ -19,11 +18,9 @@ export interface Location {
     name: string;
     description: string;
     surfaceType: string;
+    tireCompoundIds: string[];
     imgBannerPath: string;
     imgBgPath: string;
-    seasons: string[];
-    tyres: string[];
-    surfaceConditions: string[];
 }
 
 export interface Manufacturer {
@@ -47,32 +44,50 @@ export interface Vehicle {
     imgPath: string;
 }
 
-// =========================================================================
-// This is the type for the setup options.
-// The setup options are used to define the parameters for the vehicle setup.
-// ==========================================================================
-
-export type SetupSection =
-    | "alignment"
-    | "braking"
-    | "differentials"
-    | "gears"
-    | "damping"
-    | "springs";
-
-export type SetupOption = {
-    label: string;
+export interface Tire {
+    id: string;
+    name: string;
     description: string;
-    unit: string;
-    min_value: number;
-    max_value: number;
-    default_value: number;
-    steps: number;
-    precision: number;
+    type: string;
+    surfaceConditions: string[];
 }
 
-export type SetupOptions = {
-    [section in SetupSection]: Record<string, SetupOption>;
+// =========================================================================
+// This is the type for the setup definition.
+// The setup definition is used to define the structure of the setup configuration,
+// including the settings, groups, and symmetrical settings.
+// ==========================================================================
+
+export interface DefinitionSetting {
+    key: string;
+    name: string;
+    description: string;
+    unit: string | null;
+}
+
+export interface DefinitionGroupSetting {
+    kind: string;
+    path: string;
+}
+
+export interface DefinitionGroup {
+    kind: string;
+    key: string;
+    name: string;
+    description: string;
+    children: (DefinitionSetting | DefinitionGroup)[];
+}
+
+export interface DefinitionSymmetricalSetting {
+    a: string;
+    b: string;
+}
+
+export interface SetupDefinition {
+    id: string;
+    settings: Record<string, DefinitionSetting>;
+    groups: Record<string, DefinitionGroup>;
+    symmetricalSettings: Record<string, DefinitionSymmetricalSetting>;
 }
 
 // ==========================================================================
@@ -82,41 +97,65 @@ export type SetupOptions = {
 // The configuration defines the actual values for each parameter.
 // ==========================================================================
 
-export interface BlueprintRule {
-    min_value: number;
-    max_value: number;
-    default_value: number;
-    steps: number;
+export const BLUEPRINT_WILDCARD = '*';
+
+export type TirePosition = "FrontLeft" | "FrontRight" | "RearLeft" | "RearRight";
+
+export interface BlueprintNumberSetting {
+    type: "integer" | "float";
+    range: {
+        min: number;
+        max: number;
+        step: number;
+    };
 }
 
-export interface SetupBlueprint extends SetupOptions {
-    id: string;
+export interface BlueprintBooleanSetting {
+    type: "boolean";
+    options: boolean[];
 }
+
+export type BlueprintDependency =
+    | { source: "tire"; position: TirePosition }
+    | { source: "setting"; key: string };
 
 /**
- * This is the type for the setup configuration.
- * The configuration contains the actual values for each parameter.
- *
- * The actual configuration values are stored as strings, to preserve
- * the precision of the values.
+ * Either a leaf list of options, or one level per entry in `depends_on`,
+ * keyed by the value of that dependency (or BLUEPRINT_WILDCARD for "any").
  */
-export type SetupConfigs = {
-    [section in SetupSection]: Record<string, string>;
+export type BlueprintOptionsTree =
+    | string[]
+    | { [dependencyValue: string]: BlueprintOptionsTree };
+
+export interface BlueprintDBSetSetting {
+    type: "database_reference_set";
+    /** Absent or empty: `options` is a flat string[]. */
+    depends_on?: BlueprintDependency[];
+    options: BlueprintOptionsTree;
 }
 
-export type SetupConfigsNumeric = {
-    [section in SetupSection]: Record<string, number>;
-}
+export type BlueprintSetting =
+    | BlueprintNumberSetting
+    | BlueprintBooleanSetting
+    | BlueprintDBSetSetting;
 
-export interface SetupConfiguration extends SetupConfigs {
+export interface SetupBlueprint {
     id: string;
+    vehicleId: string;
+    validFrom: number;
+    validUntil: number;
+    settings: Record<string, BlueprintSetting>;
+}
+
+export interface SetupConfiguration {
+    id: string;
+    tires: Tire[];
+    settings: Record<string, number | boolean | string>;
 }
 
 export interface Setup {
     id: string;
     surfaceCondition: string;
-    season: string;
-    tyres: string;
     createdAt: string;
     vehicle: Vehicle;
     location: Location;

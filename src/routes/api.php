@@ -68,6 +68,9 @@ Route::get('/tires/{tire}', [TireController::class, 'show'])->name('api.tires.sh
 Route::get('/vehicles', [VehicleController::class, 'index'])->name('api.vehicles.index');
 Route::get('/vehicles/{vehicle}', [VehicleController::class, 'show'])->name('api.vehicles.show');
 
+// Vehicle blueprints
+Route::get('/vehicles/{vehicle}/blueprint', [SetupBlueprintController::class, 'vehicleShow'])->name('api.vehicles.blueprint.show');
+
 /*
 |--------------------------------------------------------------------------
 | Authenticated Routes

@@ -47,15 +47,15 @@ export const SEASONS_MAP = {
  * Mapping of surface types to their display properties.
  */
 export const SURFACE_TYPES_MAP = {
-    gravel: {
+    "Gravel": {
         text: "Gravel",
         icon: <GiDustCloud className="text-yellow-500" />,
     },
-    tarmac: {
+    "Tarmac": {
         text: "Tarmac",
         icon: <GiConcreteBag className="text-gray-500" />,
     },
-    snow: {
+    "Snow": {
         text: "Snow",
         icon: <FiCloudSnow className="text-blue-400" />,
     },

@@ -26,6 +26,13 @@ Route::get('/locations/{location}/setups', [LocationController::class, 'show'])-
 
 Route::get('/setups/{setup}', [SetupController::class, 'show'])->name('setups.show');
 
+// Setup creation wizard
+// TODO: move to authenticated routes once we have user accounts
+Route::get('/setups/create/location', [SetupController::class, 'createLocation'])->name('setups.create.location');
+Route::get('/setups/create/vehicle', [SetupController::class, 'createVehicle'])->name('setups.create.vehicle');
+Route::get('/setups/create/options', [SetupController::class, 'createOptions'])->name('setups.create.options');
+Route::get('/setups/create/configuration', [SetupController::class, 'createConfiguration'])->name('setups.create.configuration');
+
 Route::get('/vehicles', [VehicleController::class, 'index'])->name('vehicles.index');
 Route::get('/vehicles/{vehicle}/setups', [VehicleController::class, 'show'])->name('vehicles.show');
 

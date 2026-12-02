@@ -82,16 +82,12 @@ class SetupController extends Controller
             'location_id' => 'required|exists:locations,id',
             'vehicle_id' => 'required|exists:vehicles,id',
             'surface_condition' => 'required|string',
-            'season' => 'required|string',
-            'tyres' => 'required|string',
         ]);
 
         return Inertia::render('setup-wizard/setup-creation', [
             'location_id' => $data['location_id'],
             'vehicle_id' => $data['vehicle_id'],
             'surface_condition' => $data['surface_condition'],
-            'season' => $data['season'],
-            'tyres' => $data['tyres'],
         ]);
     }
 

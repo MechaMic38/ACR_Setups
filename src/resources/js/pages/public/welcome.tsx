@@ -1,5 +1,6 @@
-import * as webVehicleRoutes from "@/routes/vehicles"
 import * as webLocationRoutes from "@/routes/locations";
+import * as webSetupWizardRoutes from "@/routes/setups/create";
+import * as webVehicleRoutes from "@/routes/vehicles"
 import { Head, Link } from "@inertiajs/react";
 import UserLayout from "@/layouts/user-layout";
 import {
@@ -17,7 +18,7 @@ import { LiaCarSideSolid } from "react-icons/lia";
 export default function Welcome() {
     return (
         <UserLayout>
-            <Head title="EA Sports WRC - Ultimate Setup Hub" />
+            <Head title="ACR Setups - Ultimate Setup Hub" />
 
             {/* Hero Section */}
             <div className="relative bg-surfaceContainer py-20">
@@ -30,7 +31,7 @@ export default function Welcome() {
                         <span className="text-primary font-medium">
                             precision-tuned setups
                         </span>{" "}
-                        for all EA Sports WRC cars and locations
+                        for all Assetto Corsa Rally cars and locations
                     </p>
 
                     {/* Action Cards Grid */}
@@ -90,7 +91,7 @@ export default function Welcome() {
                                 winning configurations and tuning expertise
                             </p>
                             <Link
-                                href={webLocationRoutes.index.url()}
+                                href={webSetupWizardRoutes.location.url()}
                                 className="inline-flex items-center px-6 py-3 bg-tertiary text-onTertiary rounded-xl hover:bg-tertiary-600 transition-colors duration-200 font-medium group-hover:shadow-lg"
                             >
                                 <FiUploadCloud className="mr-2" />
@@ -109,7 +110,7 @@ export default function Welcome() {
                             Why Choose Our Setup Hub?
                         </h2>
                         <p className="text-xl text-onSurface/70 max-w-3xl mx-auto">
-                            The most comprehensive collection of EA Sports WRC
+                            The most comprehensive collection of Assetto Corsa Rally
                             setups, curated and tested by the community
                         </p>
                     </div>
