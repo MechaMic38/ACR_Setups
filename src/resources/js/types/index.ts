@@ -19,6 +19,7 @@ export interface Location {
     description: string;
     surfaceType: string;
     tireCompoundIds: string[];
+    tires?: Tire[];
     imgBannerPath: string;
     imgBgPath: string;
 }
@@ -60,22 +61,22 @@ export interface Tire {
 
 export interface DefinitionSetting {
     key: string;
-    name: string;
-    description: string;
+    name: string | null;
+    description: string | null;
     unit: string | null;
 }
 
 export interface DefinitionGroupSetting {
-    kind: string;
+    kind: "setting";
     path: string;
 }
 
 export interface DefinitionGroup {
-    kind: string;
+    kind: "group";
     key: string;
     name: string;
-    description: string;
-    children: (DefinitionSetting | DefinitionGroup)[];
+    description: string | null;
+    children: (DefinitionGroupSetting | DefinitionGroup)[];
 }
 
 export interface DefinitionSymmetricalSetting {
@@ -86,8 +87,8 @@ export interface DefinitionSymmetricalSetting {
 export interface SetupDefinition {
     id: string;
     settings: Record<string, DefinitionSetting>;
-    groups: Record<string, DefinitionGroup>;
-    symmetricalSettings: Record<string, DefinitionSymmetricalSetting>;
+    groups: DefinitionGroup[];
+    symmetricalSettings: DefinitionSymmetricalSetting[];
 }
 
 // ==========================================================================
@@ -147,10 +148,12 @@ export interface SetupBlueprint {
     settings: Record<string, BlueprintSetting>;
 }
 
+export type SettingValue = number | boolean | string;
+
 export interface SetupConfiguration {
     id: string;
-    tires: Tire[];
-    settings: Record<string, number | boolean | string>;
+    tires: Partial<Record<TirePosition, string>>;
+    settings: Record<string, SettingValue>;
 }
 
 export interface Setup {

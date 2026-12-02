@@ -41,8 +41,12 @@ class LocationController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Location $location)
+    public function show(Location $location, Request $request)
     {
+        $request->validate([
+            'with_tires' => ['sometimes', 'boolean']
+        ]);
+
         return new LocationResource($location);
     }
 }
