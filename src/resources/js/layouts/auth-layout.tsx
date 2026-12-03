@@ -1,17 +1,35 @@
-import AuthLayoutTemplate from '@/layouts/auth/auth-simple-layout';
+import ApplicationLogo from "@/components/application-logo";
+import { Link } from "@inertiajs/react";
+import { PropsWithChildren } from "react";
 
-export default function AuthLayout({
-    title = '',
-    description = '',
-    children,
-}: {
-    title?: string;
-    description?: string;
-    children: React.ReactNode;
-}) {
+interface GuestLayoutProps extends PropsWithChildren {
+    header?: React.ReactNode;
+}
+
+export default function Guest({ children, header }: GuestLayoutProps) {
     return (
-        <AuthLayoutTemplate title={title} description={description}>
-            {children}
-        </AuthLayoutTemplate>
+        <div className="min-h-screen bg-linear-to-br from-primaryContainer/50 via-surface to-tertiaryContainer/50 flex items-center justify-center p-4">
+            <div className="w-full max-w-md">
+                {/* Logo Header */}
+                <div className="text-center mb-8">
+                    <Link href="/" className="inline-block">
+                        <ApplicationLogo className="h-16 w-auto mx-auto" />
+                    </Link>
+                    {header}
+                </div>
+
+                {/* Content Card */}
+                <div className="bg-surfaceContainer rounded-2xl shadow-2xl border border-surfaceContainerHigh p-8">
+                    {children}
+                </div>
+
+                {/* Footer */}
+                <div className="text-center mt-6">
+                    <p className="text-onSurface/70 text-sm">
+                        © 2026 ACR Setups. All rights reserved.
+                    </p>
+                </div>
+            </div>
+        </div>
     );
 }

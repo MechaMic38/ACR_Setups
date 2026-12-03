@@ -1,66 +1,56 @@
-import { Form, Head } from '@inertiajs/react';
-import InputError from '@/components/input-error';
-import PasswordInput from '@/components/password-input';
-import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
-import { Spinner } from '@/components/ui/spinner';
-import { store } from '@/routes/password/confirm';
-import {
-    index as confirmOptions,
-    store as confirmStore,
-} from '@/actions/Laravel/Passkeys/Http/Controllers/PasskeyConfirmationController';
-import PasskeyVerify from '@/components/passkey-verify';
+import * as webPasswordConfirmRoutes from "@/routes/password/confirm";
+import InputError from "@/components/form/input-error";
+import TextInput from "@/components/form/text-input";
+import InputLabel from "@/components/form/input-label";
+import PrimaryButton from "@/components/form/primary-button";
+import AuthLayout from "@/layouts/auth-layout";
+import { Head, useForm } from "@inertiajs/react";
+import { FormEventHandler } from "react";
 
 export default function ConfirmPassword() {
+    const { data, setData, post, processing, errors, reset } = useForm({
+        password: "",
+    });
+
+    const submit: FormEventHandler = (e) => {
+        e.preventDefault();
+
+        post(webPasswordConfirmRoutes.store.url(), {
+            onFinish: () => reset("password"),
+        });
+    };
+
     return (
-        <>
-            <Head title="Confirm password" />
+        <AuthLayout>
+            <Head title="Confirm Password" />
 
-            <PasskeyVerify
-                routes={{
-                    options: confirmOptions(),
-                    submit: confirmStore(),
-                }}
-                label="Confirm with passkey"
-                loadingLabel="Confirming..."
-                separator="Or confirm with password"
-            />
+            <div className="mb-4 text-sm text-gray-600 dark:text-gray-400">
+                This is a secure area of the application. Please confirm your
+                password before continuing.
+            </div>
 
-            <Form {...store.form()} resetOnSuccess={['password']}>
-                {({ processing, errors }) => (
-                    <div className="space-y-6">
-                        <div className="grid gap-2">
-                            <Label htmlFor="password">Password</Label>
-                            <PasswordInput
-                                id="password"
-                                name="password"
-                                placeholder="Password"
-                                autoComplete="current-password"
-                                autoFocus
-                            />
+            <form onSubmit={submit}>
+                <div className="mt-4">
+                    <InputLabel htmlFor="password" value="Password" />
 
-                            <InputError message={errors.password} />
-                        </div>
+                    <TextInput
+                        type="password"
+                        name="password"
+                        value={data.password}
+                        className="mt-1 block w-full"
+                        onChange={(e) => setData("password", e.target.value)}
+                        error={errors.password}
+                    />
 
-                        <div className="flex items-center">
-                            <Button
-                                className="w-full"
-                                disabled={processing}
-                                data-test="confirm-password-button"
-                            >
-                                {processing && <Spinner />}
-                                Confirm password
-                            </Button>
-                        </div>
-                    </div>
-                )}
-            </Form>
-        </>
+                    <InputError message={errors.password} className="mt-2" />
+                </div>
+
+                <div className="mt-4 flex items-center justify-end">
+                    <PrimaryButton className="ms-4" disabled={processing}>
+                        Confirm
+                    </PrimaryButton>
+                </div>
+            </form>
+        </AuthLayout>
     );
 }
-
-ConfirmPassword.layout = {
-    title: 'Confirm password',
-    description:
-        'This is a secure area of the application. Please confirm your password before continuing.',
-};

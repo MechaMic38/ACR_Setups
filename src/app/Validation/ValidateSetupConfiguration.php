@@ -180,8 +180,8 @@ class ValidateSetupConfiguration
         array $range,
         mixed $value
     ) {
-        if (!is_float($value)) {
-            $validator->errors()->add($setting, "The value must be a float.");
+        if (!is_float($value) && !is_integer($value)) {
+            $validator->errors()->add($setting, "The value must be a float or integer.");
         }
 
         if ($value < $range['min'] || $value > $range['max']) {

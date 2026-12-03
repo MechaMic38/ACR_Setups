@@ -2,6 +2,7 @@
 
 use App\Enums\UserRole;
 use App\Http\Controllers\Web\LocationController;
+use App\Http\Controllers\Web\ProfileController;
 use App\Http\Controllers\Web\SetupController;
 use App\Http\Controllers\Web\VehicleController;
 use Illuminate\Support\Facades\Route;
@@ -26,13 +27,6 @@ Route::get('/locations/{location}/setups', [LocationController::class, 'show'])-
 
 Route::get('/setups/{setup}', [SetupController::class, 'show'])->name('setups.show');
 
-// Setup creation wizard
-// TODO: move to authenticated routes once we have user accounts
-Route::get('/setups/create/location', [SetupController::class, 'createLocation'])->name('setups.create.location');
-Route::get('/setups/create/vehicle', [SetupController::class, 'createVehicle'])->name('setups.create.vehicle');
-Route::get('/setups/create/options', [SetupController::class, 'createOptions'])->name('setups.create.options');
-Route::get('/setups/create/configuration', [SetupController::class, 'createConfiguration'])->name('setups.create.configuration');
-
 Route::get('/vehicles', [VehicleController::class, 'index'])->name('vehicles.index');
 Route::get('/vehicles/{vehicle}/setups', [VehicleController::class, 'show'])->name('vehicles.show');
 
@@ -46,6 +40,19 @@ Route::get('/vehicles/{vehicle}/setups', [VehicleController::class, 'show'])->na
 */
 
 Route::middleware(['auth'])->group(function () {
+    // Profile
+    Route::get('/profile/setups', [SetupController::class, 'userIndex'])->name('profile.setups.index');
+
+    // Settings
+    Route::get('/settings/profile', [ProfileController::class, 'edit'])->name('settings.profile.edit');
+    Route::delete('/settings/profile', [ProfileController::class, 'destroy'])->name('settings.profile.destroy');
+
+    // Setup creation wizard
+    Route::get('/setups/create/location', [SetupController::class, 'createLocation'])->name('setups.create.location');
+    Route::get('/setups/create/vehicle', [SetupController::class, 'createVehicle'])->name('setups.create.vehicle');
+    Route::get('/setups/create/options', [SetupController::class, 'createOptions'])->name('setups.create.options');
+    Route::get('/setups/create/configuration', [SetupController::class, 'createConfiguration'])->name('setups.create.configuration');
+
     Route::inertia('dashboard', 'dashboard')->name('dashboard');
 });
 

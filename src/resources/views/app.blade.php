@@ -13,13 +13,13 @@
         <meta property="og:title" content="{{ config('app.name', 'ACR Setups') }}">
         <meta property="og:description" content="Find and share precision-tuned setups for Assetto Corsa Rally cars, locations, and surface conditions.">
         <meta property="og:url" content="{{ url()->current() }}">
-        {{-- <meta property="og:image" content="{{ asset('images/social_preview.png') }}"> --}}
+        <meta property="og:image" content="{{ asset('images/social_preview.png') }}">
         <meta property="og:image:alt" content="ACR Setups">
 
         <meta name="twitter:card" content="summary_large_image">
         <meta name="twitter:title" content="{{ config('app.name', 'ACR Setups') }}">
         <meta name="twitter:description" content="Find and share precision-tuned setups for Assetto Corsa Rally cars, locations, and surface conditions.">
-        {{-- <meta name="twitter:image" content="{{ asset('images/social_preview.png') }}"> --}}
+        <meta name="twitter:image" content="{{ asset('images/social_preview.png') }}">
 
         {{-- Inline script to detect system dark mode preference and apply it immediately --}}
         <script>
