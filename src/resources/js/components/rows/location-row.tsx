@@ -1,0 +1,52 @@
+import { SURFACE_TYPES_MAP } from "@/constants";
+import { Location } from "@/types";
+import React from "react";
+import { FiEdit, FiEye, FiTrash2 } from "react-icons/fi";
+
+interface LocationRowProps {
+    location: Location;
+    onShowLocation: (location: Location) => void;
+}
+
+export default function LocationRow({
+    location,
+    onShowLocation,
+}: LocationRowProps) {
+    return (
+        <div className="bg-surface rounded-xl border border-surfaceContainerHigh p-4 hover:border-primary/30 transition-all duration-200">
+            <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-4">
+                    <img
+                        className="h-16 w-24 rounded-lg object-cover bg-surfaceContainerHigh"
+                        src={location.imgBannerPath}
+                        alt={location.name}
+                    />
+                    <div className="flex-1">
+                        <h3 className="text-lg font-semibold text-onSurface">
+                            {location.name}
+                        </h3>
+                        <p className="text-sm text-onSurface/70 line-clamp-2 mt-1">
+                            {location.description}
+                        </p>
+                        <div className="flex items-center mt-2">
+                            <span className="inline-flex items-center px-2 py-1 rounded-full bg-surfaceContainerHigh text-xs text-onSurface">
+                                {SURFACE_TYPES_MAP[
+                                    location.surfaceType as keyof typeof SURFACE_TYPES_MAP
+                                ]?.text || location.surfaceType}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div className="flex space-x-2">
+                    <button
+                        onClick={() => onShowLocation(location)}
+                        className="p-2 bg-surfaceContainer rounded-lg text-onSurface hover:bg-surfaceContainerHigh transition-colors duration-200"
+                        title="View details"
+                    >
+                        <FiEye />
+                    </button>
+                </div>
+            </div>
+        </div>
+    );
+}

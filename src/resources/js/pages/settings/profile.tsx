@@ -1,10 +1,10 @@
-// import AuthenticatedLayout from "@/Layouts/AdminLayout";
 import { PageProps } from "@/types";
 import { Head, usePage } from "@inertiajs/react";
 import DeleteUserForm from "./partials/delete-user-form";
 import UpdatePasswordForm from "./partials/update-password-form";
 import UpdateProfileInformationForm from "./partials/update-profile-information-form";
 import { FiUser, FiShield, FiTrash2 } from "react-icons/fi";
+import AdminLayout from "@/layouts/admin-layout";
 import UserLayout from "@/layouts/user-layout";
 
 export default function Edit({
@@ -14,8 +14,7 @@ export default function Edit({
     // Determine which layout to use based on user role
     const user = usePage().props.auth.user;
 
-    // const Layout = user.role === "admin" ? AuthenticatedLayout : UserLayout;
-    const Layout = UserLayout;
+    const Layout = user.role === "admin" ? AdminLayout : UserLayout;
 
     return (
         <Layout>

@@ -20,6 +20,19 @@ class LocationController extends Controller
     }
 
     /**
+     * Display a listing of the resource for admin.
+     */
+    public function adminIndex(Request $request): Response
+    {
+        $data = $request->validate([
+            'page' => 'integer|min:1',
+            'surface_type' => 'string'
+        ]);
+
+        return Inertia::render('admin/location-index', $data);
+    }
+
+    /**
      * Display the specified resource.
      */
     public function show(Location $location, Request $request)

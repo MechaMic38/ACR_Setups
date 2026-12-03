@@ -6,7 +6,7 @@ interface GuestLayoutProps extends PropsWithChildren {
     header?: React.ReactNode;
 }
 
-export default function Guest({ children, header }: GuestLayoutProps) {
+export default function Auth({ children, header }: GuestLayoutProps) {
     return (
         <div className="min-h-screen bg-linear-to-br from-primaryContainer/50 via-surface to-tertiaryContainer/50 flex items-center justify-center p-4">
             <div className="w-full max-w-md">

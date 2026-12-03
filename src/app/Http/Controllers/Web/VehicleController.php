@@ -20,6 +20,20 @@ class VehicleController extends Controller
     }
 
     /**
+     * Display a listing of the resource for admin.
+     */
+    public function adminIndex(Request $request): Response
+    {
+        $data = $request->validate([
+            'page' => 'integer|min:1',
+            'category_id' => 'string',
+            'manufacturer_id' => 'string',
+        ]);
+
+        return Inertia::render('admin/vehicle-index', $data);
+    }
+
+    /**
      * Display the specified resource.
      */
     public function show(Vehicle $vehicle, Request $request)
