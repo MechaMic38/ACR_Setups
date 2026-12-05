@@ -95,10 +95,8 @@ class SetupController extends Controller
     {
         Gate::authorize('update', $setup);
 
-        $setup->load(['user', 'location', 'vehicle', 'configuration', 'vehicle.category', 'vehicle.manufacturer']);
-
-        return Inertia::render('setup-wizard/setup-editing', [
-            'setup' => new SetupResource($setup)
+        return Inertia::render('setup-wizard/setup-edit', [
+            'setup_id' => $setup->id
         ]);
     }
 
@@ -107,10 +105,8 @@ class SetupController extends Controller
      */
     public function show(Setup $setup)
     {
-        $setup->load(['user', 'location', 'vehicle', 'configuration', 'vehicle.category', 'vehicle.manufacturer']);
-
         return Inertia::render('public/setup-show', [
-            'setup' => new SetupResource($setup)
+            'setup_id' => $setup->id
         ]);
     }
 

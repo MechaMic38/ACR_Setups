@@ -10,11 +10,12 @@ import {
 import React, { Fragment } from "react";
 import { FiChevronRight } from "react-icons/fi";
 
-interface SurfaceConditionListboxProps {
+interface TireListboxProps {
     options: Tire[];
     selectedOption: Tire | null;
     placeholder?: string;
     error?: string | null;
+    disabled?: boolean;
     onChange: (option: Tire | null) => void;
 }
 
@@ -23,14 +24,17 @@ export default function TireListbox({
     selectedOption,
     placeholder = "Select a condition",
     error = null,
+    disabled = false,
     onChange,
-}: SurfaceConditionListboxProps) {
+}: TireListboxProps) {
     return (
-        <Listbox value={selectedOption} onChange={onChange}>
+        <Listbox value={selectedOption} onChange={onChange} disabled={disabled}>
             <div className="relative">
                 <ListboxButton
                     className={`w-full px-4 py-2 bg-surfaceContainer rounded-lg border focus:border-primary focus:ring-1 focus:ring-primary text-onSurface flex items-center justify-between ${
                         error ? "border-error" : "border-surfaceContainerHigh"
+                    } ${
+                        disabled ? "cursor-not-allowed opacity-65" : "hover:border-primary/40"
                     }`}
                 >
                     {selectedOption ? (

@@ -12,12 +12,14 @@ const TIRE_POSITIONS: { key: TirePosition; label: string }[] = [
 interface TireConfigurationProps {
     tires: Tire[];
     configuration: SetupConfigurationFormData;
+    disabled?: boolean,
     onChange: (position: TirePosition, tireId: string | undefined) => void;
 }
 
 export default function TireConfiguration({
     tires,
     configuration,
+    disabled = false,
     onChange,
 }: TireConfigurationProps) {
     return (
@@ -49,6 +51,7 @@ export default function TireConfiguration({
                                 options={tires}
                                 selectedOption={selectedTire}
                                 placeholder="Select a tire"
+                                disabled={disabled || tires.length === 0}
                                 onChange={(value) =>
                                     onChange(key, value?.id)
                                 }

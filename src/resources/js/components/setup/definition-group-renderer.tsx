@@ -22,6 +22,7 @@ interface DefinitionGroupRendererProps {
     definition: SetupDefinition;
     configuration: SetupConfigurationFormData;
     activeSettingPath: string | null;
+    readOnly?: boolean;
     onSettingChange: (path: string, value: SettingValue) => void;
     onSettingFocus: (path: string) => void;
 }
@@ -76,6 +77,7 @@ function renderSetting(
         definition,
         configuration,
         activeSettingPath,
+        readOnly = false,
         onSettingChange,
         onSettingFocus,
     } = props;
@@ -101,6 +103,7 @@ function renderSetting(
             value={configuration.settings[path]}
             options={options}
             disabled={waitingForDependency}
+            readOnly={readOnly}
             isActive={activeSettingPath === path}
             onChange={onSettingChange}
             onFocusSetting={onSettingFocus}
@@ -114,6 +117,7 @@ function NestedDefinitionGroup({
     definition,
     configuration,
     activeSettingPath,
+    readOnly,
     onSettingChange,
     onSettingFocus,
     placement,
@@ -137,6 +141,7 @@ function NestedDefinitionGroup({
         definition,
         configuration,
         activeSettingPath,
+        readOnly,
         onSettingChange,
         onSettingFocus,
     };
@@ -184,6 +189,7 @@ export default function DefinitionGroupRenderer({
     definition,
     configuration,
     activeSettingPath,
+    readOnly,
     onSettingChange,
     onSettingFocus,
 }: DefinitionGroupRendererProps) {
@@ -205,6 +211,7 @@ export default function DefinitionGroupRenderer({
         definition,
         configuration,
         activeSettingPath,
+        readOnly,
         onSettingChange,
         onSettingFocus,
     };

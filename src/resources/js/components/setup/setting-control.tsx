@@ -12,6 +12,7 @@ interface SettingControlProps {
     value: SettingValue | undefined;
     options?: string[];
     disabled?: boolean;
+    readOnly?: boolean;
     isActive?: boolean;
     onChange: (path: string, value: SettingValue) => void;
     onFocusSetting: (path: string) => void;
@@ -102,6 +103,7 @@ export default function SettingControl({
     value,
     options = [],
     disabled = false,
+    readOnly = false,
     isActive = false,
     onChange,
     onFocusSetting,
@@ -144,7 +146,7 @@ export default function SettingControl({
                     max={max}
                     step={step}
                     value={numericValue}
-                    disabled={disabled || min === max}
+                    disabled={readOnly || disabled || min === max}
                     onChange={(event) =>
                         onChange(path, Number(event.currentTarget.value))
                     }
@@ -178,7 +180,7 @@ export default function SettingControl({
                             type="checkbox"
                             role="switch"
                             checked={booleanValue}
-                            disabled={disabled}
+                            disabled={readOnly || disabled}
                             onChange={(event) =>
                                 onChange(path, event.currentTarget.checked)
                             }
@@ -207,7 +209,7 @@ export default function SettingControl({
         >
             {hasOptions ? (
                 <>
-                    <output className="block min-h-9 break-words rounded-lg bg-primary/10 px-2.5 py-2 text-center text-sm font-bold text-primary">
+                    <output className="block min-h-9 wrap-break-words rounded-lg bg-primary/10 px-2.5 py-2 text-center text-sm font-bold text-primary">
                         {selectedOption}
                     </output>
                     <input
@@ -216,7 +218,7 @@ export default function SettingControl({
                         max={options.length - 1}
                         step={1}
                         value={safeIndex}
-                        disabled={disabled || options.length === 1}
+                        disabled={readOnly || disabled || options.length === 1}
                         onChange={(event) => {
                             const nextIndex = Number(event.currentTarget.value);
                             const nextValue = options[nextIndex];
