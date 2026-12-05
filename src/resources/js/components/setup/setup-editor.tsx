@@ -215,7 +215,7 @@ export default function SetupEditor({
                                 {permissions?.update && editHref && (
                                     <Link
                                         href={editHref}
-                                        className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-surfaceContainer shadow-sm transition hover:bg-primary-600"
+                                        className="inline-flex items-center gap-2 rounded-xl border border-primary/30 bg-surface px-4 py-2.5 text-sm font-semibold text-primary transition hover:border-primary/60 hover:bg-primary/5"
                                     >
                                         <FiEdit2 className="h-4 w-4" />
                                         Edit setup
@@ -226,10 +226,10 @@ export default function SetupEditor({
                                         type="button"
                                         onClick={onDelete}
                                         disabled={!onDelete || isDeleting}
-                                        className="inline-flex items-center gap-2 rounded-xl border border-red-500/30 bg-surface px-4 py-2.5 text-sm font-semibold text-red-600 transition hover:border-red-500/60 hover:bg-red-500/5 disabled:cursor-not-allowed disabled:opacity-50"
+                                        className="inline-flex items-center gap-2 rounded-xl border border-red-500/30 bg-surface px-4 py-2.5 text-sm font-semibold text-red-600 transition hover:border-red-500/60 hover:bg-red-500/5 cursor-pointer"
                                     >
                                         <FiTrash2 className="h-4 w-4" />
-                                        {isDeleting ? "Deleting…" : "Delete setup"}
+                                        {isDeleting ? "Deleting..." : "Delete setup"}
                                     </button>
                                 )}
                             </div>

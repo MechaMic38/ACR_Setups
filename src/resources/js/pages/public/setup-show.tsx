@@ -1,14 +1,16 @@
+import { useState } from "react";
 import { Head, Link, router } from "@inertiajs/react";
 
 import * as webVehicleRoutes from "@/routes/vehicles";
 import * as webProfileSetupsRoutes from "@/routes/profile/setups";
 import * as webSetupEditRoutes from "@/routes/setups/edit";
-import * as apiSetupRoutes from "@/routes/api/setups";
 import useAxiosForm from "@/hooks/use-axios-form";
 import useSetupData from "@/hooks/use-setup-data";
 import SetupEditor from "@/components/setup/setup-editor";
 import SetupEditorLayout from "@/layouts/setup-editor-layout";
 import type { SetupConfigurationFormData } from "@/lib/setup-configuration";
+import SetupDeleteModal from "@/components/modals/setup/setup-delete-modal";
+import SuccessModal from "@/components/modals/success-modal";
 
 interface SetupShowProps {
     setup_id: string;
@@ -51,17 +53,11 @@ export default function SetupShow({ setup_id }: SetupShowProps) {
         errors: deleteErrors,
     } = useAxiosForm<unknown>([]);
 
-    const handleDelete = () => {
-        if (!setup || !setup.permissions.delete || isDeleting) return;
+    const [showSuccessModal, setShowSuccessModal] = useState(false);
+    const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
-        const confirmed = window.confirm(
-            "Are you sure you want to delete this setup? This action cannot be undone.",
-        );
-        if (!confirmed) return;
-
-        deleteSetup(apiSetupRoutes.destroy.url(setup.id), {
-            onSuccess: () => router.visit(webProfileSetupsRoutes.index.url()),
-        });
+    const onDeleteSetup = () => {
+        setIsDeleteOpen(true);
     };
 
     if (hasStartedLoading && !setup && !isProcessingSetup) {
@@ -117,9 +113,38 @@ export default function SetupShow({ setup_id }: SetupShowProps) {
                         ? webSetupEditRoutes.configuration.url(setup.id)
                         : undefined
                 }
-                onDelete={handleDelete}
+                onDelete={onDeleteSetup}
                 isDeleting={isDeleting}
                 actionError={deleteError || null}
+            />
+
+
+
+            {/* Delete Setup Modal */}
+            <SetupDeleteModal
+                isOpen={isDeleteOpen}
+                setupId={setup?.id || null}
+                onClose={() => setIsDeleteOpen(false)}
+                onSuccess={() => {
+                    setIsDeleteOpen(false);
+                    setShowSuccessModal(true);
+
+                    // Auto-redirect after 3 seconds
+                    setTimeout(() => {
+                        router.visit(webProfileSetupsRoutes.index.url());
+                    }, 3000);
+                }}
+            />
+
+            {/* Success Modal */}
+            <SuccessModal
+                isOpen={showSuccessModal}
+                title="Setup Deleted Successfully!"
+                message="Your setup has been deleted and is no longer available. Redirecting to your setup page..."
+                redirectUrl={webProfileSetupsRoutes.index.url()}
+                redirectMessage="Go back to setups"
+                onRedirect={() => setShowSuccessModal(false)}
+                duration={3000}
             />
         </>
     );
