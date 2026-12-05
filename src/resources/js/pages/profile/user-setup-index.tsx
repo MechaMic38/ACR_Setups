@@ -10,7 +10,7 @@ import { useEffect, useRef, useState } from "react";
 import { FiFilter, FiX, FiSearch, FiPlus } from "react-icons/fi";
 import { BsWrenchAdjustable } from "react-icons/bs";
 import { PaginatedData, Setup, Vehicle, Location } from "@/types";
-import { SEASONS_MAP, SURFACE_CONDITIONS_MAP, TYRES_MAP } from "@/constants";
+import { SURFACE_CONDITIONS_MAP } from "@/constants";
 import TextInput from "@/components/form/text-input";
 import { Field, Label } from "@headlessui/react";
 import VehicleListbox from "@/components/form/vehicle-list-box";

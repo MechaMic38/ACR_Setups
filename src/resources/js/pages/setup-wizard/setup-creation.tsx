@@ -36,6 +36,7 @@ import FormattedDescription from "@/components/setup/formatted-description";
 import SettingInspector from "@/components/setup/setting-inspector";
 import TireConfiguration from "@/components/setup/tire-configuration";
 import SuccessModal from "@/components/modals/success-modal";
+import { SETUP_DEFINITION_GROUPS } from "@/constants";
 
 interface SetupCreationProps {
     location_id: string;
@@ -321,13 +322,16 @@ export default function SetupCreation({
                                                 type="button"
                                                 onClick={() => setActiveGroupKey(group.key)}
                                                 aria-current={isActive ? "page" : undefined}
-                                                className={`shrink-0 rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors ${
+                                                className={`shrink-0 rounded-lg px-3.5 py-2 text-sm font-semibold flex items-center transition-colors ${
                                                     isActive
                                                         ? "bg-primary text-surfaceContainer shadow-sm"
                                                         : "text-onSurface/65 hover:bg-surface hover:text-onSurface"
                                                 }`}
                                             >
-                                                {group.name}
+                                                {SETUP_DEFINITION_GROUPS[group.key]?.icon && (
+                                                    <span className="mr-2">{SETUP_DEFINITION_GROUPS[group.key].icon}</span>
+                                                )}
+                                                <span>{group.name}</span>
                                             </button>
                                         );
                                     })}

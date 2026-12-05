@@ -6,10 +6,8 @@ import { useEffect, useRef, useState } from "react";
 import { FiFilter, FiSearch, FiX } from "react-icons/fi";
 import { Location, PaginatedData, Setup, Vehicle } from "@/types";
 import {
-    SEASONS_MAP,
     SURFACE_CONDITIONS_MAP,
     SURFACE_TYPES_MAP,
-    TYRES_MAP,
 } from "@/constants";
 import UserLayout from "@/layouts/user-layout";
 import { Head, router } from "@inertiajs/react";

@@ -1,5 +1,6 @@
 import type { Tire, TirePosition } from "@/types";
 import type { SetupConfigurationFormData } from "@/lib/setup-configuration";
+import TireListbox from "../form/tire-list-box";
 
 const TIRE_POSITIONS: { key: TirePosition; label: string }[] = [
     { key: "FrontLeft", label: "Front left" },
@@ -37,31 +38,21 @@ export default function TireConfiguration({
                 {TIRE_POSITIONS.map(({ key, label }) => {
                     const selectedTire = tires.find(
                         (tire) => tire.id === configuration.tires[key],
-                    );
+                    ) || null;
 
                     return (
                         <label key={key} className="block min-w-0">
                             <span className="mb-1.5 block text-xs font-semibold text-onSurface/75">
                                 {label}
                             </span>
-                            <select
-                                value={configuration.tires[key] ?? ""}
-                                onChange={(event) =>
-                                    onChange(key, event.currentTarget.value || undefined)
+                            <TireListbox
+                                options={tires}
+                                selectedOption={selectedTire}
+                                placeholder="Select a tire"
+                                onChange={(value) =>
+                                    onChange(key, value?.id)
                                 }
-                                disabled={tires.length === 0}
-                                className="w-full min-w-0 rounded-lg border border-surfaceContainerHigh bg-surfaceContainer/45 px-3 py-2.5 text-sm text-onSurface outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50"
-                            >
-                                <option value="">Select a tire</option>
-                                {tires.map((tire) => (
-                                    <option key={tire.id} value={tire.id}>
-                                        {tire.name}{tire.type ? ` · ${tire.type}` : ""}
-                                    </option>
-                                ))}
-                            </select>
-                            <span className="mt-1 block min-h-4 truncate text-[11px] text-onSurface/50">
-                                {selectedTire?.type ?? (selectedTire ? selectedTire.name : "No tire selected")}
-                            </span>
+                            />
                         </label>
                     );
                 })}

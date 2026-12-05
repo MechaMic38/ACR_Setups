@@ -1,5 +1,5 @@
 import * as webSetupRoutes from "@/routes/setups";
-import { SEASONS_MAP, SURFACE_CONDITIONS_MAP, TYRES_MAP } from "@/constants";
+import { SURFACE_CONDITIONS_MAP } from "@/constants";
 import { Setup } from "@/types";
 import { Link } from "@inertiajs/react";
 import React from "react";
@@ -39,19 +39,6 @@ export default function SetupCard({
                 <div className="absolute top-3 right-3 flex flex-col gap-3">
                     <span className="inline-flex items-center px-3 py-1 rounded-full bg-surfaceContainer/90 text-xs font-medium text-onSurface backdrop-blur-sm">
                         {
-                            SEASONS_MAP[
-                                setup.season as keyof typeof SEASONS_MAP
-                            ]?.icon
-                        }
-                        <span className="ml-1" />
-                        {
-                            SEASONS_MAP[
-                                setup.season as keyof typeof SEASONS_MAP
-                            ]?.text
-                        }
-                    </span>
-                    <span className="inline-flex items-center px-3 py-1 rounded-full bg-surfaceContainer/90 text-xs font-medium text-onSurface backdrop-blur-sm">
-                        {
                             SURFACE_CONDITIONS_MAP[
                                 setup.surfaceCondition as keyof typeof SURFACE_CONDITIONS_MAP
                             ]?.icon
@@ -62,11 +49,6 @@ export default function SetupCard({
                                 setup.surfaceCondition as keyof typeof SURFACE_CONDITIONS_MAP
                             ]?.text
                         }
-                    </span>
-                    <span className="inline-flex items-center px-3 py-1 rounded-full bg-surfaceContainer/90 text-xs font-medium text-onSurface backdrop-blur-sm">
-                        <GiCarWheel className="text-secondary" />
-                        <span className="ml-1" />
-                        {TYRES_MAP[setup.tyres as keyof typeof TYRES_MAP]?.text}
                     </span>
                 </div>
             </div>

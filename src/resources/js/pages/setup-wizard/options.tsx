@@ -1,19 +1,16 @@
 import * as webSetupWizardRoutes from "@/routes/setups/create";
 import * as apiLocationRoutes from "@/routes/api/locations";
-import { useEffect, useState } from "react";
+import { JSX, useEffect, useState } from "react";
 import { Head, router } from "@inertiajs/react";
 import UserLayout from "@/layouts/user-layout";
 import {
     FiChevronLeft,
     FiCheck,
-    FiCalendar,
-    FiSettings,
     FiCloud,
 } from "react-icons/fi";
-import { GiCarWheel } from "react-icons/gi";
 import useAxiosForm from "@/hooks/use-axios-form";
 import { Location } from "@/types";
-import { SEASONS_MAP, SURFACE_CONDITIONS_MAP, TYRES_MAP } from "@/constants";
+import { SURFACE_CONDITIONS_MAP } from "@/constants";
 
 export default function SetupCreateOptions({
     location_id,
@@ -51,7 +48,6 @@ export default function SetupCreateOptions({
         value: string
     ) => {
         const maps = {
-            season: SEASONS_MAP,
             surface_condition: SURFACE_CONDITIONS_MAP,
         };
 
@@ -67,9 +63,7 @@ export default function SetupCreateOptions({
         value: string
     ) => {
         const maps = {
-            season: SEASONS_MAP,
             surface_condition: SURFACE_CONDITIONS_MAP,
-            tyres: TYRES_MAP,
         };
 
         return (

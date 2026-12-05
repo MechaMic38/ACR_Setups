@@ -1,52 +1,26 @@
 import { BiWater } from "react-icons/bi";
 import { BsCloudSunFill, BsSnow2, BsSpeedometer2 } from "react-icons/bs";
-import { FaRegSnowflake } from "react-icons/fa";
 import {
     FiCloudSnow,
     FiShield,
     FiSliders,
-    FiSun,
     FiUser,
 } from "react-icons/fi";
 import {
     GiConcreteBag,
     GiDustCloud,
     GiIceCube,
-    GiLindenLeaf,
     GiSpring,
     GiSuspensionBridge,
-    GiTwirlyFlower,
 } from "react-icons/gi";
-import { SetupSection } from "./types";
 import { MdOutlineTireRepair } from "react-icons/md";
 import { TbManualGearbox } from "react-icons/tb";
-
-/**
- * Mapping of seasons to their display properties.
- */
-export const SEASONS_MAP = {
-    spring: {
-        text: "Spring",
-        icon: <GiTwirlyFlower className="text-green-500" />,
-    },
-    summer: {
-        text: "Summer",
-        icon: <FiSun className="text-yellow-500" />,
-    },
-    autumn: {
-        text: "Autumn",
-        icon: <GiLindenLeaf className="text-orange-500" />,
-    },
-    winter: {
-        text: "Winter",
-        icon: <FaRegSnowflake className="text-blue-400" />,
-    },
-};
+import { JSX } from "react/jsx-runtime";
 
 /**
  * Mapping of surface types to their display properties.
  */
-export const SURFACE_TYPES_MAP = {
+export const SURFACE_TYPES_MAP: Record<string, { text: string, icon: JSX.Element }> = {
     "Gravel": {
         text: "Gravel",
         icon: <GiDustCloud className="text-yellow-500" />,
@@ -64,20 +38,20 @@ export const SURFACE_TYPES_MAP = {
 /**
  * Mapping of surface conditions to their display properties.
  */
-export const SURFACE_CONDITIONS_MAP = {
-    dry: {
+export const SURFACE_CONDITIONS_MAP: Record<string, { text: string, icon: JSX.Element }> = {
+    "Dry": {
         text: "Dry",
         icon: <BsCloudSunFill className="text-amber-500" />,
     },
-    wet: {
+    "Wet": {
         text: "Wet",
         icon: <BiWater className="text-blue-500" />,
     },
-    snow: {
+    "Snow": {
         text: "Snow",
         icon: <BsSnow2 className="text-blue-400" />,
     },
-    ice: {
+    "Ice": {
         text: "Ice",
         icon: <GiIceCube className="text-blue-300" />,
     },
@@ -86,59 +60,73 @@ export const SURFACE_CONDITIONS_MAP = {
 /**
  * Mapping of tyre types to their display properties.
  */
-export const TYRES_MAP = {
-    asphalt_soft: {
-        text: "Asphalt Soft",
+export const TYRES_MAP: Record<string, { icon: JSX.Element }> = {
+    "TarmacSoft": {
+        icon: <span style={{ color: "#E81E1E" }}>S</span>
     },
-    asphalt_medium: {
-        text: "Asphalt Medium",
+    "TarmacMedium": {
+        icon: <span style={{ color: "#FBCE2C" }}>M</span>
     },
-    asphalt_hard: {
-        text: "Asphalt Hard",
+    "TarmacHard": {
+        icon: <span style={{ color: "#B3B3B3" }}>H</span>
     },
-    asphalt_rain: {
-        text: "Asphalt Rain",
+    "TarmacWet": {
+        icon: <span style={{ color: "#628FFF" }}>R</span>
     },
-    gravel_super_soft: {
-        text: "Gravel Super Soft",
+    "TarmacWinter": {
+        icon: <span style={{ color: "#00E5FF" }}>W</span>
     },
-    gravel_soft: {
-        text: "Gravel Soft",
+    "TarmacSnow": {
+        icon: <span style={{ color: "#00E5FF" }}>WS</span>
     },
-    gravel_medium: {
-        text: "Gravel Medium",
+    "GravelSoft": {
+        icon: <span style={{ color: "#E81E1E" }}>S</span>
     },
-    gravel_hard: {
-        text: "Gravel Hard",
+    "GravelMedium": {
+        icon: <span style={{ color: "#FBCE2C" }}>M</span>
     },
-    winter: {
-        text: "Winter",
+    "GravelHard": {
+        icon: <span style={{ color: "#B3B3B3" }}>H</span>
     },
-    snow: {
-        text: "Snow",
+    "FullSnow": {
+        icon: <span style={{ color: "#00E5FF" }}>WS</span>
     },
 };
 
-export const USER_ROLES_MAP = {
-    admin: {
+export const USER_ROLES_MAP: Record<string, { text: string, icon: JSX.Element }> = {
+    "admin": {
         text: "Administrator",
         icon: <FiShield className="text-tertiary" />,
     },
-    user: {
+    "user": {
         text: "User",
         icon: <FiUser className="text-secondary" />,
     },
 };
 
-// export const CONFIGURATION_TABS: {
-//     id: SetupSection;
-//     icon: JSX.Element;
-//     label: string;
-// }[] = [
-//     { id: "alignment", icon: <MdOutlineTireRepair />, label: "Alignment" },
-//     { id: "braking", icon: <BsSpeedometer2 />, label: "Braking" },
-//     { id: "differentials", icon: <FiSliders />, label: "Differentials" },
-//     { id: "gears", icon: <TbManualGearbox />, label: "Gears" },
-//     { id: "damping", icon: <GiSuspensionBridge />, label: "Damping" },
-//     { id: "springs", icon: <GiSpring />, label: "Springs" },
-// ];
+export const SETUP_DEFINITION_GROUPS: Record<string, { icon: JSX.Element }> = {
+    "Differentials": {
+        icon: <FiSliders />,
+    },
+    "Gearbox": {
+        icon: <TbManualGearbox />,
+    },
+    "Suspensions": {
+        icon: <GiSpring />,
+    },
+    "Brakes": {
+        icon: <BsSpeedometer2 />
+    },
+    "Other": {
+        icon: <GiSpring />
+    },
+    "Wheels": {
+        icon: <MdOutlineTireRepair />
+    },
+    "Axles": {
+        icon: <GiSuspensionBridge />
+    },
+    "Dampers": {
+        icon: <GiSuspensionBridge />
+    }
+}

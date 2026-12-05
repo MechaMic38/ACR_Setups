@@ -1,4 +1,4 @@
-import { SEASONS_MAP, SURFACE_CONDITIONS_MAP } from "@/constants";
+import { SURFACE_CONDITIONS_MAP } from "@/constants";
 import {
     Listbox,
     ListboxButton,

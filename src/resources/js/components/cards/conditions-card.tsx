@@ -1,7 +1,5 @@
-import { SEASONS_MAP, SURFACE_CONDITIONS_MAP, TYRES_MAP } from "@/constants";
-import React from "react";
-import { FiCalendar, FiCloud, FiSettings } from "react-icons/fi";
-import { GiCarWheel } from "react-icons/gi";
+import { SURFACE_CONDITIONS_MAP } from "@/constants";
+import { FiCloud, FiSettings } from "react-icons/fi";
 
 interface ConditionsCardProps {
     surfaceCondition: string;

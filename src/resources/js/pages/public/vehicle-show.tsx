@@ -7,7 +7,7 @@ import useAxiosForm from "@/hooks/use-axios-form";
 import { useEffect, useRef, useState } from "react";
 import { FiFilter, FiX, FiSearch } from "react-icons/fi";
 import { Location, PaginatedData, Setup, Vehicle } from "@/types";
-import { SEASONS_MAP, SURFACE_CONDITIONS_MAP, TYRES_MAP } from "@/constants";
+import { SURFACE_CONDITIONS_MAP } from "@/constants";
 import { Field, Label } from "@headlessui/react";
 import SurfaceConditionListbox from "@/components/form/surface-condition-list-box";
 import LocationListbox from "@/components/form/location-list-box";
