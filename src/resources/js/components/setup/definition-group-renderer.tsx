@@ -151,18 +151,6 @@ function NestedDefinitionGroup({
             className="min-w-0 self-start rounded-2xl border border-surfaceContainerHigh bg-surfaceContainer/45 p-4 shadow-sm"
             style={placement}
         >
-            <header className="mb-3 border-b border-surfaceContainerHigh pb-3">
-                <h3 className="text-sm font-bold tracking-wide text-onSurface">
-                    {group.name}
-                </h3>
-                {group.description && (
-                    <FormattedDescription
-                        text={group.description}
-                        className="mt-1 text-xs leading-5 text-onSurface/60"
-                    />
-                )}
-            </header>
-
             <div className="space-y-2.5">
                 {visibleChildren.map((child) => {
                     if (child.kind === "setting") {
@@ -179,6 +167,12 @@ function NestedDefinitionGroup({
                     );
                 })}
             </div>
+
+            <header className="mt-3 border-t border-surfaceContainerHigh pt-3">
+                <h3 className="text-xl text-center font-bold uppercase tracking-wide text-onSurface bg-surface pb-3 pt-3">
+                    {group.name}
+                </h3>
+            </header>
         </section>
     );
 }

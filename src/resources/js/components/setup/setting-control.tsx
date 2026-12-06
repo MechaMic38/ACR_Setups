@@ -4,6 +4,7 @@ import type {
     DefinitionSetting,
     SettingValue,
 } from "@/types";
+import InputSlider from "../form/input-slider";
 
 interface SettingControlProps {
     path: string;
@@ -134,14 +135,13 @@ export default function SettingControl({
                 onFocusSetting={onFocusSetting}
             >
                 <div className="flex items-center justify-between gap-2 text-xs text-onSurface/55">
-                    <span className="tabular-nums">{format(min)}{formattedUnit}</span>
+                    <span className="tabular-nums">{format(min)} {formattedUnit}</span>
                     <output className="rounded-lg bg-primary/10 px-2.5 py-1 text-sm font-bold tabular-nums text-primary">
-                        {format(numericValue)}{formattedUnit}
+                        {format(numericValue)} {formattedUnit}
                     </output>
-                    <span className="tabular-nums">{format(max)}{formattedUnit}</span>
+                    <span className="tabular-nums">{format(max)} {formattedUnit}</span>
                 </div>
-                <input
-                    type="range"
+                <InputSlider
                     min={min}
                     max={max}
                     step={step}
@@ -151,7 +151,7 @@ export default function SettingControl({
                         onChange(path, Number(event.currentTarget.value))
                     }
                     aria-label={title}
-                    className="mt-3 w-full cursor-pointer accent-primary disabled:cursor-not-allowed disabled:opacity-50"
+                    className="mt-4 w-full"
                 />
             </SettingShell>
         );
@@ -187,7 +187,7 @@ export default function SettingControl({
                             aria-label={title}
                             className="peer sr-only"
                         />
-                        <span className="relative h-6 w-11 rounded-full bg-surfaceContainerHigh transition peer-checked:bg-primary peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary peer-disabled:cursor-not-allowed peer-disabled:opacity-50 after:absolute after:left-1 after:top-1 after:h-4 after:w-4 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-5" />
+                        <span className="relative h-6 w-11 rounded-full bg-surfaceContainerHigh transition peer-checked:bg-primary peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary peer-disabled:cursor-not-allowed peer-disabled:opacity-75 after:absolute after:left-1 after:top-1 after:h-4 after:w-4 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-5" />
                     </span>
                 </label>
             </SettingShell>
@@ -212,8 +212,7 @@ export default function SettingControl({
                     <output className="block min-h-9 wrap-break-words rounded-lg bg-primary/10 px-2.5 py-2 text-center text-sm font-bold text-primary">
                         {selectedOption}
                     </output>
-                    <input
-                        type="range"
+                    <InputSlider
                         min={0}
                         max={options.length - 1}
                         step={1}
@@ -225,7 +224,7 @@ export default function SettingControl({
                             if (nextValue !== undefined) onChange(path, nextValue);
                         }}
                         aria-label={title}
-                        className="mt-3 w-full cursor-pointer accent-primary disabled:cursor-not-allowed disabled:opacity-50"
+                        className="mt-4 w-full"
                     />
                     <div className="mt-1 flex justify-between gap-2 text-[10px] text-onSurface/50">
                         <span className="min-w-0 truncate">{options[0]}</span>

@@ -1,4 +1,4 @@
-import { BiWater } from "react-icons/bi";
+import { BiMicrochip, BiWater } from "react-icons/bi";
 import { BsCloudSunFill, BsSnow2, BsSpeedometer2 } from "react-icons/bs";
 import {
     FiCloudSnow,
@@ -15,6 +15,7 @@ import {
 } from "react-icons/gi";
 import { MdOutlineTireRepair } from "react-icons/md";
 import { TbManualGearbox } from "react-icons/tb";
+import { PiBarbell } from "react-icons/pi"
 import { JSX } from "react/jsx-runtime";
 
 /**
@@ -104,29 +105,48 @@ export const USER_ROLES_MAP: Record<string, { text: string, icon: JSX.Element }>
     },
 };
 
-export const SETUP_DEFINITION_GROUPS: Record<string, { icon: JSX.Element }> = {
+export const SETUP_DEFINITION_GROUPS: Record<string, { text: string, icon: JSX.Element }> = {
     "Differentials": {
+        text: "Differentials",
         icon: <FiSliders />,
     },
     "Gearbox": {
+        text: "Gearbox",
         icon: <TbManualGearbox />,
     },
     "Suspensions": {
+        text: "Suspensions",
         icon: <GiSpring />,
     },
     "Brakes": {
+        text: "Brakes",
         icon: <BsSpeedometer2 />
     },
     "Other": {
-        icon: <GiSpring />
+        text: "Electronics & Aerodynamics",
+        icon: <BiMicrochip />
     },
     "Wheels": {
+        text: "Wheels",
         icon: <MdOutlineTireRepair />
     },
     "Axles": {
-        icon: <GiSuspensionBridge />
+        text: "Axles",
+        icon: <PiBarbell />
     },
     "Dampers": {
+        text: "Dampers",
         icon: <GiSuspensionBridge />
     }
 }
+
+export const SETUP_DEFINITION_GROUP_ORDER = [
+    "Gearbox",
+    "Suspensions",
+    "Dampers",
+    "Axles",
+    "Differentials",
+    "Wheels",
+    "Brakes",
+    "Other"
+]

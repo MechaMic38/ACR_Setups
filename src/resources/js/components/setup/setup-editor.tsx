@@ -22,6 +22,7 @@ import DefinitionGroupRenderer from "@/components/setup/definition-group-rendere
 import FormattedDescription from "@/components/setup/formatted-description";
 import SettingInspector from "@/components/setup/setting-inspector";
 import TireConfiguration from "@/components/setup/tire-configuration";
+import { SETUP_DEFINITION_GROUP_ORDER, SETUP_DEFINITION_GROUPS } from "@/constants";
 
 export interface SetupEditorMetadata {
     author?: string;
@@ -118,9 +119,18 @@ export default function SetupEditor({
     const availableGroups: DefinitionGroup[] = useMemo(() => {
         if (!definition || !blueprint) return [];
 
-        return definition.groups.filter((group) =>
-            groupHasBlueprintSettings(group, blueprint),
-        );
+        return definition.groups
+            .filter((group) => groupHasBlueprintSettings(group, blueprint))
+            .sort((a, b) => {
+                const indexA = SETUP_DEFINITION_GROUP_ORDER.indexOf(a.key);
+                const indexB = SETUP_DEFINITION_GROUP_ORDER.indexOf(b.key);
+
+                // Unknown groups placed at the end
+                return (
+                    (indexA === -1 ? Infinity : indexA) -
+                    (indexB === -1 ? Infinity : indexB)
+                );
+            });
     }, [definition, blueprint]);
 
     const activeGroup =
@@ -226,7 +236,7 @@ export default function SetupEditor({
                                         type="button"
                                         onClick={onDelete}
                                         disabled={!onDelete || isDeleting}
-                                        className="inline-flex items-center gap-2 rounded-xl border border-red-500/30 bg-surface px-4 py-2.5 text-sm font-semibold text-red-600 transition hover:border-red-500/60 hover:bg-red-500/5 cursor-pointer"
+                                        className="inline-flex items-center gap-2 rounded-xl border border-error/30 bg-surface px-4 py-2.5 text-sm font-semibold text-error transition hover:border-error/60 hover:bg-error/5 cursor-pointer"
                                     >
                                         <FiTrash2 className="h-4 w-4" />
                                         {isDeleting ? "Deleting..." : "Delete setup"}
@@ -253,7 +263,7 @@ export default function SetupEditor({
                                     className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-surfaceContainer shadow-sm transition hover:bg-primary-600 disabled:cursor-not-allowed disabled:bg-surfaceContainerHigh disabled:text-onSurface/50 disabled:shadow-none"
                                 >
                                     <FiSave className="h-4 w-4" />
-                                    {isSaving ? "Saving…" : mode === "edit" ? "Save changes" : "Save setup"}
+                                    {isSaving ? "Saving..." : mode === "edit" ? "Save changes" : "Save setup"}
                                 </button>
                             </div>
                         )}
@@ -313,13 +323,14 @@ export default function SetupEditor({
                                                 type="button"
                                                 onClick={() => setActiveGroupKey(group.key)}
                                                 aria-current={isActive ? "page" : undefined}
-                                                className={`shrink-0 rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors ${
+                                                className={`shrink-0 rounded-lg px-3.5 py-2 flex items-center text-sm font-semibold transition-colors ${
                                                     isActive
                                                         ? "bg-primary text-surfaceContainer shadow-sm"
                                                         : "text-onSurface/65 hover:bg-surface hover:text-onSurface"
                                                 }`}
                                             >
-                                                {group.name}
+                                                <span className="mr-2">{SETUP_DEFINITION_GROUPS[group.key]?.icon}</span>
+                                                {SETUP_DEFINITION_GROUPS[group.key]?.text || group.name}
                                             </button>
                                         );
                                     })}
