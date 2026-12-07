@@ -356,14 +356,69 @@ export function updateSettingConfiguration(
     current: SetupConfigurationFormData,
     key: string,
     value: SettingValue,
+    mirroredKey?: string,
 ): SetupConfigurationFormData {
-    const settings = { ...current.settings, [key]: value };
+    const changes: Record<string, SettingValue> = { [key]: value };
 
-    for (const dependentKey of getDependentSettingKeys(blueprint, {
-        source: "setting",
-        key,
-    })) {
-        delete settings[dependentKey];
+    // A symmetrical pair is only mirrored when both settings exist in this
+    // vehicle's blueprint and represent the same kind of value.
+    if (
+        mirroredKey &&
+        mirroredKey !== key &&
+        Object.prototype.hasOwnProperty.call(blueprint.settings, mirroredKey)
+    ) {
+        const sourceSetting = blueprint.settings[key];
+        const targetSetting = blueprint.settings[mirroredKey];
+        const sourceIsNumeric =
+            sourceSetting?.type === "integer" || sourceSetting?.type === "float";
+        const targetIsNumeric =
+            targetSetting?.type === "integer" || targetSetting?.type === "float";
+        const sameValueKind =
+            (sourceIsNumeric && targetIsNumeric) ||
+            sourceSetting?.type === targetSetting?.type;
+
+        let compatibleValue = sameValueKind;
+
+        if (compatibleValue && targetIsNumeric) {
+            compatibleValue =
+                typeof value === "number" &&
+                Number.isFinite(value) &&
+                value >= targetSetting.range.min &&
+                value <= targetSetting.range.max &&
+                (targetSetting.type !== "integer" || Number.isInteger(value));
+        } else if (compatibleValue && targetSetting?.type === "boolean") {
+            compatibleValue =
+                typeof value === "boolean" && targetSetting.options.includes(value);
+        } else if (compatibleValue && targetSetting?.type === "database_reference_set") {
+            compatibleValue = typeof value === "string";
+        }
+
+        if (compatibleValue) {
+            changes[mirroredKey] = value;
+        }
+    }
+
+    const settings = { ...current.settings, ...changes };
+    const explicitlyChangedKeys = new Set(Object.keys(changes));
+    const dependentKeys = new Set<string>();
+
+    // Both sides of a symmetrical pair can have their own dependent DBSet
+    // settings, so invalidate the dependents of every value changed here.
+    for (const changedKey of explicitlyChangedKeys) {
+        for (const dependentKey of getDependentSettingKeys(blueprint, {
+            source: "setting",
+            key: changedKey,
+        })) {
+            dependentKeys.add(dependentKey);
+        }
+    }
+
+    for (const dependentKey of dependentKeys) {
+        // Preserve an explicitly mirrored value; normalization below will
+        // still validate DBSet values against their currently available options.
+        if (!explicitlyChangedKeys.has(dependentKey)) {
+            delete settings[dependentKey];
+        }
     }
 
     return normalizeDatabaseSettings(blueprint, {

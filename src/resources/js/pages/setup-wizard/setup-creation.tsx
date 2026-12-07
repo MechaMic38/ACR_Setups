@@ -198,7 +198,11 @@ export default function SetupCreation({
         }));
     };
 
-    const changeSetting = (path: string, value: SettingValue) => {
+    const changeSetting = (
+        path: string,
+        value: SettingValue,
+        mirroredPath?: string,
+    ) => {
         if (!blueprint) return;
 
         setData((previous) => ({
@@ -208,6 +212,7 @@ export default function SetupCreation({
                 previous.configuration,
                 path,
                 value,
+                mirroredPath,
             ),
         }));
     };

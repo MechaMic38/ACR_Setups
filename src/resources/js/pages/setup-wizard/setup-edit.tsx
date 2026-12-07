@@ -122,7 +122,11 @@ export default function SetupEdit({ setup_id }: SetupEditProps) {
         }));
     };
 
-    const changeSetting = (path: string, value: SettingValue) => {
+    const changeSetting = (
+        path: string,
+        value: SettingValue,
+        mirroredPath?: string,
+    ) => {
         if (!blueprint || !isConfigurationInitialized) return;
 
         setData((previous) => ({
@@ -132,6 +136,7 @@ export default function SetupEdit({ setup_id }: SetupEditProps) {
                 previous.configuration,
                 path,
                 value,
+                mirroredPath,
             ),
         }));
     };

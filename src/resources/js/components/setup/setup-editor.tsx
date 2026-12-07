@@ -1,6 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { Head, Link } from "@inertiajs/react";
-import { FiChevronLeft, FiEdit2, FiRefreshCw, FiSave, FiTrash2 } from "react-icons/fi";
+import {
+    FiChevronLeft,
+    FiEdit2,
+    FiRefreshCw,
+    FiSave,
+    FiTrash2,
+} from "react-icons/fi";
 
 import SetupEditorLayout from "@/layouts/setup-editor-layout";
 import type {
@@ -22,7 +28,11 @@ import DefinitionGroupRenderer from "@/components/setup/definition-group-rendere
 import FormattedDescription from "@/components/setup/formatted-description";
 import SettingInspector from "@/components/setup/setting-inspector";
 import TireConfiguration from "@/components/setup/tire-configuration";
-import { SETUP_DEFINITION_GROUP_ORDER, SETUP_DEFINITION_GROUPS } from "@/constants";
+import {
+    SETUP_DEFINITION_GROUP_ORDER,
+    SETUP_DEFINITION_GROUPS,
+} from "@/constants";
+import { BsSymmetryVertical } from "react-icons/bs";
 
 export interface SetupEditorMetadata {
     author?: string;
@@ -51,7 +61,11 @@ interface SetupEditorProps {
     isDeleting?: boolean;
     actionError?: string | null;
     onTireChange?: (position: TirePosition, tireId: string | undefined) => void;
-    onSettingChange?: (path: string, value: SettingValue) => void;
+    onSettingChange?: (
+        path: string,
+        value: SettingValue,
+        mirroredPath?: string,
+    ) => void;
     onReset?: () => void;
     onSave?: () => void;
     onDelete?: () => void;
@@ -114,7 +128,10 @@ export default function SetupEditor({
 }: SetupEditorProps) {
     const readOnly = mode === "view";
     const [activeGroupKey, setActiveGroupKey] = useState<string | null>(null);
-    const [activeSettingPath, setActiveSettingPath] = useState<string | null>(null);
+    const [activeSettingPath, setActiveSettingPath] = useState<string | null>(
+        null,
+    );
+    const [symmetryEnabled, setSymmetryEnabled] = useState(true);
 
     const availableGroups: DefinitionGroup[] = useMemo(() => {
         if (!definition || !blueprint) return [];
@@ -132,6 +149,42 @@ export default function SetupEditor({
                 );
             });
     }, [definition, blueprint]);
+
+    // Only expose pairs for which both settings are available in this
+    // vehicle's blueprint. Some vehicles do not support every definition path.
+    const availableSymmetricalSettings = useMemo(() => {
+        if (!definition || !blueprint) return [];
+
+        return (definition.symmetricalSettings ?? []).filter(
+            ({ a, b }) =>
+                a !== b &&
+                Object.prototype.hasOwnProperty.call(blueprint.settings, a) &&
+                Object.prototype.hasOwnProperty.call(blueprint.settings, b) &&
+                Object.prototype.hasOwnProperty.call(definition.settings, a) &&
+                Object.prototype.hasOwnProperty.call(definition.settings, b),
+        );
+    }, [definition, blueprint]);
+
+    const symmetryPartners = useMemo(() => {
+        const partners = new Map<string, string>();
+
+        for (const { a, b } of availableSymmetricalSettings) {
+            partners.set(a, b);
+            partners.set(b, a);
+        }
+
+        return partners;
+    }, [availableSymmetricalSettings]);
+
+    const handleSettingChange = (path: string, value: SettingValue) => {
+        if (readOnly) return;
+
+        const mirroredPath = symmetryEnabled
+            ? symmetryPartners.get(path)
+            : undefined;
+
+        onSettingChange?.(path, value, mirroredPath);
+    };
 
     const activeGroup =
         availableGroups.find((group) => group.key === activeGroupKey) ??
@@ -154,11 +207,11 @@ export default function SetupEditor({
         ? configuration.settings[activeSettingPath]
         : undefined;
 
-    const isLoadingEditor =
-        isLoading || !blueprint || !definition;
+    const isLoadingEditor = isLoading || !blueprint || !definition;
 
     const formErrorMessages = Object.values(errors).filter(
-        (message) => message !== undefined && message !== null && message !== "",
+        (message) =>
+            message !== undefined && message !== null && message !== "",
     );
 
     const vehicleName = vehicle
@@ -196,7 +249,9 @@ export default function SetupEditor({
                             <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-onSurface/55">
                                 {location && <span>{location.name}</span>}
                                 {location && <span aria-hidden="true">·</span>}
-                                <span className="capitalize">{surfaceCondition}</span>
+                                <span className="capitalize">
+                                    {surfaceCondition}
+                                </span>
                                 {metadata?.gameVersion && (
                                     <>
                                         <span aria-hidden="true">·</span>
@@ -220,50 +275,67 @@ export default function SetupEditor({
                             </div>
                         </div>
 
-                        {readOnly && (permissions?.update || permissions?.delete) && (
-                            <div className="flex shrink-0 items-center gap-2">
-                                {permissions?.update && editHref && (
-                                    <Link
-                                        href={editHref}
-                                        className="inline-flex items-center gap-2 rounded-xl border border-primary/30 bg-surface px-4 py-2.5 text-sm font-semibold text-primary transition hover:border-primary/60 hover:bg-primary/5"
-                                    >
-                                        <FiEdit2 className="h-4 w-4" />
-                                        Edit setup
-                                    </Link>
-                                )}
-                                {permissions?.delete && (
-                                    <button
-                                        type="button"
-                                        onClick={onDelete}
-                                        disabled={!onDelete || isDeleting}
-                                        className="inline-flex items-center gap-2 rounded-xl border border-error/30 bg-surface px-4 py-2.5 text-sm font-semibold text-error transition hover:border-error/60 hover:bg-error/5 cursor-pointer"
-                                    >
-                                        <FiTrash2 className="h-4 w-4" />
-                                        {isDeleting ? "Deleting..." : "Delete setup"}
-                                    </button>
-                                )}
-                            </div>
-                        )}
+                        {readOnly &&
+                            (permissions?.update || permissions?.delete) && (
+                                <div className="flex shrink-0 items-center gap-2">
+                                    {permissions?.update && editHref && (
+                                        <Link
+                                            href={editHref}
+                                            className="inline-flex items-center gap-2 rounded-xl border border-primary/30 bg-surface px-4 py-2.5 text-sm font-semibold text-primary transition hover:border-primary/60 hover:bg-primary/5"
+                                        >
+                                            <FiEdit2 className="h-4 w-4" />
+                                            Edit setup
+                                        </Link>
+                                    )}
+                                    {permissions?.delete && (
+                                        <button
+                                            type="button"
+                                            onClick={onDelete}
+                                            disabled={!onDelete || isDeleting}
+                                            className="inline-flex items-center gap-2 rounded-xl border border-error/30 bg-surface px-4 py-2.5 text-sm font-semibold text-error transition hover:border-error/60 hover:bg-error/5 cursor-pointer"
+                                        >
+                                            <FiTrash2 className="h-4 w-4" />
+                                            {isDeleting
+                                                ? "Deleting..."
+                                                : "Delete setup"}
+                                        </button>
+                                    )}
+                                </div>
+                            )}
 
                         {!readOnly && (
                             <div className="flex shrink-0 items-center gap-2">
                                 <button
                                     type="button"
                                     onClick={onReset}
-                                    disabled={!blueprint || isSaving || isLoadingEditor}
+                                    disabled={
+                                        !blueprint ||
+                                        isSaving ||
+                                        isLoadingEditor
+                                    }
                                     className="inline-flex items-center gap-2 rounded-xl border border-surfaceContainerHigh bg-surface px-4 py-2.5 text-sm font-medium text-onSurface/75 transition hover:border-primary/40 hover:bg-surfaceContainer disabled:cursor-not-allowed disabled:opacity-50"
                                 >
                                     <FiRefreshCw className="h-4 w-4" />
-                                    {mode === "edit" ? "Discard changes" : "Reset all"}
+                                    {mode === "edit"
+                                        ? "Discard changes"
+                                        : "Reset all"}
                                 </button>
                                 <button
                                     type="button"
                                     onClick={onSave}
-                                    disabled={!blueprint || isLoadingEditor || isSaving}
+                                    disabled={
+                                        !blueprint ||
+                                        isLoadingEditor ||
+                                        isSaving
+                                    }
                                     className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-surfaceContainer shadow-sm transition hover:bg-primary-600 disabled:cursor-not-allowed disabled:bg-surfaceContainerHigh disabled:text-onSurface/50 disabled:shadow-none"
                                 >
                                     <FiSave className="h-4 w-4" />
-                                    {isSaving ? "Saving..." : mode === "edit" ? "Save changes" : "Save setup"}
+                                    {isSaving
+                                        ? "Saving..."
+                                        : mode === "edit"
+                                          ? "Save changes"
+                                          : "Save setup"}
                                 </button>
                             </div>
                         )}
@@ -305,43 +377,97 @@ export default function SetupEditor({
                     ) : availableGroups.length === 0 ? (
                         <div className="rounded-2xl border border-surfaceContainerHigh bg-surfaceContainer/45 p-8 text-center">
                             <p className="font-medium text-onSurface">
-                                No configurable settings are available for this vehicle.
+                                No configurable settings are available for this
+                                vehicle.
                             </p>
                         </div>
                     ) : (
                         <div className="grid grid-cols-[minmax(0,1.65fr)_minmax(320px,0.85fr)] items-start gap-5">
                             <section className="min-w-0 space-y-4">
-                                <nav
-                                    aria-label="Setup sections"
-                                    className="flex gap-1 overflow-x-auto rounded-xl border border-surfaceContainerHigh bg-surfaceContainer/55 p-1.5"
-                                >
-                                    {availableGroups.map((group) => {
-                                        const isActive = activeGroup?.key === group.key;
-                                        return (
-                                            <button
-                                                key={group.key}
-                                                type="button"
-                                                onClick={() => setActiveGroupKey(group.key)}
-                                                aria-current={isActive ? "page" : undefined}
-                                                className={`shrink-0 rounded-lg px-3.5 py-2 flex items-center text-sm font-semibold transition-colors ${
-                                                    isActive
-                                                        ? "bg-primary text-surfaceContainer shadow-sm"
-                                                        : "text-onSurface/65 hover:bg-surface hover:text-onSurface"
-                                                }`}
-                                            >
-                                                <span className="mr-2">{SETUP_DEFINITION_GROUPS[group.key]?.icon}</span>
-                                                {SETUP_DEFINITION_GROUPS[group.key]?.text || group.name}
-                                            </button>
-                                        );
-                                    })}
-                                </nav>
+                                <div className="flex items-center gap-3">
+                                    <nav
+                                        aria-label="Setup sections"
+                                        className="flex min-w-0 flex-1 gap-1 overflow-x-auto rounded-xl border border-surfaceContainerHigh bg-surfaceContainer/55 p-1.5"
+                                    >
+                                        {availableGroups.map((group) => {
+                                            const isActive =
+                                                activeGroup?.key === group.key;
+                                            return (
+                                                <button
+                                                    key={group.key}
+                                                    type="button"
+                                                    onClick={() =>
+                                                        setActiveGroupKey(
+                                                            group.key,
+                                                        )
+                                                    }
+                                                    aria-current={
+                                                        isActive
+                                                            ? "page"
+                                                            : undefined
+                                                    }
+                                                    className={`shrink-0 rounded-lg px-3.5 py-2 flex items-center text-sm font-semibold transition-colors ${
+                                                        isActive
+                                                            ? "bg-primary text-surfaceContainer shadow-sm"
+                                                            : "text-onSurface/65 hover:bg-surface hover:text-onSurface"
+                                                    }`}
+                                                >
+                                                    <span className="mr-2">
+                                                        {
+                                                            SETUP_DEFINITION_GROUPS[
+                                                                group.key
+                                                            ]?.icon
+                                                        }
+                                                    </span>
+                                                    {SETUP_DEFINITION_GROUPS[
+                                                        group.key
+                                                    ]?.text || group.name}
+                                                </button>
+                                            );
+                                        })}
+                                    </nav>
+
+                                    {!readOnly && availableSymmetricalSettings.length >0 && (
+                                        <button
+                                            type="button"
+                                            role="switch"
+                                            aria-checked={symmetryEnabled}
+                                            aria-label="Keep symmetrical settings synchronized"
+                                            title={
+                                                symmetryEnabled
+                                                    ? "Symmetry enabled"
+                                                    : "Symmetry disabled"
+                                            }
+                                            onClick={() =>
+                                                setSymmetryEnabled(
+                                                    (enabled) => !enabled,
+                                                )
+                                            }
+                                            className={`inline-flex shrink-0 self-stretch items-center justify-center rounded-xl border px-3 transition
+                                                focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary
+                                                focus-visible:ring-offset-2 focus-visible:ring-offset-surfaceContainer
+                                                ${
+                                                    symmetryEnabled
+                                                        ? "border-primary/50 bg-primary/15 text-primary hover:bg-primary/20"
+                                                        : "border-surfaceContainerHigh bg-surfaceContainer/55 text-outline hover:border-primary/40 hover:text-primary"
+                                            }`}
+                                        >
+                                            <BsSymmetryVertical
+                                                size={18}
+                                                aria-hidden="true"
+                                            />
+                                        </button>
+                                    )}
+                                </div>
 
                                 {activeGroup && (
                                     <div className="space-y-4">
                                         {activeGroup.description && (
                                             <div className="rounded-xl border border-surfaceContainerHigh/80 bg-surfaceContainer/30 px-4 py-3">
                                                 <FormattedDescription
-                                                    text={activeGroup.description}
+                                                    text={
+                                                        activeGroup.description
+                                                    }
                                                     className="text-xs leading-5 text-onSurface/65"
                                                 />
                                             </div>
@@ -352,12 +478,16 @@ export default function SetupEditor({
                                             blueprint={blueprint!}
                                             definition={definition!}
                                             configuration={configuration}
-                                            activeSettingPath={activeSettingPath}
+                                            activeSettingPath={
+                                                activeSettingPath
+                                            }
                                             readOnly={readOnly}
-                                            onSettingChange={(path, value) => {
-                                                if (!readOnly) onSettingChange?.(path, value);
-                                            }}
-                                            onSettingFocus={setActiveSettingPath}
+                                            onSettingChange={
+                                                handleSettingChange
+                                            }
+                                            onSettingFocus={
+                                                setActiveSettingPath
+                                            }
                                         />
                                     </div>
                                 )}
