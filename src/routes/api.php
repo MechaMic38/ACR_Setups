@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\SetupBlueprintController;
 use App\Http\Controllers\Api\SetupConfigurationController;
 use App\Http\Controllers\Api\SetupController;
 use App\Http\Controllers\Api\SetupDefinitionController;
+use App\Http\Controllers\Api\SetupPresetsController;
 use App\Http\Controllers\Api\TireController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\VehicleController;
@@ -68,8 +69,9 @@ Route::get('/tires/{tire}', [TireController::class, 'show'])->name('api.tires.sh
 Route::get('/vehicles', [VehicleController::class, 'index'])->name('api.vehicles.index');
 Route::get('/vehicles/{vehicle}', [VehicleController::class, 'show'])->name('api.vehicles.show');
 
-// Vehicle blueprints
+// Vehicle blueprints and presets
 Route::get('/vehicles/{vehicle}/blueprint', [SetupBlueprintController::class, 'vehicleShow'])->name('api.vehicles.blueprint.show');
+Route::get('/vehicles/{vehicle}/presets', [SetupPresetsController::class, 'vehicleShow'])->name('api.vehicles.presets.show');
 
 /*
 |--------------------------------------------------------------------------

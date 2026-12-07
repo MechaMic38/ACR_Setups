@@ -23,6 +23,7 @@ use MongoDB\Laravel\Relations\HasOne;
     'category_id',
     'manufacturer_id',
     'setup_blueprint_id',
+    'setup_presets_id',
     'img_path'
 ])]
 class Vehicle extends Model
@@ -54,5 +55,13 @@ class Vehicle extends Model
     public function setupBlueprint(): HasOne
     {
         return $this->hasOne(SetupBlueprint::class);
+    }
+
+    /**
+     * Get the setup preset associated with the vehicle.
+     */
+    public function setupPreset(): HasOne
+    {
+        return $this->hasOne(SetupPreset::class);
     }
 }

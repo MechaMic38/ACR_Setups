@@ -13,6 +13,9 @@ export interface SetupConfigurationFormData {
     settings: Record<string, SettingValue>;
 }
 
+/** Values extracted from one vehicle's game setup preset. */
+export type SetupPresetValues = Record<string, string | null>;
+
 function isDatabaseSetting(
     setting: SetupBlueprint["settings"][string],
 ): setting is BlueprintDBSetSetting {
@@ -54,8 +57,7 @@ export function resolveDatabaseOptions(
         // A dependency must be selected before this control can be edited.
         if (value === undefined) return [];
 
-        const next =
-            node[value] ?? node[BLUEPRINT_WILDCARD];
+        const next = node[value] ?? node[BLUEPRINT_WILDCARD];
 
         if (next === undefined) return [];
         node = next;
@@ -88,17 +90,17 @@ function getDependentSettingKeys(
             const isAffected = (setting.depends_on ?? []).some((dependency) => {
                 if (changed.source === "tire") {
                     return (
-                        dependency.source === "tire" &&
-                        dependency.position === changed.position
-                    ) || (
-                        dependency.source === "setting" &&
-                        result.has(dependency.key)
+                        (dependency.source === "tire" &&
+                            dependency.position === changed.position) ||
+                        (dependency.source === "setting" &&
+                            result.has(dependency.key))
                     );
                 }
 
                 return (
                     dependency.source === "setting" &&
-                    (dependency.key === changed.key || result.has(dependency.key))
+                    (dependency.key === changed.key ||
+                        result.has(dependency.key))
                 );
             });
 
@@ -164,14 +166,114 @@ function normalizeDatabaseSettings(
 }
 
 /**
- * There are no explicit defaults in the supplied blueprint format:
- * - numeric settings start at range.min;
- * - booleans start at the first declared option;
- * - DBSet settings start at the first currently available option.
- * Dependent DBSet settings stay absent until their dependencies are chosen.
+ * Parses the game's numeric and boolean preset values. Invalid or missing
+ * values fall back to the blueprint defaults.
+ */
+function parsePresetNumber(
+    value: string | null | undefined,
+    min: number,
+    max: number,
+    integer: boolean,
+): number | undefined {
+    if (value === null || value === undefined) {
+        return undefined;
+    }
+
+    const parsed = Number(value);
+    if (
+        !Number.isFinite(parsed) ||
+        parsed < min ||
+        parsed > max ||
+        (integer && !Number.isInteger(parsed))
+    ) {
+        return undefined;
+    }
+
+    return parsed;
+}
+
+function parsePresetBoolean(
+    value: string | null | undefined,
+    options: boolean[],
+): boolean | undefined {
+    if (value === null || value === undefined) return undefined;
+
+    const normalized = value.trim().toLowerCase();
+    const parsed =
+        normalized === "true" || normalized === "1"
+            ? true
+            : normalized === "false" || normalized === "0"
+              ? false
+              : undefined;
+
+    return parsed !== undefined && options.includes(parsed)
+        ? parsed
+        : undefined;
+}
+
+/**
+ * Applies preset values to DBSet settings once their dependency options can
+ * be resolved. Repeated passes handle chains whose children appear before
+ * their parents in the blueprint declaration.
+ *
+ * When a preset value is absent, null, or not valid for the resolved options,
+ * the first available option is selected. Settings that still have no
+ * available options (for example, because no tire is selected yet) stay unset.
+ */
+function applyPresetDatabaseSettings(
+    blueprint: SetupBlueprint,
+    configuration: SetupConfigurationFormData,
+    preset?: SetupPresetValues,
+    settingKeys?: Set<string>,
+): SetupConfigurationFormData {
+    const result: SetupConfigurationFormData = {
+        ...configuration,
+        settings: { ...configuration.settings },
+    };
+    const databaseEntries = Object.entries(blueprint.settings).filter(
+        ([key, setting]) =>
+            isDatabaseSetting(setting) &&
+            (settingKeys === undefined || settingKeys.has(key)),
+    );
+
+    for (let pass = 0; pass <= databaseEntries.length; pass += 1) {
+        let changed = false;
+
+        for (const [key, rawSetting] of databaseEntries) {
+            if (!isDatabaseSetting(rawSetting)) continue;
+
+            const options = resolveDatabaseOptions(rawSetting, result);
+            if (options.length === 0) continue;
+
+            const presetValue = preset?.[key];
+            const nextValue =
+                presetValue !== null &&
+                presetValue !== undefined &&
+                options.includes(presetValue)
+                    ? presetValue
+                    : options[0];
+
+            if (result.settings[key] !== nextValue) {
+                result.settings[key] = nextValue;
+                changed = true;
+            }
+        }
+
+        if (!changed) break;
+    }
+
+    return result;
+}
+
+/**
+ * Creates a new configuration using the selected surface's game preset.
+ * Numeric and boolean settings fall back to their normal defaults when the
+ * preset omits a value or supplies null; DBSet values fall back to the first
+ * currently available option.
  */
 export function createInitialConfiguration(
     blueprint: SetupBlueprint,
+    preset?: SetupPresetValues,
 ): SetupConfigurationFormData {
     const configuration: SetupConfigurationFormData = {
         tires: {},
@@ -179,23 +281,37 @@ export function createInitialConfiguration(
     };
 
     for (const [key, setting] of Object.entries(blueprint.settings)) {
+        const presetValue = preset?.[key];
+
         switch (setting.type) {
             case "integer":
-            case "float":
-                configuration.settings[key] = setting.range.min;
+            case "float": {
+                const parsed = parsePresetNumber(
+                    presetValue,
+                    setting.range.min,
+                    setting.range.max,
+                    setting.type === "integer",
+                );
+                configuration.settings[key] = parsed ?? setting.range.min;
                 break;
-            case "boolean":
-                if (setting.options.length > 0) {
+            }
+            case "boolean": {
+                const parsed = parsePresetBoolean(presetValue, setting.options);
+                if (parsed !== undefined) {
+                    configuration.settings[key] = parsed;
+                } else if (setting.options.length > 0) {
                     configuration.settings[key] = setting.options[0];
                 }
                 break;
+            }
             case "database_reference_set":
-                // Filled by normalizeDatabaseSettings once dependencies exist.
+                // Filled after numeric/boolean dependencies have been seeded.
                 break;
         }
     }
 
-    return normalizeDatabaseSettings(blueprint, configuration);
+    const normalized = normalizeDatabaseSettings(blueprint, configuration);
+    return applyPresetDatabaseSettings(blueprint, normalized, preset);
 }
 
 export function updateTireConfiguration(
@@ -203,6 +319,7 @@ export function updateTireConfiguration(
     current: SetupConfigurationFormData,
     position: TirePosition,
     tireId: string | undefined,
+    preset?: SetupPresetValues,
 ): SetupConfigurationFormData {
     if (current.tires[position] === tireId) return current;
 
@@ -211,14 +328,27 @@ export function updateTireConfiguration(
     else delete tires[position];
 
     const settings = { ...current.settings };
-    for (const key of getDependentSettingKeys(blueprint, {
+    const affectedSettingKeys = getDependentSettingKeys(blueprint, {
         source: "tire",
         position,
-    })) {
+    });
+
+    for (const key of affectedSettingKeys) {
         delete settings[key];
     }
 
-    return normalizeDatabaseSettings(blueprint, { tires, settings });
+    const normalized = normalizeDatabaseSettings(blueprint, {
+        tires,
+        settings,
+    });
+    const affectedSettings = new Set(affectedSettingKeys);
+
+    return applyPresetDatabaseSettings(
+        blueprint,
+        normalized,
+        preset,
+        affectedSettings,
+    );
 }
 
 export function updateSettingConfiguration(

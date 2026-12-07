@@ -5,7 +5,8 @@ import * as apiLocationRoutes from "@/routes/api/locations";
 import * as apiSetupRoutes from "@/routes/api/setups";
 import * as apiVehicleRoutes from "@/routes/api/vehicles";
 import * as apiVehicleBlueprintRoutes from "@/routes/api/vehicles/blueprint";
-import { useEffect, useState } from "react";
+import * as apiVehiclePresetsRoutes from "@/routes/api/vehicles/presets";
+import { useEffect, useMemo, useState } from "react";
 
 import useAxiosForm from "@/hooks/use-axios-form";
 import type {
@@ -22,6 +23,7 @@ import {
     updateSettingConfiguration,
     updateTireConfiguration,
     type SetupConfigurationFormData,
+    type SetupPresetValues,
 } from "@/lib/setup-configuration";
 import SetupEditor from "@/components/setup/setup-editor";
 import SuccessModal from "@/components/modals/success-modal";
@@ -34,6 +36,12 @@ interface SetupCreationProps {
 
 interface SetupConfigResponse {
     id: string;
+}
+
+interface VehiclePresetsResponse {
+    id: string;
+    setupBlueprintId: string;
+    presets: Record<string, SetupPresetValues>;
 }
 
 interface SetupConfigFormData {
@@ -53,7 +61,14 @@ export default function SetupCreation({
     const { get: getDefinition, isProcessing: isProcessingDefinition } =
         useAxiosForm<SetupDefinition>([]);
     const { get: getVehicle } = useAxiosForm<Vehicle>([]);
-    const { get: getLocation } = useAxiosForm<Location>([]);
+    const {
+        get: getLocation,
+        isProcessing: isProcessingLocation,
+    } = useAxiosForm<Location>([]);
+    const {
+        get: getVehiclePresets,
+        isProcessing: isProcessingVehiclePresets,
+    } = useAxiosForm<VehiclePresetsResponse>([]);
 
     const {
         data,
@@ -73,13 +88,27 @@ export default function SetupCreation({
 
     const [vehicle, setVehicle] = useState<Vehicle | null>(null);
     const [location, setLocation] = useState<Location | null>(null);
+    const [vehiclePresets, setVehiclePresets] =
+        useState<VehiclePresetsResponse | null>(null);
     const [tires, setTires] = useState<Tire[]>([]);
     const [blueprint, setBlueprint] = useState<SetupBlueprint | null>(null);
     const [definition, setDefinition] = useState<SetupDefinition | null>(null);
     const [showSuccessModal, setShowSuccessModal] = useState(false);
     const [createdSetupId, setCreatedSetupId] = useState<string | null>(null);
+    const [isConfigurationInitialized, setIsConfigurationInitialized] =
+        useState(false);
 
     useEffect(() => {
+        // Clear data from a previous vehicle/location before loading the new
+        // creation context.
+        setVehicle(null);
+        setLocation(null);
+        setTires([]);
+        setBlueprint(null);
+        setDefinition(null);
+        setVehiclePresets(null);
+        setIsConfigurationInitialized(false);
+
         getDefinition(apiDefinitionRoutes.current.url(), {
             onSuccess: (response) => setDefinition(response.data),
         });
@@ -90,6 +119,10 @@ export default function SetupCreation({
 
         getVehicle(apiVehicleRoutes.show.url(vehicle_id), {
             onSuccess: (response) => setVehicle(response.data),
+        });
+
+        getVehiclePresets(apiVehiclePresetsRoutes.show.url(vehicle_id), {
+            onSuccess: (response) => setVehiclePresets(response.data),
         });
 
         getLocation(
@@ -108,16 +141,47 @@ export default function SetupCreation({
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [vehicle_id, location_id]);
 
-    // Creation starts from defaults. The viewer deliberately does not use this
-    // helper: it displays the persisted configuration without normalization.
+    // Match the vehicle preset to the selected location's surface type.
+    // Compare case-insensitively so API casing differences do not prevent a
+    // match (the extracted preset keys are typically "Tarmac" and "Gravel").
+    const selectedPreset = useMemo<SetupPresetValues | undefined>(() => {
+        if (
+            !blueprint ||
+            !location?.surfaceType ||
+            vehiclePresets?.setupBlueprintId !== blueprint.id
+        ) {
+            return undefined;
+        }
+
+        const surfaceType = location.surfaceType.trim().toLowerCase();
+        const matchingPreset = Object.entries(vehiclePresets.presets ?? {}).find(
+            ([presetSurface]) => presetSurface.trim().toLowerCase() === surfaceType,
+        );
+
+        return matchingPreset?.[1];
+    }, [blueprint, location?.surfaceType, vehiclePresets]);
+
+    // Wait until the location and preset request have settled before applying
+    // defaults. This prevents generic defaults from racing with the game data.
+    // When no matching preset is available, the helper falls back to the
+    // blueprint's minimum/first-option defaults.
     useEffect(() => {
-        if (!blueprint) return;
+        if (!blueprint || isProcessingLocation || isProcessingVehiclePresets) {
+            return;
+        }
 
         setData((previous) => ({
             ...previous,
-            configuration: createInitialConfiguration(blueprint),
+            configuration: createInitialConfiguration(blueprint, selectedPreset),
         }));
-    }, [blueprint, setData]);
+        setIsConfigurationInitialized(true);
+    }, [
+        blueprint,
+        selectedPreset,
+        isProcessingLocation,
+        isProcessingVehiclePresets,
+        setData,
+    ]);
 
     const changeTire = (position: TirePosition, tireId: string | undefined) => {
         if (!blueprint) return;
@@ -129,6 +193,7 @@ export default function SetupCreation({
                 previous.configuration,
                 position,
                 tireId,
+                selectedPreset,
             ),
         }));
     };
@@ -152,15 +217,18 @@ export default function SetupCreation({
 
         setData((previous) => ({
             ...previous,
-            configuration: createInitialConfiguration(blueprint),
+            configuration: createInitialConfiguration(blueprint, selectedPreset),
         }));
     };
 
     const isLoading =
         isProcessingBlueprint ||
         isProcessingDefinition ||
+        isProcessingLocation ||
+        isProcessingVehiclePresets ||
         !blueprint ||
-        !definition;
+        !definition ||
+        !isConfigurationInitialized;
 
     const submitSetup = () => {
         if (!blueprint || isSaving || isLoading) return;

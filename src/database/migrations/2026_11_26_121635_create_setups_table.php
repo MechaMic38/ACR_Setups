@@ -22,6 +22,10 @@ return new class extends Migration
             $collection->index(['vehicle_id' => 1, 'valid_until' => 1]);
         });
 
+        Schema::create('setup_presets', function (Blueprint $collection) {
+            // No action needed here, just creating the collection
+        });
+
         Schema::create('setup_configurations', function (Blueprint $collection) {
             // No action needed here, just creating the collection
         });
@@ -52,6 +56,7 @@ return new class extends Migration
     {
         Schema::dropIfExists('setups');
         Schema::dropIfExists('setup_configurations');
+        Schema::dropIfExists('setup_presets');
         Schema::dropIfExists('setup_blueprints');
         Schema::dropIfExists('setup_definitions');
     }
