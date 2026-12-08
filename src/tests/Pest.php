@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Foundation\Testing\DatabaseMigrations;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /*
@@ -20,6 +21,16 @@ pest()->extend(TestCase::class)
 
 pest()->extend(TestCase::class)
     ->in('Importer');
+
+// IMPORTANT: prevents the database connection from dropping during tests
+pest()->beforeEach(function () {
+    $connection = DB::connection('mongodb');
+
+    if ($connection->getClient() === null) {
+        DB::purge('mongodb');
+        DB::connection('mongodb');
+    }
+})->in('Feature');
 
 /*
 |--------------------------------------------------------------------------

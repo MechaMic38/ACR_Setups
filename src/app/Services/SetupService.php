@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Models\GameVersion;
 use App\Models\Setup;
 use App\Models\SetupBlueprint;
 use App\Models\User;
@@ -11,6 +10,10 @@ use Illuminate\Support\Facades\DB;
 
 class SetupService extends Service
 {
+    public function __construct(
+        private GameVersionService $gameVersionService
+    ) {}
+
     /**
      * Creates a new setup, including a setup configuration, associated with the given user.
      *
@@ -26,10 +29,8 @@ class SetupService extends Service
         User $user
     ): Setup
     {
-        // TODO
-
         // Get current game version
-        $gameVersion = $this->getCurrentGameVersion();
+        $gameVersion = $this->gameVersionService->getCurrent();
         $data['game_version_id'] = $gameVersion->id;
 
         // Get the setup blueprint associated with the vehicle
@@ -62,8 +63,6 @@ class SetupService extends Service
         array $configuration
     ): Setup
     {
-        // TODO
-
         return DB::transaction(function () use ($setup, $data, $configuration) {
             // Update the setup record
             $setup->update($data);
@@ -91,12 +90,6 @@ class SetupService extends Service
             // Delete the setup record
             $setup->delete();
         });
-    }
-
-    private function getCurrentGameVersion(): GameVersion
-    {
-        $gameVersion = GameVersion::where('is_current', true)->firstOrFail();
-        return $gameVersion;
     }
 
     private function getSetupBlueprint(string $vehicleId): SetupBlueprint

@@ -1,0 +1,127 @@
+<?php
+
+use App\Enums\SurfaceConditionEnum;
+use App\Models\GameVersion;
+use App\Models\Location;
+use App\Models\Setup;
+use App\Models\SetupBlueprint;
+use App\Models\SetupConfiguration;
+use App\Models\User;
+use App\Models\Vehicle;
+use App\Services\SetupService;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+
+it('creates a setup with its configuration and associated entities', function () {
+    // Arrange
+    $user = User::factory()->create();
+    $location = Location::factory()->create();
+    $blueprint = SetupBlueprint::factory()->create();
+    $vehicle = Vehicle::factory()
+        ->for($blueprint)
+        ->create();
+
+    $gameVersion = GameVersion::factory()
+        ->current()
+        ->create();
+
+    $data = [
+        'surface_condition' => SurfaceConditionEnum::cases()[0],
+        'location_id' => $location->getKey(),
+        'vehicle_id' => $vehicle->getKey(),
+    ];
+
+    $configuration = [
+        'tires' => [
+            'FrontLeft' => 'TestCompound',
+            'FrontRight' => 'TestCompound',
+            'RearLeft' => 'TestCompound',
+            'RearRight' => 'TestCompound'
+        ],
+        'settings' => [
+            'TestSetting' => 38,
+        ],
+    ];
+
+    // Act
+    $setup = app(SetupService::class)->createSetup(
+        $data,
+        $configuration,
+        $user
+    );
+
+    // Assert
+    $setup = $setup->fresh();
+
+    expect($setup)->not->toBeNull()
+        ->and($setup->user->is($user))->toBeTrue()
+        ->and($setup->location->is($location))->toBeTrue()
+        ->and($setup->vehicle->is($vehicle))->toBeTrue()
+        ->and($setup->gameVersion->is($gameVersion))->toBeTrue()
+        ->and($setup->blueprint->is($blueprint))->toBeTrue()
+        ->and($setup->configuration)->not->toBeNull()
+        ->and($setup->configuration->tires)->toBe($configuration['tires'])
+        ->and($setup->configuration->settings)->toBe($configuration['settings']);
+});
+
+it('updates a setup and its configuration', function () {
+    // Arrange
+    $setup = Setup::factory()
+        ->withConfiguration()
+        ->create();
+
+    $configuration = [
+        'tires' => [
+            'FrontLeft' => 'UpdatedCompound',
+            'FrontRight' => 'UpdatedCompound',
+            'RearLeft' => 'UpdatedCompound',
+            'RearRight' => 'UpdatedCompound'
+        ],
+        'settings' => [
+            'TestSetting' => 99,
+        ],
+    ];
+
+    // Act
+    $updatedSetup = app(SetupService::class)->updateSetup(
+        $setup,
+        ['needs_revision' => true],
+        $configuration
+    );
+
+    // Assert
+    $updatedSetup = $updatedSetup->fresh();
+
+    expect($updatedSetup->needs_revision)->toBeTrue()
+        ->and($updatedSetup->configuration->tires)->toBe($configuration['tires'])
+        ->and($updatedSetup->configuration->settings)->toBe($configuration['settings']);
+});
+
+it('deletes a setup and its configuration', function () {
+    // Arrange
+    $setup = Setup::factory()
+        ->withConfiguration()
+        ->create();
+
+    $setupId = $setup->getKey();
+
+    expect(SetupConfiguration::find($setupId))->not->toBeNull();
+
+    // Act
+    app(SetupService::class)->deleteSetup($setup);
+
+    // Assert
+    expect(Setup::find($setupId))->toBeNull()
+        ->and(SetupConfiguration::find($setupId))->toBeNull();
+});
+
+it('does not create a setup when no current game version exists', function () {
+    $user = User::factory()->create();
+
+    expect(fn () => app(SetupService::class)->createSetup(
+        ['vehicle_id' => null],
+        ['tires' => [], 'settings' => []],
+        $user
+    ))->toThrow(ModelNotFoundException::class);
+
+    expect(Setup::count())->toBe(0);
+});

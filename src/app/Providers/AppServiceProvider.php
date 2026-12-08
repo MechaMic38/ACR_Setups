@@ -19,13 +19,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->singleton(UserService::class, function ($app) {
-            return new UserService();
-        });
+        // $this->app->singleton(UserService::class, function ($app) {
+        //     return new UserService();
+        // });
 
-        $this->app->singleton(SetupService::class, function ($app) {
-            return new SetupService();
-        });
+        // $this->app->singleton(SetupService::class, function ($app) {
+        //     return new SetupService();
+        // });
     }
 
     /**

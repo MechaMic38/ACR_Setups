@@ -27,7 +27,7 @@ abstract class TestCase extends BaseTestCase
         $host = is_string($dsn) ? parse_url($dsn, PHP_URL_HOST) : null;
 
         if ($database !== 'acr_setups_test') {
-            throw new RuntimeException('Database-backed tests require DB_DATABASE=ea_wrc_setups_test.');
+            throw new RuntimeException('Database-backed tests require DB_DATABASE=acr_setups_test.');
         }
 
         // 127.0.0.1/localhost are for tests run directly on the host. When tests run
