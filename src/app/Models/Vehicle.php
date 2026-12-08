@@ -4,9 +4,9 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use MongoDB\Laravel\Eloquent\Model;
-use MongoDB\Laravel\Relations\BelongsTo;
-use MongoDB\Laravel\Relations\HasOne;
 
 /**
  * Eloquent model for vehicles.
@@ -28,6 +28,8 @@ use MongoDB\Laravel\Relations\HasOne;
 ])]
 class Vehicle extends Model
 {
+    use HasFactory;
+
     /**
      * The path to the storage folder for vehicle images.
      */
@@ -52,16 +54,16 @@ class Vehicle extends Model
     /**
      * Get the setup blueprint associated with the vehicle.
      */
-    public function setupBlueprint(): HasOne
+    public function setupBlueprint(): BelongsTo
     {
-        return $this->hasOne(SetupBlueprint::class);
+        return $this->belongsTo(SetupBlueprint::class, 'setup_blueprint_id');
     }
 
     /**
      * Get the setup preset associated with the vehicle.
      */
-    public function setupPreset(): HasOne
+    public function setupPreset(): BelongsTo
     {
-        return $this->hasOne(SetupPreset::class);
+        return $this->belongsTo(SetupPreset::class, 'setup_presets_id');
     }
 }

@@ -5,9 +5,10 @@ namespace App\Models;
 use App\Enums\SurfaceConditionEnum;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use MongoDB\Laravel\Eloquent\Model;
-use MongoDB\Laravel\Relations\BelongsTo;
-use MongoDB\Laravel\Relations\HasOne;
 
 /**
  * Eloquent model for setups.
@@ -32,6 +33,8 @@ use MongoDB\Laravel\Relations\HasOne;
 ])]
 class Setup extends Model
 {
+    use HasFactory;
+
     /**
      * The model's default values for attributes.
      *

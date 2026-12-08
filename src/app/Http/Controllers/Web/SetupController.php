@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
-use App\Http\Resources\SetupResource;
 use App\Models\Setup;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -108,13 +107,5 @@ class SetupController extends Controller
         return Inertia::render('public/setup-show', [
             'setup_id' => $setup->id
         ]);
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Setup $setup)
-    {
-        //
     }
 }

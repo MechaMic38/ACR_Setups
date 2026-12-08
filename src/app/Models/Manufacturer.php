@@ -4,8 +4,9 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use MongoDB\Laravel\Eloquent\Model;
-use MongoDB\Laravel\Relations\HasMany;
 
 /**
  * Eloquent model for manufacturers.
@@ -21,6 +22,8 @@ use MongoDB\Laravel\Relations\HasMany;
 ])]
 class Manufacturer extends Model
 {
+    use HasFactory;
+
     /**
      * The path to the storage folder for category images.
      */

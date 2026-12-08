@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use MongoDB\Laravel\Eloquent\Model;
 
 /**
@@ -20,5 +21,6 @@ use MongoDB\Laravel\Eloquent\Model;
 ])]
 class SetupPreset extends Model
 {
+    use HasFactory;
 
 }

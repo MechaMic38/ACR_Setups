@@ -4,8 +4,9 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use MongoDB\Laravel\Eloquent\Model;
-use MongoDB\Laravel\Relations\BelongsTo;
 
 /**
  * Eloquent model for setup blueprints.
@@ -23,6 +24,8 @@ use MongoDB\Laravel\Relations\BelongsTo;
 ])]
 class SetupBlueprint extends Model
 {
+    use HasFactory;
+
     /**
      * Get the vehicle associated with the setup blueprint.
      */
