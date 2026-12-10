@@ -1,8 +1,10 @@
 <?php
 
+use App\Models\Setup;
 use App\Models\User;
 use App\Services\UserService;
 use Illuminate\Support\Facades\Hash;
+use Tests\Support\SetupTestData;
 
 it('creates a user with a hashed password', function () {
     // Arrange
@@ -71,4 +73,34 @@ it('deletes a user', function () {
 
     // Assert
     expect(User::find($userId))->toBeNull();
+});
+
+it('deletes a user and all their setups and configurations', function () {
+    // Arrange
+    $user = User::factory()->create();
+
+    // Create three setups for the user being deleted.
+    $setups = collect(range(1, 3))
+        ->map(fn () => SetupTestData::createSetup($user));
+
+    // Keep references to their configurations.
+    $configurations = $setups->map(
+        fn (Setup $setup) => $setup->configuration()->firstOrFail()
+    );
+
+    // Act
+    app(UserService::class)->deleteUser($user);
+
+    // Assert
+    expect(User::find($user->id))->toBeNull();
+
+    foreach ($setups as $setup) {
+        expect(Setup::find($setup->id))->toBeNull();
+    }
+
+    foreach ($configurations as $configuration) {
+        expect(
+            $configuration::find($configuration->id)
+        )->toBeNull();
+    }
 });

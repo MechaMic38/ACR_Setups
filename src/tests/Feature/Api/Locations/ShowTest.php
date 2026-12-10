@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\SurfaceConditionEnum;
 use App\Models\Location;
 use App\Models\Tire;
 use Illuminate\Support\Facades\Storage;
@@ -81,4 +82,45 @@ it('does not include tires when explicitly disabled', function () {
     ]))
         ->assertOk()
         ->assertJsonMissingPath('tires');
+});
+
+it('correctly serializes tire attributes and enums when included in a location', function () {
+    $tire = Tire::factory()->create([
+        'name' => 'Tarmac Soft',
+        'description' => 'A soft compound for tarmac.',
+    ]);
+
+    $location = Location::factory()->create([
+        'tire_compound_ids' => [$tire->id],
+    ]);
+
+    $surfaceConditions = $tire->surface_conditions
+        ->map(fn (SurfaceConditionEnum $condition) => $condition->value)
+        ->values()
+        ->all();
+
+    $this->getJson(route('api.locations.show', [
+        'location' => $location,
+        'with_tires' => true,
+    ]))
+        ->assertOk()
+        ->assertJsonStructure([
+            'tires' => [
+                [
+                    'id',
+                    'name',
+                    'description',
+                    'type',
+                    'surfaceConditions',
+                ],
+            ],
+        ])
+        ->assertJsonPath('tires.0.id', $tire->id)
+        ->assertJsonPath('tires.0.name', 'Tarmac Soft')
+        ->assertJsonPath(
+            'tires.0.description',
+            'A soft compound for tarmac.'
+        )
+        ->assertJsonPath('tires.0.type', $tire->type->value)
+        ->assertJsonPath('tires.0.surfaceConditions', $surfaceConditions);
 });

@@ -3,6 +3,7 @@
 namespace Tests\Support;
 
 use App\Models\SetupBlueprint;
+use App\Models\SetupPreset;
 use App\Models\Vehicle;
 
 final class VehicleTestData
@@ -20,9 +21,15 @@ final class VehicleTestData
             'vehicle_id' => $vehicle->id,
         ]);
 
-        // Attach the blueprint to the vehicle.
+        // Create its preset, referencing the vehicle.
+        $preset = SetupPreset::factory()->create([
+            'setup_blueprint_id' => $blueprint->id,
+        ]);
+
+        // Attach both blueprint and preset
         $vehicle->update([
             'setup_blueprint_id' => $blueprint->id,
+            'setup_presets_id' => $preset->id,
         ]);
 
         return $vehicle->refresh();

@@ -84,12 +84,38 @@ class SetupService extends Service
     public function deleteSetup(Setup $setup): void
     {
         DB::transaction(function () use ($setup) {
-            // Delete the setup configuration record
-            $setup->configuration()->delete();
-
-            // Delete the setup record
-            $setup->delete();
+            $this->deleteSetupRecords($setup);
         });
+    }
+
+    /**
+     * Deletes all setups and their associated configurations belonging to a user.
+     *
+     * This method does not start its own transaction. The caller is responsible
+     * for wrapping the operation in a database transaction.
+     *
+     * @param User $user The user whose setups should be deleted.
+     *
+     * @return void
+     */
+    public function deleteSetupsForUser(User $user): void
+    {
+        foreach ($user->setups()->get() as $setup) {
+            $this->deleteSetupRecords($setup);
+        }
+    }
+
+    /**
+     * Deletes a setup and its associated configuration without starting a transaction.
+     *
+     * @param Setup $setup The setup instance to be deleted.
+     *
+     * @return void
+     */
+    private function deleteSetupRecords(Setup $setup): void
+    {
+        $setup->configuration()->delete();
+        $setup->delete();
     }
 
     private function getSetupBlueprint(string $vehicleId): SetupBlueprint

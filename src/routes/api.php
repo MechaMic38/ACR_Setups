@@ -54,7 +54,7 @@ Route::get('/setups/{setup}', [SetupController::class, 'show'])->name('api.setup
 // Setup Blueprints
 Route::get('/setup-blueprints/{setupBlueprint}', [SetupBlueprintController::class, 'show'])->name('api.setup-blueprints.show');
 
-// Setup configurations
+// Setup Configurations
 Route::get('/setups/{setup}/configuration', [SetupConfigurationController::class, 'show'])->name('api.setups.configuration.show');
 
 // Setup Definitions

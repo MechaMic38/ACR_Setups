@@ -4,8 +4,9 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\SetupDefinitionResource;
-use App\Models\GameVersion;
 use App\Models\SetupDefinition;
+use App\Services\GameVersionService;
+use Illuminate\Http\Request;
 
 class SetupDefinitionController extends Controller
 {
@@ -20,9 +21,9 @@ class SetupDefinitionController extends Controller
     /**
      * Get the current game version's setup definition.
      */
-    public function current()
+    public function current(Request $request, GameVersionService $gameVersionService)
     {
-        $version = GameVersion::where('is_current', true)->firstOrFail();
+        $version = $gameVersionService->getCurrent();
         $definition = SetupDefinition::findOrFail($version->setup_definition_id);
 
         return new SetupDefinitionResource($definition);

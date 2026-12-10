@@ -23,7 +23,7 @@ class SetupBlueprintFactory extends Factory
         return [
             'settings' => [],
             'vehicle_id' => Vehicle::factory(),
-            'valid_from' => now()->toDateString(),
+            'valid_from' => fake()->randomDigit(),
             'valid_until' => null,
             'hash' => fake()->sha256(),
         ];
