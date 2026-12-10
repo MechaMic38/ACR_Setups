@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers\Web;
 
+use App\Enums\SurfaceConditionEnum;
 use App\Http\Controllers\Controller;
 use App\Models\Setup;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rules\Enum;
 use Inertia\Inertia;
 
 class SetupController extends Controller
@@ -80,7 +82,7 @@ class SetupController extends Controller
         $data = $request->validate([
             'location_id' => 'required|exists:locations,id',
             'vehicle_id' => 'required|exists:vehicles,id',
-            'surface_condition' => 'required|string',
+            'surface_condition' => ['required', 'string', new Enum(SurfaceConditionEnum::class)],
         ]);
 
         return Inertia::render('setup-wizard/setup-creation', [

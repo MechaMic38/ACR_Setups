@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Services\UserService;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -27,7 +28,7 @@ class ProfileController extends Controller
     /**
      * Delete the user's account.
      */
-    public function destroy(Request $request): RedirectResponse
+    public function destroy(Request $request, UserService $userService): RedirectResponse
     {
         $request->validate([
             'password' => ['required', 'current_password'],
@@ -37,7 +38,7 @@ class ProfileController extends Controller
 
         Auth::logout();
 
-        $user->delete();
+        $userService->deleteUser($user);
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
