@@ -15,21 +15,21 @@ class CategoryController extends Controller
      */
     public function index(Request $request): ResourceCollection
     {
-        $perPage = $request->input('per_page', 15);
-        $paginate = $request->input('paginate', true);
+        $validated = $request->validate([
+            'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
+            'name' => ['sometimes', 'string', 'max:100'],
+        ]);
 
         $categories = Category::query()
             // Filter by name (case-insensitive partial match)
-            ->when($request->name, function ($query, $name) {
-                $query->where('name', 'like', '%' . $name . '%');
-            });
-
-        // If paginate is true, apply pagination
-        if ($paginate) {
-            $categories = $categories->paginate($perPage);
-        } else {
-            $categories = $categories->get();
-        }
+            ->when(
+                $validated['name'] ?? null,
+                fn ($query, $name) => $query->whereLike(
+                    'name',
+                    "%{$name}%"
+                )
+            )
+            ->paginate($validated['per_page'] ?? 15);
 
         return CategoryResource::collection($categories);
     }

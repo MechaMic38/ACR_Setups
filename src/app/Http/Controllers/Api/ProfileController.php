@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Profiles\ProfileUpdateRequest;
 use App\Http\Resources\UserResource;
+use App\Services\UserService;
 use Illuminate\Http\Request;
 
 class ProfileController extends Controller
@@ -36,13 +37,13 @@ class ProfileController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Request $request)
+    public function destroy(Request $request, UserService $userService)
     {
         $request->validate([
             'password' => ['required', 'current_password'],
         ]);
 
-        $request->user()->delete();
+        $userService->deleteUser($request->user());
 
         return response()->noContent();
     }

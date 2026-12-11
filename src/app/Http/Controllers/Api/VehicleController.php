@@ -15,30 +15,42 @@ class VehicleController extends Controller
      */
     public function index(Request $request): ResourceCollection
     {
-        $perPage = $request->input('per_page', 15);
-        $paginate = $request->input('paginate', true);
+        $validated = $request->validate([
+            'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
+            'name' => ['sometimes', 'string', 'max:100'],
+            'category_id' => ['sometimes', 'string'],
+            'manufacturer_id' => ['sometimes', 'string'],
+        ]);
+
+        $paginate = $request->boolean('paginate', true);
 
         $vehicles = Vehicle::query()
             ->with(['category', 'manufacturer'])
-            // Filter by name (case-insensitive partial match)
-            ->when($request->name, function ($query, $name) {
-                $query->where('name', 'like', '%' . $name . '%');
-            })
-            // Filter by category_id (exact match)
-            ->when($request->category_id, function ($query, $categoryId) {
-                $query->where('category_id', $categoryId);
-            })
-            // Filter by manufacturer_id (exact match)
-            ->when($request->manufacturer_id, function ($query, $manufacturerId) {
-                $query->where('manufacturer_id', $manufacturerId);
-            });
+            ->when(
+                $validated['name'] ?? null,
+                fn ($query, $name) => $query->whereLike(
+                    'name',
+                    "%{$name}%"
+                )
+            )
+            ->when(
+                $validated['category_id'] ?? null,
+                fn ($query, $categoryId) => $query->where(
+                    'category_id',
+                    $categoryId
+                )
+            )
+            ->when(
+                $validated['manufacturer_id'] ?? null,
+                fn ($query, $manufacturerId) => $query->where(
+                    'manufacturer_id',
+                    $manufacturerId
+                )
+            );
 
-        // If paginate is true, apply pagination
-        if ($paginate) {
-            $vehicles = $vehicles->paginate($perPage);
-        } else {
-            $vehicles = $vehicles->get();
-        }
+        $vehicles = $paginate
+            ? $vehicles->paginate($validated['per_page'] ?? 15)
+            : $vehicles->get();
 
         return VehicleResource::collection($vehicles);
     }

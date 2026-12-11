@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\SurfaceTypeEnum;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use MongoDB\Laravel\Eloquent\Model;
 
 /**
@@ -30,6 +31,8 @@ use MongoDB\Laravel\Eloquent\Model;
 ])]
 class Location extends Model
 {
+    use HasFactory;
+
     /**
      * The path to the storage folder for location banner images.
      */

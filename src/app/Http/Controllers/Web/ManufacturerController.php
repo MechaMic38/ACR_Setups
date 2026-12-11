@@ -1,0 +1,22 @@
+<?php
+
+namespace App\Http\Controllers\Web;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+
+class ManufacturerController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     */
+    public function adminIndex(Request $request)
+    {
+        $data = $request->validate([
+            'page' => 'integer|min:1',
+        ]);
+
+        return Inertia::render('admin/manufacturer-index', $data);
+    }
+}

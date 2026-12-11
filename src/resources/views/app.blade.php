@@ -4,6 +4,23 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
+        <title inertia>{{ config('app.name', 'ACR Setups') }}</title>
+        <meta name="description" content="Find and share precision-tuned setups for Assetto Corsa Rally cars, locations, and surface conditions.">
+        <link rel="canonical" href="{{ url()->current() }}">
+
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="{{ config('app.name', 'ACR Setups') }}">
+        <meta property="og:title" content="{{ config('app.name', 'ACR Setups') }}">
+        <meta property="og:description" content="Find and share precision-tuned setups for Assetto Corsa Rally cars, locations, and surface conditions.">
+        <meta property="og:url" content="{{ url()->current() }}">
+        <meta property="og:image" content="{{ asset('images/social_preview.png') }}">
+        <meta property="og:image:alt" content="ACR Setups">
+
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:title" content="{{ config('app.name', 'ACR Setups') }}">
+        <meta name="twitter:description" content="Find and share precision-tuned setups for Assetto Corsa Rally cars, locations, and surface conditions.">
+        <meta name="twitter:image" content="{{ asset('images/social_preview.png') }}">
+
         {{-- Inline script to detect system dark mode preference and apply it immediately --}}
         <script>
             (function() {
@@ -29,6 +46,10 @@
                 background-color: oklch(0.145 0 0);
             }
         </style>
+
+        <!-- Fonts -->
+        <link rel="preconnect" href="https://fonts.bunny.net">
+        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
 
         <link rel="icon" href="/favicon.ico" sizes="any">
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">

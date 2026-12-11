@@ -3,10 +3,15 @@
 namespace App\Services;
 
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class UserService extends Service
 {
+    public function __construct(
+        private SetupService $setupService
+    ) {}
+
     /**
      * Create a new user.
      *
@@ -39,13 +44,20 @@ class UserService extends Service
     }
 
     /**
-     * Delete a user.
+     * Deletes a user and all their associated setups.
      *
-     * @param \App\Models\User $user
+     * @param User $user The user to delete.
+     *
      * @return void
      */
     public function deleteUser(User $user): void
     {
-        $user->delete();
+        DB::transaction(function () use ($user) {
+            // Delete all setups and their configurations.
+            $this->setupService->deleteSetupsForUser($user);
+
+            // Delete the user record.
+            $user->delete();
+        });
     }
 }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\GameVersionResource;
 use App\Models\GameVersion;
+use App\Services\GameVersionService;
 use Illuminate\Http\Request;
 
 class GameVersionController extends Controller
@@ -20,9 +21,9 @@ class GameVersionController extends Controller
     /**
      * Get the current game version
      */
-    public function current(Request $request)
+    public function current(Request $request, GameVersionService $gameVersionService)
     {
-        $version = GameVersion::where('is_current', true)->firstOrFail();
+        $version = $gameVersionService->getCurrent();
         return new GameVersionResource($version);
     }
 }

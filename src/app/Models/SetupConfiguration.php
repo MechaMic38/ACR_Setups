@@ -4,8 +4,9 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use MongoDB\Laravel\Eloquent\Model;
-use MongoDB\Laravel\Relations\BelongsTo;
 
 /**
  * Eloquent model for setup configurations.
@@ -20,6 +21,8 @@ use MongoDB\Laravel\Relations\BelongsTo;
 ])]
 class SetupConfiguration extends Model
 {
+    use HasFactory;
+
     /**
      * The positions of the tires in the setup configuration.
      */

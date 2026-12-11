@@ -1,46 +1,53 @@
-// Components
-import { Form, Head } from '@inertiajs/react';
-import TextLink from '@/components/text-link';
-import { Button } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
-import { logout } from '@/routes';
-import { send } from '@/routes/verification';
+import * as webMainRoutes from "@/routes";
+import * as webVerificationRoutes from "@/routes/verification";
+import PrimaryButton from "@/components/form/primary-button";
+import AuthLayout from "@/layouts/auth-layout";
+import { Head, Link, useForm } from "@inertiajs/react";
+import { FormEventHandler } from "react";
 
 export default function VerifyEmail({ status }: { status?: string }) {
-    return (
-        <>
-            <Head title="Email verification" />
+    const { post, processing } = useForm({});
 
-            {status === 'verification-link-sent' && (
-                <div className="mb-4 text-center text-sm font-medium text-green-600">
+    const submit: FormEventHandler = (e) => {
+        e.preventDefault();
+
+        post(webVerificationRoutes.send.url());
+    };
+
+    return (
+        <AuthLayout>
+            <Head title="Email Verification" />
+
+            <div className="mb-4 text-sm text-gray-600 dark:text-gray-400">
+                Thanks for signing up! Before getting started, could you verify
+                your email address by clicking on the link we just emailed to
+                you? If you didn't receive the email, we will gladly send you
+                another.
+            </div>
+
+            {status === "verification-link-sent" && (
+                <div className="mb-4 text-sm font-medium text-green-600 dark:text-green-400">
                     A new verification link has been sent to the email address
                     you provided during registration.
                 </div>
             )}
 
-            <Form {...send.form()} className="space-y-6 text-center">
-                {({ processing }) => (
-                    <>
-                        <Button disabled={processing} variant="secondary">
-                            {processing && <Spinner />}
-                            Resend verification email
-                        </Button>
+            <form onSubmit={submit}>
+                <div className="mt-4 flex items-center justify-between">
+                    <PrimaryButton disabled={processing}>
+                        Resend Verification Email
+                    </PrimaryButton>
 
-                        <TextLink
-                            href={logout()}
-                            className="mx-auto block text-sm"
-                        >
-                            Log out
-                        </TextLink>
-                    </>
-                )}
-            </Form>
-        </>
+                    <Link
+                        href={webMainRoutes.logout()}
+                        method="post"
+                        as="button"
+                        className="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 dark:text-gray-400 dark:hover:text-gray-100 dark:focus:ring-offset-gray-800"
+                    >
+                        Log Out
+                    </Link>
+                </div>
+            </form>
+        </AuthLayout>
     );
 }
-
-VerifyEmail.layout = {
-    title: 'Email verification',
-    description:
-        'Please verify your email address by clicking on the link we just emailed to you.',
-};

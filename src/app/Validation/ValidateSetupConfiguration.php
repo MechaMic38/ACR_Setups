@@ -21,6 +21,10 @@ class ValidateSetupConfiguration
 
     public function __invoke(Validator $validator)
     {
+        if ($validator->errors()->isNotEmpty()) {
+            return;
+        }
+
         $data = $validator->validated();
 
         $blueprint = $this->vehicle->setupBlueprint;
@@ -159,6 +163,7 @@ class ValidateSetupConfiguration
     ) {
         if (!is_int($value)) {
             $validator->errors()->add($setting, "The value must be an integer.");
+            return;
         }
 
         if ($value < $range['min'] || $value > $range['max']) {
@@ -180,8 +185,9 @@ class ValidateSetupConfiguration
         array $range,
         mixed $value
     ) {
-        if (!is_float($value)) {
-            $validator->errors()->add($setting, "The value must be a float.");
+        if (!is_float($value) && !is_integer($value)) {
+            $validator->errors()->add($setting, "The value must be a float or integer.");
+            return;
         }
 
         if ($value < $range['min'] || $value > $range['max']) {
