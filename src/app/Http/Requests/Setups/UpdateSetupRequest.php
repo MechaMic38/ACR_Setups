@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Setups;
 
 use App\Enums\SurfaceConditionEnum;
+use App\Validation\SetupConfigurationValidator;
 use App\Validation\ValidateSetupConfiguration;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -46,7 +47,11 @@ class UpdateSetupRequest extends FormRequest
         $vehicle = $setup->vehicle;
 
         return [
-            new ValidateSetupConfiguration($location, $vehicle),
+            new ValidateSetupConfiguration(
+                $location,
+                $vehicle,
+                new SetupConfigurationValidator()
+            ),
         ];
     }
 }

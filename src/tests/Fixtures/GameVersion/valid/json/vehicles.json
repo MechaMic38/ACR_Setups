@@ -1,0 +1,20 @@
+[
+    {
+        "_id": "VehicleA",
+        "name": "Vehicle A",
+        "category_id": "CatY",
+        "manufacturer_id": "MakerX",
+        "img_path": "images/vehicles/VehicleA.png",
+        "setup_blueprint_path": "vehicle_blueprints/VehicleA.json",
+        "setup_presets_path": "vehicle_presets/VehicleA.json"
+    },
+    {
+        "_id": "VehicleB",
+        "name": "Vehicle B",
+        "category_id": "CatY",
+        "manufacturer_id": "MakerX",
+        "img_path": "images/vehicles/VehicleB.png",
+        "setup_blueprint_path": "vehicle_blueprints/VehicleB.json",
+        "setup_presets_path": "vehicle_presets/VehicleB.json"
+    }
+]

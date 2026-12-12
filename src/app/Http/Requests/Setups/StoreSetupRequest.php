@@ -6,6 +6,7 @@ use App\Enums\SurfaceConditionEnum;
 use App\Models\Location;
 use App\Models\Setup;
 use App\Models\Vehicle;
+use App\Validation\SetupConfigurationValidator;
 use App\Validation\ValidateSetupConfiguration;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -55,7 +56,11 @@ class StoreSetupRequest extends FormRequest
         }
 
         return [
-            new ValidateSetupConfiguration($location, $vehicle),
+            new ValidateSetupConfiguration(
+                $location,
+                $vehicle,
+                new SetupConfigurationValidator()
+            ),
         ];
     }
 }

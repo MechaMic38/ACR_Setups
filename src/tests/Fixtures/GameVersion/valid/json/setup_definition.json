@@ -1,0 +1,63 @@
+{
+    "settings": {
+        "Gearbox.GearboxMain.GearsSet": {
+            "key": "GearsSet",
+            "name": "Gear set",
+            "description": "...",
+            "unit": null,
+            "type": "database_reference_set",
+            "reference_path": "..."
+        },
+        "Wheels.FrontLeft.Camber": {
+            "key": "Camber",
+            "name": "Camber",
+            "description": "...",
+            "unit": "°",
+            "type": "float",
+            "reference_path": "..."
+        }
+    },
+    "groups": [
+        {
+            "kind": "group",
+            "key": "Gearbox",
+            "name": "Gearbox",
+            "description": "...",
+            "children": [
+                {
+                    "kind": "group",
+                    "key": "GearboxMain",
+                    "name": "Gearbox",
+                    "description": null,
+                    "children": [
+                        {
+                            "kind": "setting",
+                            "path": "Gearbox.GearboxMain.GearsSet"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "kind": "group",
+            "key": "Wheels",
+            "name": "Wheels",
+            "description": "...",
+            "children": [
+                {
+                    "kind": "group",
+                    "key": "FrontLeft",
+                    "name": "Front Left",
+                    "description": null,
+                    "children": [
+                        {
+                            "kind": "setting",
+                            "path": "Wheels.FrontLeft.Camber"
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "symmetrical_settings": []
+}
