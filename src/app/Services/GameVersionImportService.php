@@ -202,7 +202,6 @@ class GameVersionImportService extends Service
             'setups checked for compatibility' => 0,
             'setups automatically updated' => 0,
             'setups flagged needs_revision' => 0,
-            'setups already requiring revision' => 0,
         ];
 
         // 1. Immutable definition snapshot for this version
@@ -353,22 +352,6 @@ class GameVersionImportService extends Service
         foreach ($setups as $setup) {
             $change = $changedBlueprints[(string) $setup->vehicle_id];
 
-            // Never automatically migrate a setup already requiring revision.
-            if ($setup->needs_revision) {
-                $stats['setups already requiring revision']++;
-                continue;
-            }
-
-            // Defensive check: the setup should reference the blueprint
-            // that was current for its vehicle before this import.
-            if ((string) $setup->blueprint_id !== (string) $change['old_blueprint_id']) {
-                $setup->update(['needs_revision' => true]);
-
-                $stats['setups flagged needs_revision']++;
-
-                continue;
-            }
-
             $stats['setups checked for compatibility']++;
 
             $result = $this->compatibilityService->assess(
@@ -381,6 +364,7 @@ class GameVersionImportService extends Service
                 $setup->update([
                     'blueprint_id' => $change['new_blueprint']->id,
                     'game_version_id' => $newVersion->id,
+                    'needs_revision' => false,
                 ]);
 
                 $stats['setups automatically updated']++;

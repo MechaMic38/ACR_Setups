@@ -1,0 +1,12 @@
+{
+    "tires": {
+        "FrontLeft": "TarmacSoft",
+        "FrontRight": "TarmacSoft",
+        "RearLeft": "TarmacSoft",
+        "RearRight": "TarmacSoft"
+    },
+    "settings": {
+        "Gearbox.GearboxMain.GearsSet": "3",
+        "Wheels.FrontLeft.Camber": -1.5
+    }
+}

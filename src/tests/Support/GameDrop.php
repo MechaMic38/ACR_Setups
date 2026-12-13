@@ -73,10 +73,29 @@ class GameDrop
         return $this;
     }
 
-    /** A real change: narrows the camber range of one vehicle. */
-    public function changeBlueprint(string $vehicleId): static
-    {
-        $this->blueprints[$vehicleId]['settings']['Wheels.FrontLeft.Camber']['range']['max'] = -0.5;
+    public function setBlueprintRange(
+        string $vehicleId,
+        string $setting,
+        string $bound,
+        int|float $value,
+    ): static {
+        if (! in_array($bound, ['min', 'max'], true)) {
+            throw new \InvalidArgumentException(
+                "Invalid range bound: {$bound}."
+            );
+        }
+
+        if (
+            ! isset($this->blueprints[$vehicleId])
+            || ! isset($this->blueprints[$vehicleId]['settings'][$setting]['range'])
+        ) {
+            throw new \InvalidArgumentException(
+                "Setting '{$setting}' does not have a range in blueprint '{$vehicleId}'."
+            );
+        }
+
+        $this->blueprints[$vehicleId]['settings'][$setting]['range'][$bound] = $value;
+
         return $this;
     }
 

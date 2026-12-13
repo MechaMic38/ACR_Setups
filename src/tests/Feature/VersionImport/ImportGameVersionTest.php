@@ -6,14 +6,15 @@ use App\Models\Location;
 use App\Models\Manufacturer;
 use App\Models\Setup;
 use App\Models\SetupBlueprint;
-use App\Models\SetupConfiguration;
 use App\Models\SetupDefinition;
 use App\Models\SetupPreset;
 use App\Models\Tire;
 use App\Models\Vehicle;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Tests\Support\GameDrop;
+use Tests\Support\SetupTestData;
 
 beforeEach(function () {
     Storage::fake('public');
@@ -26,33 +27,35 @@ function importDrop(string $dir, array $options = [])
     return test()->artisan('game:import', ['path' => $dir] + $options);
 }
 
-function makeSetup(
+function makeImportedSetup(
     string $vehicleId,
-    ?array $settings = null,
+    array $configuration,
 ): Setup {
-    $vehicle = Vehicle::findOrFail($vehicleId);
-    $version = GameVersion::where('is_current', true)->sole();
-
-    $setup = Setup::unguarded(fn () => Setup::create([
-        'vehicle_id' => $vehicleId,
-        'blueprint_id' => $vehicle->setup_blueprint_id,
-        'game_version_id' => $version->id,
-        'needs_revision' => false,
-    ]));
-
-    $setup->configuration()->create([
-        'tires' => array_fill_keys(
-            SetupConfiguration::TIRE_POSITIONS,
-            'TarmacSoft',
-        ),
-        'settings' => $settings ?? [
-            'Gearbox.GearboxMain.GearsSet' => '1',
-            'Wheels.Front.Camber' => -1.5,
-        ],
-    ]);
-
-    return $setup;
+    return SetupTestData::createSetup(
+        location: Location::findOrFail('Alsace'),
+        vehicle: Vehicle::findOrFail($vehicleId),
+        gameVersion: GameVersion::where('is_current', true)->firstOrFail(),
+        configuration: $configuration,
+    );
 }
+
+function importedSetupConfiguration(
+    string $vehicleId,
+): array {
+    $file = base_path('tests/Fixtures/SetupConfigurations/GameVersion/' . $vehicleId . '.json');
+
+    return json_decode(
+        File::get($file),
+        associative: true,
+        flags: JSON_THROW_ON_ERROR
+    );
+}
+
+/*
+|--------------------------------------------------------------------------
+| First game version import
+|--------------------------------------------------------------------------
+*/
 
 test('imports a first version and keeps the in-game ids', function () {
     importDrop(GameDrop::make('1.0')->withImages()->write())->assertSuccessful();
@@ -83,72 +86,22 @@ test('imports a first version and keeps the in-game ids', function () {
         ->and(SetupDefinition::find($version->setup_definition_id))->not->toBeNull();
 });
 
-test('automatically migrates compatible setups when a blueprint changes', function () {
+test('refuses to import the same version twice', function () {
     importDrop(GameDrop::make('1.0')->write())->assertSuccessful();
 
-    $setupA = makeSetup('VehicleA');
-    $setupB = makeSetup('VehicleB');
+    importDrop(GameDrop::make('1.0')->write())->assertFailed();
 
-    $oldVersionId = $setupA->game_version_id;
-    $oldBlueprintId = $setupA->blueprint_id;
-
-    importDrop(
-        GameDrop::make('1.1')->changeBlueprint('VehicleA')->write()
-    )->assertSuccessful();
-
-    $vehicleA = Vehicle::find('VehicleA');
-    $newVersion = GameVersion::where('is_current', true)->sole();
-
-    expect($setupA->fresh()->needs_revision)->toBeFalse()
-        ->and($setupA->fresh()->blueprint_id)->toBe($vehicleA->setup_blueprint_id)
-        ->and($setupA->fresh()->game_version_id)->toBe($newVersion->id)
-        ->and($setupA->fresh()->blueprint_id)->not->toBe($oldBlueprintId)
-        ->and($setupA->fresh()->game_version_id)->not->toBe($oldVersionId)
-        ->and($setupB->fresh()->needs_revision)->toBeFalse()
-        ->and($setupB->fresh()->game_version_id)->toBe($oldVersionId);
+    expect(GameVersion::count())->toBe(1)->and(SetupBlueprint::count())->toBe(2);
 });
 
-test('flags incompatible setups and preserves their old references', function () {
-    importDrop(GameDrop::make('1.0')->write())->assertSuccessful();
+test('stores images under the model storage paths and saves those paths', function () {
+    importDrop(GameDrop::make()->withImages()->write())->assertSuccessful();
 
-    $setup = makeSetup('VehicleA', [
-        'Gearbox.GearboxMain.GearsSet' => '1',
-        'Wheels.Front.Camber' => -0.25,
-    ]);
-
-    $oldVersionId = $setup->game_version_id;
-    $oldBlueprintId = $setup->blueprint_id;
-
-    importDrop(
-        GameDrop::make('1.1')->changeBlueprint('VehicleA')->write()
-    )->assertSuccessful();
-
-    $setup->refresh();
-
-    expect($setup->needs_revision)->toBeTrue()
-        ->and($setup->blueprint_id)->toBe($oldBlueprintId)
-        ->and($setup->game_version_id)->toBe($oldVersionId)
-        ->and($setup->configuration->settings['Wheels.Front.Camber'])->toBe(-0.25);
-});
-
-test('does not automatically migrate setups already requiring revision', function () {
-    importDrop(GameDrop::make('1.0')->write())->assertSuccessful();
-
-    $setup = makeSetup('VehicleA');
-    $setup->update(['needs_revision' => true]);
-
-    $oldVersionId = $setup->game_version_id;
-    $oldBlueprintId = $setup->blueprint_id;
-
-    importDrop(
-        GameDrop::make('1.1')->changeBlueprint('VehicleA')->write()
-    )->assertSuccessful();
-
-    $setup->refresh();
-
-    expect($setup->needs_revision)->toBeTrue()
-        ->and($setup->blueprint_id)->toBe($oldBlueprintId)
-        ->and($setup->game_version_id)->toBe($oldVersionId);
+    $path = Vehicle::STORAGE_IMG_PATH . '/VehicleA.png';
+    Storage::disk('public')->assertExists($path);
+    expect(Vehicle::find('VehicleA')->img_path)->toBe($path)
+        ->and(Location::find('Alsace')->img_banner_path)->toBe(Location::STORAGE_IMG_BANNER_PATH . '/Alsace.png')
+        ->and(Location::find('Alsace')->img_bg_path)->toBe(Location::STORAGE_IMG_BG_PATH . '/Alsace.png');
 });
 
 test('invalidates game version caches after a successful import', function () {
@@ -163,15 +116,11 @@ test('invalidates game version caches after a successful import', function () {
     importDrop(GameDrop::make()->write())->assertSuccessful();
 });
 
-test('stores images under the model storage paths and saves those paths', function () {
-    importDrop(GameDrop::make()->withImages()->write())->assertSuccessful();
-
-    $path = Vehicle::STORAGE_IMG_PATH . '/VehicleA.png';
-    Storage::disk('public')->assertExists($path);
-    expect(Vehicle::find('VehicleA')->img_path)->toBe($path)
-        ->and(Location::find('Alsace')->img_banner_path)->toBe(Location::STORAGE_IMG_BANNER_PATH . '/Alsace.png')
-        ->and(Location::find('Alsace')->img_bg_path)->toBe(Location::STORAGE_IMG_BG_PATH . '/Alsace.png');
-});
+/*
+|--------------------------------------------------------------------------
+| Dry-Run
+|--------------------------------------------------------------------------
+*/
 
 test('writes nothing on --dry-run', function () {
     importDrop(GameDrop::make()->withImages()->write(), ['--dry-run' => true])->assertSuccessful();
@@ -186,13 +135,19 @@ test('writes nothing on --dry-run', function () {
 test('does not persist automatic setup migrations during a dry run', function () {
     importDrop(GameDrop::make('1.0')->write())->assertSuccessful();
 
-    $setup = makeSetup('VehicleA');
+    $setup = makeImportedSetup('VehicleA', importedSetupConfiguration('VehicleA'));
 
     $oldVersionId = $setup->game_version_id;
     $oldBlueprintId = $setup->blueprint_id;
 
     importDrop(
-        GameDrop::make('1.1')->changeBlueprint('VehicleA')->write(),
+        GameDrop::make('1.1')
+            ->setBlueprintRange(
+                'VehicleA',
+                'Wheels.FrontLeft.Camber',
+                'max',
+                -1.0,
+            )->write(),
         ['--dry-run' => true],
     )->assertSuccessful();
 
@@ -207,12 +162,16 @@ test('does not persist automatic setup migrations during a dry run', function ()
 test('dry run calculates blueprint changes without flagging existing setups', function () {
     importDrop(GameDrop::make('1.0')->write())->assertSuccessful();
 
-    $setup = makeSetup('VehicleA');
+    $setup = makeImportedSetup('VehicleA', importedSetupConfiguration('VehicleA'));
 
     importDrop(
         GameDrop::make('1.1')
-            ->changeBlueprint('VehicleA')
-            ->write(),
+            ->setBlueprintRange(
+                'VehicleA',
+                'Wheels.FrontLeft.Camber',
+                'max',
+                -0.5,
+            )->write(),
         ['--dry-run' => true],
     )->assertSuccessful();
 
@@ -221,30 +180,27 @@ test('dry run calculates blueprint changes without flagging existing setups', fu
         ->and(SetupBlueprint::where('vehicle_id', 'VehicleA')->count())->toBe(1);
 });
 
-test('reuses unchanged blueprints and presets, and leaves setups valid', function () {
-    importDrop(GameDrop::make('1.0')->write())->assertSuccessful();
-    $setup = makeSetup('VehicleA');
-    $blueprintId = Vehicle::find('VehicleA')->setup_blueprint_id;
-    $presetId = Vehicle::find('VehicleA')->setup_presets_id;
-
-    importDrop(GameDrop::make('1.1')->write())->assertSuccessful();
-
-    expect(SetupBlueprint::count())->toBe(2)
-        ->and(SetupPreset::count())->toBe(2)
-        ->and(Vehicle::find('VehicleA')->setup_blueprint_id)->toBe($blueprintId)
-        ->and(Vehicle::find('VehicleA')->setup_presets_id)->toBe($presetId)
-        ->and($setup->fresh()->needs_revision)->toBeFalse()
-        ->and(GameVersion::count())->toBe(2)
-        ->and(GameVersion::where('is_current', true)->sole()->number)->toBe(2);
-});
+/*
+|--------------------------------------------------------------------------
+| Setup Blueprints
+|--------------------------------------------------------------------------
+*/
 
 test('versions a changed blueprint and flags only the affected setups', function () {
     importDrop(GameDrop::make('1.0')->write())->assertSuccessful();
-    $setupA = makeSetup('VehicleA');
-    $setupB = makeSetup('VehicleB');
+    $setupA = makeImportedSetup('VehicleA', importedSetupConfiguration('VehicleA'));
+    $setupB = makeImportedSetup('VehicleB', importedSetupConfiguration('VehicleB'));
     $oldBlueprintId = Vehicle::find('VehicleA')->setup_blueprint_id;
 
-    importDrop(GameDrop::make('1.1')->changeBlueprint('VehicleA')->write())->assertSuccessful();
+    importDrop(
+        GameDrop::make('1.1')
+            ->setBlueprintRange(
+                'VehicleA',
+                'Wheels.FrontLeft.Camber',
+                'max',
+                -1.0,
+            )->write()
+    )->assertSuccessful();
 
     $vehicleA = Vehicle::find('VehicleA');
     $old = SetupBlueprint::find($oldBlueprintId);
@@ -263,7 +219,7 @@ test('versions a changed blueprint and flags only the affected setups', function
 
 test('does not treat reordered keys and options as a change', function () {
     importDrop(GameDrop::make('1.0')->write())->assertSuccessful();
-    $setup = makeSetup('VehicleA');
+    $setup = makeImportedSetup('VehicleA', importedSetupConfiguration('VehicleA'));
 
     importDrop(GameDrop::make('1.1')->reorderBlueprint('VehicleA')->write())->assertSuccessful();
 
@@ -274,7 +230,7 @@ test('does not treat reordered keys and options as a change', function () {
 test('backfills hash and valid_from on blueprints created by the old seeders', function () {
     importDrop(GameDrop::make('1.0')->write())->assertSuccessful();
     SetupBlueprint::query()->update(['hash' => null, 'valid_from' => null]); // simulate seeded data
-    $setup = makeSetup('VehicleA');
+    $setup = makeImportedSetup('VehicleA', importedSetupConfiguration('VehicleA'));
 
     importDrop(GameDrop::make('1.1')->write())->assertSuccessful();
 
@@ -283,15 +239,6 @@ test('backfills hash and valid_from on blueprints created by the old seeders', f
         ->and($blueprint->hash)->toBeString()
         ->and($blueprint->valid_from)->toBe(1)
         ->and($setup->fresh()->needs_revision)->toBeFalse();
-});
-
-test('keeps the existing image when a later drop does not contain test', function () {
-    importDrop(GameDrop::make('1.0')->withImages()->write())->assertSuccessful();
-    $path = Vehicle::find('VehicleA')->img_path;
-
-    importDrop(GameDrop::make('1.1')->write())->assertSuccessful(); // no image files this time
-
-    expect(Vehicle::find('VehicleA')->img_path)->toBe($path);
 });
 
 test('rejects a blueprint with a setting missing from the definition and writes nothing', function () {
@@ -307,15 +254,120 @@ test('rejects a blueprint with a setting missing from the definition and writes 
         ->and(SetupBlueprint::count())->toBe(0);
 });
 
-// TODO: has to be fixed for brakes and their dependencies
-/* test('rejects a preset value outside the blueprint range', function () {
-    $drop = GameDrop::make();
-    $drop->presets['VehicleA']['presets']['Tarmac']['Suspension.Front.Camber'] = -9.0;
+/*
+|--------------------------------------------------------------------------
+| Setup Migrations
+|--------------------------------------------------------------------------
+*/
 
-    importDrop($drop->write())->assertFailed();
+test('reuses unchanged blueprints and presets, and leaves setups valid', function () {
+    importDrop(GameDrop::make('1.0')->write())->assertSuccessful();
+    $setup = makeImportedSetup('VehicleA', importedSetupConfiguration('VehicleA'));
+    $blueprintId = Vehicle::find('VehicleA')->setup_blueprint_id;
+    $presetId = Vehicle::find('VehicleA')->setup_presets_id;
 
-    expect(GameVersion::count())->toBe(0)->and(SetupPreset::count())->toBe(0);
-}); */
+    importDrop(GameDrop::make('1.1')->write())->assertSuccessful();
+
+    expect(SetupBlueprint::count())->toBe(2)
+        ->and(SetupPreset::count())->toBe(2)
+        ->and(Vehicle::find('VehicleA')->setup_blueprint_id)->toBe($blueprintId)
+        ->and(Vehicle::find('VehicleA')->setup_presets_id)->toBe($presetId)
+        ->and($setup->fresh()->needs_revision)->toBeFalse()
+        ->and(GameVersion::count())->toBe(2)
+        ->and(GameVersion::where('is_current', true)->sole()->number)->toBe(2);
+});
+
+test('automatically migrates compatible setups when a blueprint changes', function () {
+    importDrop(GameDrop::make('1.0')->write())->assertSuccessful();
+
+    $setupA = makeImportedSetup('VehicleA', importedSetupConfiguration('VehicleA'));
+    $setupB = makeImportedSetup('VehicleB', importedSetupConfiguration('VehicleB'));
+
+    $oldVersionId = $setupA->game_version_id;
+    $oldBlueprintId = $setupA->blueprint_id;
+
+    importDrop(
+        GameDrop::make('1.1')
+            ->setBlueprintRange(
+                'VehicleA',
+                'Wheels.FrontLeft.Camber',
+                'max',
+                -0.5,
+            )->write()
+    )->assertSuccessful();
+
+    $vehicleA = Vehicle::find('VehicleA');
+    $newVersion = GameVersion::where('is_current', true)->sole();
+
+    expect($setupA->fresh()->needs_revision)->toBeFalse()
+        ->and($setupA->fresh()->blueprint_id)->toBe($vehicleA->setup_blueprint_id)
+        ->and($setupA->fresh()->game_version_id)->toBe($newVersion->id)
+        ->and($setupA->fresh()->blueprint_id)->not->toBe($oldBlueprintId)
+        ->and($setupA->fresh()->game_version_id)->not->toBe($oldVersionId)
+        ->and($setupB->fresh()->needs_revision)->toBeFalse()
+        ->and($setupB->fresh()->game_version_id)->toBe($oldVersionId);
+});
+
+test('flags incompatible setups and preserves their old references', function () {
+    importDrop(GameDrop::make('1.0')->write())->assertSuccessful();
+
+    $setup = makeImportedSetup('VehicleA', importedSetupConfiguration('VehicleA'));
+
+    $oldVersionId = $setup->game_version_id;
+    $oldBlueprintId = $setup->blueprint_id;
+
+    importDrop(
+        GameDrop::make('1.1')
+            ->setBlueprintRange(
+                'VehicleA',
+                'Wheels.FrontLeft.Camber',
+                'max',
+                -1.0,
+            )->write()
+    )->assertSuccessful();
+
+    $setup->refresh();
+
+    expect($setup->needs_revision)->toBeTrue()
+        ->and($setup->blueprint_id)->toBe($oldBlueprintId)
+        ->and($setup->game_version_id)->toBe($oldVersionId);
+});
+
+test('automatically migrates setups already requiring revision', function () {
+    importDrop(GameDrop::make('1.0')->write())->assertSuccessful();
+
+    $setup = makeImportedSetup('VehicleA', importedSetupConfiguration('VehicleA'));
+    $setup->update(['needs_revision' => true]);
+
+    importDrop(
+        GameDrop::make('1.1')
+            ->setBlueprintRange(
+                'VehicleA',
+                'Wheels.FrontLeft.Camber',
+                'max',
+                -0.5,
+            )->write()
+    )->assertSuccessful();
+
+    $setup->refresh();
+
+    expect($setup->needs_revision)->toBeFalse()
+        ->and($setup->blueprint_id)->toBe(
+            Vehicle::find('VehicleA')->setup_blueprint_id
+        )
+        ->and($setup->game_version_id)->toBe(
+            GameVersion::where('is_current', true)->sole()->id
+        );
+});
+
+test('keeps the existing image when a later drop does not contain test', function () {
+    importDrop(GameDrop::make('1.0')->withImages()->write())->assertSuccessful();
+    $path = Vehicle::find('VehicleA')->img_path;
+
+    importDrop(GameDrop::make('1.1')->write())->assertSuccessful(); // no image files this time
+
+    expect(Vehicle::find('VehicleA')->img_path)->toBe($path);
+});
 
 test('rejects a vehicle that points to an unknown manufacturer', function () {
     $drop = GameDrop::make();
@@ -324,12 +376,4 @@ test('rejects a vehicle that points to an unknown manufacturer', function () {
     importDrop($drop->write())->assertFailed();
 
     expect(Vehicle::count())->toBe(0);
-});
-
-test('refuses to import the same version twice', function () {
-    importDrop(GameDrop::make('1.0')->write())->assertSuccessful();
-
-    importDrop(GameDrop::make('1.0')->write())->assertFailed();
-
-    expect(GameVersion::count())->toBe(1)->and(SetupBlueprint::count())->toBe(2);
 });
