@@ -85,11 +85,12 @@ Route::get('/vehicles/{vehicle}/presets', [SetupPresetsController::class, 'vehic
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/logout', [AuthTokenController::class, 'logout'])->name('api.auth.logout');
 
-    // User profile
+    // User's own profile
     Route::get('/profile', [ProfileController::class, 'show'])->name('api.profile.show');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('api.profile.update');
-    Route::patch('/profile/password', [PasswordController::class, 'update'])->name('api.profile.password.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('api.profile.destroy');
+    Route::patch('/profile/password', [PasswordController::class, 'update'])->name('api.profile.password.update');
+    Route::get('/profile/setups', [SetupController::class, 'profileIndex'])->name('api.profile.setups.index');
 
     // Setups
     Route::post('/setups', [SetupController::class, 'store'])->name('api.setups.store');

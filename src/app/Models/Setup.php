@@ -4,7 +4,9 @@ namespace App\Models;
 
 use App\Enums\SurfaceConditionEnum;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -55,6 +57,25 @@ class Setup extends Model
             'surface_condition' => SurfaceConditionEnum::class,
             'needs_revision' => 'boolean',
         ];
+    }
+
+    /**
+     * Scope a query to only include publicly visible setups
+     * (that don't require revision).
+     */
+    #[Scope]
+    protected function publiclyVisible(Builder $query): Builder
+    {
+        return $query->where('needs_revision', false);
+    }
+
+    /**
+     * Scope a query to only include setups awaiting revision.
+     */
+    #[Scope]
+    protected function needsRevision(Builder $query): Builder
+    {
+        return $query->where('needs_revision', true);
     }
 
     /**

@@ -2,15 +2,19 @@ import * as webSetupRoutes from "@/routes/setups";
 import { SURFACE_CONDITIONS_MAP } from "@/constants";
 import { Setup } from "@/types";
 import { Link } from "@inertiajs/react";
-import React from "react";
 import { FiChevronRight } from "react-icons/fi";
-import { GiCarWheel } from "react-icons/gi";
+import { BsWrenchAdjustable } from "react-icons/bs";
 
 interface SetupCardProps {
     setup: Setup;
     image?: "vehicle" | "location";
     hideVehicle?: boolean;
     hideLocation?: boolean;
+    primaryAction?: {
+        label: string,
+        href: string,
+        tone?: "primary" | "warning"
+    }
 }
 
 export default function SetupCard({
@@ -18,6 +22,7 @@ export default function SetupCard({
     image = "vehicle",
     hideVehicle = false,
     hideLocation = false,
+    primaryAction,
 }: SetupCardProps) {
     return (
         <div className="bg-surfaceContainer rounded-xl border border-surfaceContainerHigh overflow-hidden hover:shadow-lg transition-all duration-200 hover:border-primary/30 group">
@@ -118,13 +123,47 @@ export default function SetupCard({
                     </div>
                 )}
 
-                <Link
-                    href={webSetupRoutes.show(setup.id)}
-                    className="w-full flex items-center justify-center px-4 py-3 bg-primary text-surfaceContainer rounded-xl hover:bg-primary-600 transition-colors duration-200 font-medium"
-                >
-                    View Setup Details
-                    <FiChevronRight className="ml-2" />
-                </Link>
+                <div className="flex flex-col gap-2">
+                    {primaryAction && (
+                        <Link
+                            href={primaryAction.href}
+                            className={`
+                                w-full flex items-center justify-center gap-2
+                                px-4 py-3 rounded-xl font-medium
+                                transition-colors duration-200
+                                ${
+                                    primaryAction.tone === "warning"
+                                        ? "bg-amber-500/10 border border-amber-500/30 text-amber-500 hover:bg-amber-500/20"
+                                        : "bg-primary text-surfaceContainer hover:bg-primary-600"
+                                }
+                            `}
+                        >
+                            {primaryAction.tone === "warning" && (
+                                <BsWrenchAdjustable size={17} />
+                            )}
+
+                            {primaryAction.label}
+
+                            <FiChevronRight />
+                        </Link>
+                    )}
+
+                    <Link
+                        href={webSetupRoutes.show(setup.id)}
+                        className={`
+                            w-full flex items-center justify-center px-4 py-3
+                            rounded-xl font-medium transition-colors duration-200
+                            ${
+                                primaryAction
+                                    ? "bg-surface border border-surfaceContainerHigh text-onSurface/70 hover:text-onSurface hover:border-primary/30"
+                                    : "bg-primary text-surfaceContainer hover:bg-primary-600"
+                            }
+                        `}
+                    >
+                        View Setup Details
+                        <FiChevronRight className="ml-2" />
+                    </Link>
+                </div>
             </div>
         </div>
     );
