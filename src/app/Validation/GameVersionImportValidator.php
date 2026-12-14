@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Services;
+namespace App\Validation;
 
 use App\Data\GameVersionImportValidationResult;
 
-class GameVersionImportValidator extends Service
+class GameVersionImportValidator
 {
     public function validate(
         array $data,

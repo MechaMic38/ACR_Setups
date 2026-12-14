@@ -16,13 +16,13 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
-            GameVersionSeeder::class,
+            // GameVersionSeeder::class,
             UserSeeder::class,
-            TireSeeder::class,
-            LocationSeeder::class,
-            CategorySeeder::class,
-            ManufacturerSeeder::class,
-            VehicleSeeder::class,
+            // TireSeeder::class,
+            // LocationSeeder::class,
+            // CategorySeeder::class,
+            // ManufacturerSeeder::class,
+            // VehicleSeeder::class,
         ]);
     }
 }

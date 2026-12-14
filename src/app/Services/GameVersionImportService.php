@@ -15,6 +15,7 @@ use App\Models\SetupDefinition;
 use App\Models\SetupPreset;
 use App\Models\Tire;
 use App\Models\Vehicle;
+use App\Validation\GameVersionImportValidator;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
