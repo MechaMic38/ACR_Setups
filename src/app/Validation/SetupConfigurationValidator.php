@@ -2,6 +2,7 @@
 
 namespace App\Validation;
 
+use App\Data\SetupConfigurationAnalysis;
 use App\Models\Location;
 use App\Models\SetupBlueprint;
 use App\Models\SetupConfiguration;
@@ -11,147 +12,157 @@ class SetupConfigurationValidator
     /**
      * Validate a configuration against a blueprint and location.
      *
-     * Returns an associative array of validation errors, where each key
-     * identifies the affected configuration field.
-     *
      * @param Location $location The setup location.
      * @param SetupBlueprint $blueprint The blueprint used to create the setup.
      * @param array $configuration The setup configuration to validate.
      *
-     * @return array The list of validation errors, if any.
+     * @return SetupConfigurationAnalysis The configuration analysis result.
      */
     public function validate(
         Location $location,
         SetupBlueprint $blueprint,
         array $configuration,
-    ): array {
-        $errors = [];
-
+    ): SetupConfigurationAnalysis {
         $tires = $configuration['tires'] ?? [];
         $settings = $configuration['settings'] ?? [];
 
-        $this->validateTires($errors, $location, $tires);
-        $this->validateSettings($errors, $blueprint, $settings, $tires);
-
-        return $errors;
+        return new SetupConfigurationAnalysis(
+            $this->validateTires($location, $tires),
+            $this->validateSettings($blueprint, $settings, $tires),
+        );
     }
 
     /**
      * Checks if the provided tires are valid for the given location.
      *
-     * @param array &$errors The error list reference.
      * @param Location $location The setup location.
      * @param array $tires The tire configuration to validate.
      */
     private function validateTires(
-        array &$errors,
         Location $location,
         array $tires,
-    ): void {
+    ): array {
+        $fields = [];
         $validTireIds = $location->tire_compound_ids;
 
         foreach (SetupConfiguration::TIRE_POSITIONS as $position) {
+            $errors = [];
+
             if (! isset($tires[$position])) {
-                $errors['configuration.tires'][] =
-                    "Missing tire configuration for: {$position}.";
-
-                continue;
+                $errors[] = "Missing tire configuration for: {$position}.";
+            } elseif (! in_array($tires[$position], $validTireIds, true)) {
+                $errors[] = "The tire ID for {$position} is not valid for the selected location.";
             }
 
-            if (! in_array($tires[$position], $validTireIds)) {
-                $errors['configuration.tires'][] =
-                    "The tire ID for {$position} is not valid for the selected location.";
-            }
+            $fields[$position] = [
+                'value' => $tires[$position] ?? null,
+                'is_valid' => $errors === [],
+                'errors' => $errors,
+            ];
         }
+
+        return $fields;
     }
 
     /**
      * Validates the provided settings against the vehicle's setup blueprint.
      *
-     * @param array &$errors The error list reference.
      * @param SetupBlueprint $blueprint The vehicle's setup blueprint.
      * @param array $settings The settings configuration to validate.
      * @param array $tires The tire configuration to validate.
      */
     private function validateSettings(
-        array &$errors,
         SetupBlueprint $blueprint,
         array $settings,
         array $tires,
-    ): void {
-        foreach ($blueprint->settings as $setting => $rules) {
+    ): array {
+        $fields = [];
+        $blueprintSettings = $blueprint->settings;
+
+        foreach ($blueprintSettings as $setting => $rules) {
+            $errors = [];
+
             if (! isset($settings[$setting])) {
-                $errors[$setting][] = 'This field is required.';
-                continue;
+                $errors[] = 'This field is required.';
+            } else {
+                $value = $settings[$setting];
+
+                switch ($rules['type']) {
+                    case 'boolean':
+                        $this->validateBooleanSetting(
+                            $errors,
+                            $value,
+                        );
+                        break;
+
+                    case 'integer':
+                        $this->validateIntegerSetting(
+                            $errors,
+                            $rules['range'],
+                            $value,
+                        );
+                        break;
+
+                    case 'float':
+                        $this->validateFloatSetting(
+                            $errors,
+                            $rules['range'],
+                            $value,
+                        );
+                        break;
+
+                    case 'database_reference_set':
+                        $this->validateDatabaseReferenceSetting(
+                            $errors,
+                            $rules,
+                            $value,
+                            $settings,
+                            $tires,
+                        );
+                        break;
+
+                    default:
+                        throw new \Exception(
+                            "Unknown setting type: {$rules['type']} for setting: {$setting}"
+                        );
+                }
             }
 
-            switch ($rules['type']) {
-                case 'boolean':
-                    $this->validateBooleanSetting(
-                        $errors,
-                        $setting,
-                        $settings[$setting],
-                    );
-                    break;
-
-                case 'integer':
-                    $this->validateIntegerSetting(
-                        $errors,
-                        $setting,
-                        $rules['range'],
-                        $settings[$setting],
-                    );
-                    break;
-
-                case 'float':
-                    $this->validateFloatSetting(
-                        $errors,
-                        $setting,
-                        $rules['range'],
-                        $settings[$setting],
-                    );
-                    break;
-
-                case 'database_reference_set':
-                    $this->validateDatabaseReferenceSetting(
-                        $errors,
-                        $setting,
-                        $rules,
-                        $settings[$setting],
-                        $settings,
-                        $tires,
-                    );
-                    break;
-
-                default:
-                    throw new \Exception(
-                        "Unknown setting type: {$rules['type']} for setting: {$setting}"
-                    );
-            }
+            $fields[$setting] = [
+                'value' => $settings[$setting] ?? null,
+                'is_valid' => $errors === [],
+                'errors' => $errors,
+            ];
         }
 
+        // Include settings that aren't defined by the blueprint.
         foreach ($settings as $setting => $value) {
-            if (! array_key_exists($setting, $blueprint->settings)) {
-                $errors[$setting][] =
-                    'This setting is not recognized for the selected vehicle.';
+            if (! array_key_exists($setting, $blueprintSettings)) {
+                $fields[$setting] = [
+                    'value' => $value,
+                    'is_valid' => false,
+                    'errors' => [
+                        'This setting is not recognized for the selected vehicle.',
+                    ],
+                ];
             }
         }
+
+        return $fields;
     }
 
     /**
      * Validates a boolean setting.
      *
      * @param array &$errors The error list reference.
-     * @param string $setting The name of the setting.
      * @param mixed $value The value of the setting to validate.
      */
     private function validateBooleanSetting(
         array &$errors,
-        string $setting,
         mixed $value,
     ): void {
         if (! is_bool($value)) {
-            $errors[$setting][] = 'The value must be a boolean.';
+            $errors[] = 'The value must be a boolean.';
         }
     }
 
@@ -159,23 +170,21 @@ class SetupConfigurationValidator
      * Validates an integer setting.
      *
      * @param array &$errors The error list reference.
-     * @param string $setting The name of the setting.
      * @param array $range The allowed range for the integer value (e.g., ['min' => 0, 'max' => 100]).
      * @param mixed $value The value of the setting to validate.
      */
     private function validateIntegerSetting(
         array &$errors,
-        string $setting,
         array $range,
         mixed $value,
     ): void {
         if (! is_int($value)) {
-            $errors[$setting][] = 'The value must be an integer.';
+            $errors[] = 'The value must be an integer.';
             return;
         }
 
         if ($value < $range['min'] || $value > $range['max']) {
-            $errors[$setting][] =
+            $errors[] =
                 "The value must be between {$range['min']} and {$range['max']}.";
         }
     }
@@ -184,23 +193,21 @@ class SetupConfigurationValidator
      * Validates a float setting.
      *
      * @param array &$errors The error list reference.
-     * @param string $setting The name of the setting.
      * @param array $range The allowed range for the float value (e.g., ['min' => 0.0, 'max' => 100.0]).
      * @param mixed $value The value of the setting to validate.
      */
     private function validateFloatSetting(
         array &$errors,
-        string $setting,
         array $range,
         mixed $value,
     ): void {
         if (! is_float($value) && ! is_integer($value)) {
-            $errors[$setting][] = 'The value must be a float or integer.';
+            $errors[] = 'The value must be a float or integer.';
             return;
         }
 
         if ($value < $range['min'] || $value > $range['max']) {
-            $errors[$setting][] =
+            $errors[] =
                 "The value must be between {$range['min']} and {$range['max']}.";
         }
     }
@@ -209,7 +216,6 @@ class SetupConfigurationValidator
      * Validates a setting that references a database set of options.
      *
      * @param array &$errors The error list reference.
-     * @param string $setting The name of the setting.
      * @param array $rules The rules associated with the setting.
      * @param mixed $value The value of the setting to validate.
      * @param array $settings The entire settings array for context (if needed).
@@ -217,7 +223,6 @@ class SetupConfigurationValidator
      */
     private function validateDatabaseReferenceSetting(
         array &$errors,
-        string $setting,
         array $rules,
         mixed $value,
         array $settings,
@@ -231,7 +236,7 @@ class SetupConfigurationValidator
         }
 
         if (! in_array($value, $options, true)) {
-            $errors[$setting][] = 'The value must be one of the allowed options.';
+            $errors[] = 'The value must be one of the allowed options.';
         }
     }
 

@@ -38,15 +38,21 @@ class ValidateSetupConfiguration
             return;
         }
 
-        $errors = $this->configurationValidator->validate(
+        $analysis = $this->configurationValidator->validate(
             $this->location,
             $blueprint,
             $data['configuration'],
         );
 
-        foreach ($errors as $field => $messages) {
+        foreach ($analysis->tireErrors() as $position => $messages) {
             foreach ($messages as $message) {
-                $validator->errors()->add($field, $message);
+                $validator->errors()->add("tires.{$position}", $message);
+            }
+        }
+
+        foreach ($analysis->settingErrors() as $setting => $messages) {
+            foreach ($messages as $message) {
+                $validator->errors()->add($setting, $message);
             }
         }
     }

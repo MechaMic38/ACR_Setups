@@ -54,7 +54,7 @@ class SetupCompatibilityService extends Service
         ];
 
         // Validate the existing configuration against the new blueprint.
-        $errors = $this->configurationValidator->validate(
+        $analysis = $this->configurationValidator->validate(
             $setup->location,
             $newBlueprint,
             $configuration,
@@ -62,9 +62,15 @@ class SetupCompatibilityService extends Service
 
         $reasons = [];
 
-        foreach ($errors as $field => $messages) {
+        foreach ($analysis->tireErrors() as $position => $messages) {
             foreach ($messages as $message) {
-                $reasons[] = "{$field}: {$message}";
+                $reasons[] = "tires.{$position}: {$message}";
+            }
+        }
+
+        foreach ($analysis->settingErrors() as $setting => $messages) {
+            foreach ($messages as $message) {
+                $reasons[] = "{$setting}: {$message}";
             }
         }
 
