@@ -58,6 +58,9 @@ Route::middleware(['auth'])->group(function () {
 
     // Setup editing
     Route::get('/setups/{setup}/edit/configuration', [SetupController::class, 'editConfiguration'])->name('setups.edit.configuration');
+
+    // Setup revisioning
+    Route::get('/setups/{setup}/revision/configuration', [SetupController::class, 'reviseConfiguration'])->name('setups.revise.configuration');
 });
 
 /*

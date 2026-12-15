@@ -5,6 +5,7 @@ import type {
     SetupDefinition,
     SettingValue,
 } from "@/types";
+import type { SetupRevisionAnalysis } from "@/types/setup-revision";
 import {
     resolveDatabaseOptions,
     type SetupConfigurationFormData,
@@ -22,6 +23,7 @@ interface DefinitionGroupRendererProps {
     definition: SetupDefinition;
     configuration: SetupConfigurationFormData;
     activeSettingPath: string | null;
+    revisionAnalysis?: SetupRevisionAnalysis;
     readOnly?: boolean;
     onSettingChange: (path: string, value: SettingValue) => void;
     onSettingFocus: (path: string) => void;
@@ -55,7 +57,12 @@ export function findFirstBlueprintSettingPath(
 ): string | null {
     for (const child of group.children) {
         if (child.kind === "setting") {
-            if (Object.prototype.hasOwnProperty.call(blueprint.settings, child.path)) {
+            if (
+                Object.prototype.hasOwnProperty.call(
+                    blueprint.settings,
+                    child.path,
+                )
+            ) {
                 return child.path;
             }
             continue;
@@ -68,6 +75,48 @@ export function findFirstBlueprintSettingPath(
     return null;
 }
 
+/** Returns every definition path in a group, including nested groups. */
+export function getDefinitionSettingPaths(group: DefinitionGroup): string[] {
+    const paths: string[] = [];
+
+    for (const child of group.children) {
+        if (child.kind === "setting") {
+            paths.push(child.path);
+        } else {
+            paths.push(...getDefinitionSettingPaths(child));
+        }
+    }
+
+    return paths;
+}
+
+const REVISION_REVIEW_STATUSES = new Set([
+    "new",
+    "incompatible",
+    "removed",
+    "missing",
+]);
+
+/** Counts fields that should be reviewed in a primary tab. */
+export function getGroupRevisionIssueCount(
+    group: DefinitionGroup,
+    revisionAnalysis?: SetupRevisionAnalysis,
+): number {
+    if (!revisionAnalysis) return 0;
+
+    return getDefinitionSettingPaths(group).filter((path) =>
+        REVISION_REVIEW_STATUSES.has(
+            revisionAnalysis.settings[path]?.status ?? "",
+        ),
+    ).length;
+}
+
+function formatRevisionValue(value: unknown): string {
+    if (typeof value === "boolean") return value ? "Enabled" : "Disabled";
+    if (value === null || value === undefined) return "Not set";
+    return String(value);
+}
+
 function renderSetting(
     path: string,
     props: Omit<NestedGroupProps, "group" | "placement" | "depth">,
@@ -77,6 +126,7 @@ function renderSetting(
         definition,
         configuration,
         activeSettingPath,
+        revisionAnalysis,
         readOnly = false,
         onSettingChange,
         onSettingFocus,
@@ -105,6 +155,7 @@ function renderSetting(
             disabled={waitingForDependency}
             readOnly={readOnly}
             isActive={activeSettingPath === path}
+            revisionField={revisionAnalysis?.settings[path]}
             onChange={onSettingChange}
             onFocusSetting={onSettingFocus}
         />
@@ -117,6 +168,7 @@ function NestedDefinitionGroup({
     definition,
     configuration,
     activeSettingPath,
+    revisionAnalysis,
     readOnly,
     onSettingChange,
     onSettingFocus,
@@ -141,6 +193,7 @@ function NestedDefinitionGroup({
         definition,
         configuration,
         activeSettingPath,
+        revisionAnalysis,
         readOnly,
         onSettingChange,
         onSettingFocus,
@@ -183,6 +236,7 @@ export default function DefinitionGroupRenderer({
     definition,
     configuration,
     activeSettingPath,
+    revisionAnalysis,
     readOnly,
     onSettingChange,
     onSettingFocus,
@@ -198,41 +252,102 @@ export default function DefinitionGroupRenderer({
         return groupHasBlueprintSettings(child, blueprint);
     });
 
-    if (visibleChildren.length === 0) return null;
+    const removedSettings = revisionAnalysis
+        ? getDefinitionSettingPaths(group).filter(
+              (path) => revisionAnalysis.settings[path]?.status === "removed",
+          )
+        : [];
+
+    if (visibleChildren.length === 0 && removedSettings.length === 0)
+        return null;
 
     const sharedProps = {
         blueprint,
         definition,
         configuration,
         activeSettingPath,
+        revisionAnalysis,
         readOnly,
         onSettingChange,
         onSettingFocus,
     };
 
     return (
-        <div
-            className="grid items-start gap-4"
-            style={getSubgroupGridStyle(group.key)}
-        >
-            {visibleChildren.map((child) => {
-                if (child.kind === "setting") {
-                    return (
-                        <div key={child.path} className="min-w-0">
-                            {renderSetting(child.path, sharedProps)}
-                        </div>
-                    );
-                }
+        <div className="space-y-4">
+            <div
+                className="grid items-start gap-4"
+                style={getSubgroupGridStyle(group.key)}
+            >
+                {visibleChildren.map((child) => {
+                    if (child.kind === "setting") {
+                        return (
+                            <div key={child.path} className="min-w-0">
+                                {renderSetting(child.path, sharedProps)}
+                            </div>
+                        );
+                    }
 
-                return (
-                    <NestedDefinitionGroup
-                        key={child.key}
-                        group={child}
-                        {...sharedProps}
-                        placement={getSubgroupPlacement(group.key, child.key)}
-                    />
-                );
-            })}
+                    return (
+                        <NestedDefinitionGroup
+                            key={child.key}
+                            group={child}
+                            {...sharedProps}
+                            placement={getSubgroupPlacement(
+                                group.key,
+                                child.key,
+                            )}
+                        />
+                    );
+                })}
+            </div>
+
+            {removedSettings.length > 0 && (
+                <section className="rounded-2xl border border-amber-500/25 bg-amber-500/5 p-4">
+                    <div className="mb-3">
+                        <h3 className="text-sm font-bold text-onSurface">
+                            Settings removed in the current version
+                        </h3>
+                        <p className="mt-1 text-xs leading-5 text-onSurface/60">
+                            These values are no longer supported and will not be
+                            included in the revised setup.
+                        </p>
+                    </div>
+                    <div className="space-y-2">
+                        {removedSettings.map((path) => {
+                            const field = revisionAnalysis!.settings[path];
+                            const metadata = definition.settings[path];
+                            const title =
+                                metadata?.name ||
+                                path.split(".").at(-1) ||
+                                path;
+
+                            return (
+                                <div
+                                    key={path}
+                                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/15 bg-surface px-3 py-2.5"
+                                >
+                                    <div className="min-w-0">
+                                        <p className="text-sm font-semibold text-onSurface">
+                                            {title}
+                                        </p>
+                                        <p className="mt-0.5 truncate text-xs text-onSurface/50">
+                                            {path}
+                                        </p>
+                                    </div>
+                                    <div className="flex shrink-0 items-center gap-2">
+                                        <span className="text-xs font-medium text-onSurface/65">
+                                            {formatRevisionValue(field.value)}
+                                        </span>
+                                        <span className="rounded-full bg-amber-500/10 px-2 py-1 text-[10px] font-semibold text-amber-700">
+                                            Removed
+                                        </span>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                </section>
+            )}
         </div>
     );
 }

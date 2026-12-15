@@ -29,6 +29,17 @@ class SetupPolicy
             : Response::deny('Unauthorized.');
     }
 
+
+    /**
+     * Determine whether the user can revise the model.
+     */
+    public function revise(User $user, Setup $setup): Response
+    {
+        return $user->id === $setup->user_id
+            ? Response::allow()
+            : Response::deny('Unauthorized.');
+    }
+
     /**
      * Determine whether the user can delete the model.
      */

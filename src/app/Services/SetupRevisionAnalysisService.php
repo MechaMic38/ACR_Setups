@@ -63,7 +63,7 @@ class SetupRevisionAnalysisService extends Service
                     ? 'new'
                     : (empty($errors[$setting]) ? 'compatible' : 'incompatible'),
                 'errors' => $errors[$setting] ?? [],
-                'rules' => $rules,
+                // 'rules' => $rules,
             ];
         }
 
@@ -77,7 +77,7 @@ class SetupRevisionAnalysisService extends Service
                 'value' => $value,
                 'status' => 'removed',
                 'errors' => $errors[$setting] ?? [],
-                'rules' => null,
+                // 'rules' => null,
             ];
         }
 

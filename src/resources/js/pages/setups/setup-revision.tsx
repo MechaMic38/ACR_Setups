@@ -1,0 +1,385 @@
+import { useEffect, useMemo, useState } from "react";
+import { Head, Link } from "@inertiajs/react";
+
+import * as webSetupRoutes from "@/routes/setups";
+import * as webVehicleRoutes from "@/routes/vehicles";
+import * as apiDefinitionRoutes from "@/routes/api/setup-definitions";
+import * as apiSetupRevisionRoutes from "@/routes/api/setups/revision";
+import * as apiVehicleBlueprintRoutes from "@/routes/api/vehicles/blueprint";
+import useAxiosForm from "@/hooks/use-axios-form";
+import useSetupData from "@/hooks/use-setup-data";
+import SetupEditor from "@/components/setup/setup-editor";
+import SetupEditorLayout from "@/layouts/setup-editor-layout";
+import SuccessModal from "@/components/modals/success-modal";
+import {
+    createRevisionConfiguration,
+    updateSettingConfiguration,
+    updateTireConfiguration,
+    type SetupConfigurationFormData,
+} from "@/lib/setup-configuration";
+import type {
+    SettingValue,
+    SetupBlueprint,
+    SetupDefinition,
+    TirePosition,
+} from "@/types";
+import type { SetupRevisionAnalysis } from "@/types/setup-revision";
+
+interface SetupRevisionPageProps {
+    setup_id: string;
+}
+
+interface SetupRevisionFormData {
+    configuration: SetupConfigurationFormData;
+}
+
+function UnavailableState({
+    title,
+    message,
+}: {
+    title: string;
+    message: string;
+}) {
+    return (
+        <SetupEditorLayout>
+            <Head title={title} />
+            <div className="mx-auto max-w-3xl px-6 py-16 text-center">
+                <h1 className="text-xl font-bold text-onSurface">{title}</h1>
+                <p className="mt-2 text-sm text-onSurface/60">{message}</p>
+                <Link
+                    href={webVehicleRoutes.index.url()}
+                    className="mt-5 inline-flex items-center rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-surfaceContainer transition hover:bg-primary-600"
+                >
+                    Back to setups
+                </Link>
+            </div>
+        </SetupEditorLayout>
+    );
+}
+
+export default function SetupRevisionPage({
+    setup_id,
+}: SetupRevisionPageProps) {
+    const {
+        setup,
+        vehicle,
+        location,
+        tires,
+        isLoading,
+        hasStartedLoading,
+        isProcessingSetup,
+        hasMissingAsset,
+    } = useSetupData(setup_id);
+
+    const {
+        get: getRevisionAnalysis,
+        isProcessing: isProcessingAnalysis,
+        errors: analysisErrors,
+    } = useAxiosForm<SetupRevisionAnalysis>([]);
+    const { get: getBlueprint, isProcessing: isProcessingBlueprint } =
+        useAxiosForm<SetupBlueprint>([]);
+    const { get: getDefinition, isProcessing: isProcessingDefinition } =
+        useAxiosForm<SetupDefinition>([]);
+
+    const {
+        data,
+        setData,
+        patch: patchRevision,
+        isProcessing: isSaving,
+        errors,
+    } = useAxiosForm<unknown, SetupRevisionFormData>({
+        configuration: {
+            tires: {},
+            settings: {},
+        },
+    });
+
+    const [revisionAnalysis, setRevisionAnalysis] =
+        useState<SetupRevisionAnalysis | null>(null);
+    const [blueprint, setBlueprint] = useState<SetupBlueprint | null>(null);
+    const [definition, setDefinition] = useState<SetupDefinition | null>(null);
+    const [initialConfiguration, setInitialConfiguration] =
+        useState<SetupConfigurationFormData | null>(null);
+    const [isConfigurationInitialized, setIsConfigurationInitialized] =
+        useState(false);
+    const [showSuccessModal, setShowSuccessModal] = useState(false);
+
+    useEffect(() => {
+        setRevisionAnalysis(null);
+        setBlueprint(null);
+        setDefinition(null);
+        setInitialConfiguration(null);
+        setIsConfigurationInitialized(false);
+
+        getDefinition(apiDefinitionRoutes.current.url(), {
+            onSuccess: (response) => setDefinition(response.data),
+        });
+
+        getRevisionAnalysis(apiSetupRevisionRoutes.show.url(setup_id), {
+            onSuccess: (response) => setRevisionAnalysis(response.data),
+        });
+        // Request helpers are provided by useAxiosForm; setup_id is the
+        // request input that should trigger a fresh analysis.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [setup_id]);
+
+    // Fetch the vehicle's latest blueprint explicitly. The setup itself may
+    // have been created against an older blueprint, which is exactly what this
+    // page is intended to revise.
+    useEffect(() => {
+        if (!vehicle?.id || setup?.id !== setup_id) return;
+
+        setBlueprint(null);
+        getBlueprint(apiVehicleBlueprintRoutes.show.url(vehicle.id), {
+            onSuccess: (response) => setBlueprint(response.data),
+        });
+        // Request helpers are provided by useAxiosForm; vehicle.id is the
+        // request input that should trigger a fresh blueprint load.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [setup_id, setup?.id, vehicle?.id]);
+
+    // Preserve all existing values that the new blueprint still recognizes.
+    // New settings receive defaults, while removed settings are kept only in
+    // the analysis report so they can be shown to the user before submission.
+    useEffect(() => {
+        if (setup?.id !== setup_id || !setup || !blueprint || !revisionAnalysis)
+            return;
+
+        const initial = createRevisionConfiguration(
+            blueprint,
+            setup.configuration ?? { tires: {}, settings: {} },
+        );
+
+        setInitialConfiguration(initial);
+        setData((previous) => ({
+            ...previous,
+            configuration: initial,
+        }));
+        setIsConfigurationInitialized(true);
+    }, [
+        setup_id,
+        setup?.id,
+        setup?.configuration,
+        blueprint?.id,
+        revisionAnalysis,
+        setData,
+    ]);
+
+    const changeTire = (position: TirePosition, tireId: string | undefined) => {
+        if (!blueprint) return;
+
+        setData((previous) => ({
+            ...previous,
+            configuration: updateTireConfiguration(
+                blueprint,
+                previous.configuration,
+                position,
+                tireId,
+            ),
+        }));
+    };
+
+    const changeSetting = (
+        path: string,
+        value: SettingValue,
+        mirroredPath?: string,
+    ) => {
+        if (!blueprint) return;
+
+        setData((previous) => ({
+            ...previous,
+            configuration: updateSettingConfiguration(
+                blueprint,
+                previous.configuration,
+                path,
+                value,
+                mirroredPath,
+            ),
+        }));
+    };
+
+    // The API analysis describes the original stored configuration. Reflect
+    // changes made in this draft so resolved fields stop showing stale errors.
+    // The server will perform authoritative validation again on submission.
+    const displayRevisionAnalysis =
+        useMemo<SetupRevisionAnalysis | null>(() => {
+            if (!revisionAnalysis || !initialConfiguration)
+                return revisionAnalysis;
+
+            const settings = { ...revisionAnalysis.settings };
+            for (const [path, field] of Object.entries(settings)) {
+                if (field.status === "new" || field.status === "removed")
+                    continue;
+
+                const hasCurrentValue = Object.prototype.hasOwnProperty.call(
+                    data.configuration.settings,
+                    path,
+                );
+                const currentValue = data.configuration.settings[path];
+                const originalValue = initialConfiguration.settings[path];
+
+                if (!hasCurrentValue || currentValue === undefined) {
+                    settings[path] = {
+                        ...field,
+                        status: "missing",
+                        errors: field.errors,
+                    };
+                } else if (currentValue !== originalValue) {
+                    settings[path] = {
+                        ...field,
+                        value: currentValue,
+                        status: "compatible",
+                        errors: [],
+                    };
+                }
+            }
+
+            const tires = { ...revisionAnalysis.tires };
+            for (const position of Object.keys(tires) as TirePosition[]) {
+                const field = tires[position];
+                if (!field) continue;
+
+                const currentValue = data.configuration.tires[position];
+                const originalValue = initialConfiguration.tires[position];
+
+                if (currentValue === undefined) {
+                    tires[position] = {
+                        ...field,
+                        value: null,
+                        status: "missing",
+                        errors: field.errors,
+                    };
+                } else if (currentValue !== originalValue) {
+                    tires[position] = {
+                        ...field,
+                        value: currentValue,
+                        status: "compatible",
+                        errors: [],
+                    };
+                }
+            }
+
+            return { ...revisionAnalysis, tires, settings };
+        }, [revisionAnalysis, initialConfiguration, data.configuration]);
+
+    const resetConfiguration = () => {
+        if (!initialConfiguration || isSaving) return;
+
+        setData((previous) => ({
+            ...previous,
+            configuration: {
+                tires: { ...initialConfiguration.tires },
+                settings: { ...initialConfiguration.settings },
+            },
+        }));
+    };
+
+    const submitRevision = () => {
+        if (!setup || !isConfigurationInitialized || isSaving) return;
+
+        patchRevision(apiSetupRevisionRoutes.revise.url(setup_id), {
+            onSuccess: () => setShowSuccessModal(true),
+        });
+    };
+
+    if (hasStartedLoading && !setup && !isProcessingSetup) {
+        return (
+            <UnavailableState
+                title="Setup unavailable"
+                message="This setup could not be loaded. It may have been deleted or you may not have access to it."
+            />
+        );
+    }
+
+    if (hasMissingAsset) {
+        return (
+            <UnavailableState
+                title="Setup assets unavailable"
+                message="The setup was found, but one or more referenced assets could not be loaded."
+            />
+        );
+    }
+
+    if (setup?.permissions?.update === false) {
+        return (
+            <UnavailableState
+                title="Revision unavailable"
+                message="You do not have permission to revise this setup."
+            />
+        );
+    }
+
+    const analysisError = Object.values(analysisErrors ?? {})
+        .filter(
+            (message) =>
+                message !== undefined && message !== null && message !== "",
+        )
+        .map(String)
+        .join(" ");
+
+    if (!isProcessingDefinition && !isProcessingAnalysis && !revisionAnalysis && analysisError) {
+        return (
+            <UnavailableState
+                title="Revision analysis unavailable"
+                message={analysisError}
+            />
+        );
+    }
+
+    const gameVersion = setup
+        ? setup.game_version.name || `Version ${setup.game_version.number}`
+        : "";
+
+    return (
+        <>
+            <SetupEditor
+                key={setup_id}
+                mode="revision"
+                title="Revise setup"
+                vehicle={vehicle}
+                location={location}
+                tires={tires}
+                blueprint={blueprint}
+                definition={definition}
+                configuration={data.configuration}
+                revisionAnalysis={displayRevisionAnalysis ?? undefined}
+                surfaceCondition={setup?.surfaceCondition ?? ""}
+                isLoading={
+                    isLoading ||
+                    isProcessingAnalysis ||
+                    isProcessingBlueprint ||
+                    setup?.id !== setup_id ||
+                    !blueprint ||
+                    !revisionAnalysis ||
+                    !isConfigurationInitialized
+                }
+                isSaving={isSaving}
+                errors={errors as Record<string, unknown>}
+                backHref={setup ? webSetupRoutes.show.url(setup.id) : undefined}
+                backLabel="Back to setup"
+                metadata={{
+                    author: setup?.user.username,
+                    createdAt: setup?.createdAt,
+                    gameVersion,
+                }}
+                onTireChange={changeTire}
+                onSettingChange={changeSetting}
+                onReset={resetConfiguration}
+                onSave={submitRevision}
+                actionError={analysisError || null}
+            />
+
+            <SuccessModal
+                isOpen={showSuccessModal}
+                title="Setup revised successfully!"
+                message="Your setup has been updated to the current game version."
+                redirectUrl={
+                    setup ? webSetupRoutes.show.url(setup.id) : undefined
+                }
+                redirectMessage="View revised setup"
+                onRedirect={() => setShowSuccessModal(false)}
+                duration={3000}
+            />
+        </>
+    );
+}

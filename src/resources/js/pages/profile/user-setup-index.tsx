@@ -1,4 +1,5 @@
 import * as webProfileSetupRoutes from "@/routes/profile/setups";
+import * as webSetupRevisionRoutes from "@/routes/setups/revise";
 import * as webSetupWizardRoutes from "@/routes/setups/create";
 import * as apiLocationRoutes from "@/routes/api/locations";
 import * as apiProfileSetupRoutes from "@/routes/api/profile/setups";
@@ -759,7 +760,7 @@ export default function UserSetupIndex({
                                                     setup={setup}
                                                     primaryAction={{
                                                         label: "Revise Setup",
-                                                        href: `/setups/${setup.id}/revision`,
+                                                        href: webSetupRevisionRoutes.configuration.url(setup.id),
                                                         tone: "warning",
                                                     }}
                                                 />

@@ -4,6 +4,10 @@ import type {
     DefinitionSetting,
     SettingValue,
 } from "@/types";
+import type {
+    SetupRevisionFieldAnalysis,
+    SetupRevisionStatus,
+} from "@/types/setup-revision";
 import InputSlider from "../form/input-slider";
 
 interface SettingControlProps {
@@ -15,6 +19,7 @@ interface SettingControlProps {
     disabled?: boolean;
     readOnly?: boolean;
     isActive?: boolean;
+    revisionField?: SetupRevisionFieldAnalysis;
     onChange: (path: string, value: SettingValue) => void;
     onFocusSetting: (path: string) => void;
 }
@@ -43,12 +48,42 @@ function InfoIcon() {
     );
 }
 
+function getStatusLabel(status: SetupRevisionStatus): string {
+    switch (status) {
+        case "new":
+            return "New";
+        case "incompatible":
+            return "Incompatible";
+        case "removed":
+            return "Removed";
+        case "missing":
+            return "Missing";
+        default:
+            return "Compatible";
+    }
+}
+
+function getStatusClassName(status: SetupRevisionStatus): string {
+    switch (status) {
+        case "new":
+            return "bg-sky-500/10 text-sky-700";
+        case "incompatible":
+        case "missing":
+            return "bg-red-500/10 text-red-700";
+        case "removed":
+            return "bg-amber-500/10 text-amber-700";
+        default:
+            return "bg-emerald-500/10 text-emerald-700";
+    }
+}
+
 function SettingShell({
     path,
     title,
     unit,
     isActive,
     onFocusSetting,
+    revisionField,
     children,
 }: {
     path: string;
@@ -56,16 +91,39 @@ function SettingShell({
     unit?: string | null;
     isActive: boolean;
     onFocusSetting: (path: string) => void;
+    revisionField?: SetupRevisionFieldAnalysis;
     children: ReactNode;
 }) {
+    const needsReview =
+        revisionField !== undefined &&
+        revisionField.status !== "compatible";
+
+    const revisionHighlightClassName = (() => {
+        if (!revisionField || revisionField.status === "compatible") return "";
+
+        switch (revisionField.status) {
+            case "new":
+                return "border-sky-500/55 bg-sky-500/[0.045] shadow-sm";
+            case "incompatible":
+            case "missing":
+                return "border-red-500/55 bg-red-500/[0.045] shadow-sm";
+            case "removed":
+                return "border-amber-500/55 bg-amber-500/[0.045] shadow-sm";
+            default:
+                return "";
+        }
+    })();
+
     return (
         <div
             onPointerEnter={() => onFocusSetting(path)}
             onFocusCapture={() => onFocusSetting(path)}
             className={`min-w-0 rounded-xl border px-3 py-3 transition-colors ${
-                isActive
-                    ? "border-primary/45 bg-primary/5 shadow-sm"
-                    : "border-surfaceContainerHigh/80 bg-surface hover:border-primary/25 hover:bg-surfaceContainer/55"
+                needsReview
+                    ? revisionHighlightClassName
+                    : isActive
+                        ? "border-primary/45 bg-primary/5 shadow-sm"
+                        : "border-surfaceContainerHigh/80 bg-surface hover:border-primary/25 hover:bg-surfaceContainer/55"
             }`}
         >
             <div className="mb-3 flex min-w-0 items-center justify-between gap-2">
@@ -73,10 +131,12 @@ function SettingShell({
                     <h4 className="truncate text-sm font-semibold text-onSurface">
                         {title}
                     </h4>
-                    <button
-                        type="button"
-                        onClick={() => onFocusSetting(path)}
-                        aria-label={`Show information for ${title}`}
+                    {unit && (
+                        <span className="shrink-0 text-[10px] font-medium text-onSurface/45">
+                            {unit}
+                        </span>
+                    )}
+                    <span
                         className={`shrink-0 rounded-full p-1 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                             isActive
                                 ? "text-primary"
@@ -84,15 +144,40 @@ function SettingShell({
                         }`}
                     >
                         <InfoIcon />
-                    </button>
+                    </span>
                 </div>
-                {unit && (
-                    <span className="shrink-0 text-[11px] font-medium text-onSurface/55">
-                        {unit}
+                {needsReview && (
+                    <span
+                        className={`shrink-0 rounded-full px-2 py-1 text-[10px] font-bold ${getStatusClassName(revisionField.status)}`}
+                    >
+                        {getStatusLabel(revisionField.status)}
                     </span>
                 )}
             </div>
+
             {children}
+
+            {revisionField?.status === "new" && (
+                <p className="mt-3 rounded-lg bg-sky-500/5 px-2.5 py-2 text-xs leading-5 text-sky-800">
+                    This setting was introduced in the current version. Review
+                    its initial value.
+                </p>
+            )}
+
+            {revisionField?.status === "incompatible" &&
+                revisionField.errors.length > 0 && (
+                    <div className="mt-3 rounded-lg bg-red-500/5 px-2.5 py-2 text-xs leading-5 text-red-700">
+                        {revisionField.errors.map((error, index) => (
+                            <p key={`${path}-error-${index}`}>{error}</p>
+                        ))}
+                    </div>
+                )}
+
+            {revisionField?.status === "missing" && (
+                <p className="mt-3 rounded-lg bg-red-500/5 px-2.5 py-2 text-xs leading-5 text-red-700">
+                    This setting has no configured value.
+                </p>
+            )}
         </div>
     );
 }
@@ -106,14 +191,12 @@ export default function SettingControl({
     disabled = false,
     readOnly = false,
     isActive = false,
+    revisionField,
     onChange,
     onFocusSetting,
 }: SettingControlProps) {
     const title =
-        definition?.name ||
-        definition?.key ||
-        path.split(".").at(-1) ||
-        path;
+        definition?.name || definition?.key || path.split(".").at(-1) || path;
 
     if (
         blueprintSetting.type === "integer" ||
@@ -123,6 +206,16 @@ export default function SettingControl({
         const precision = getPrecision(step);
         const numericValue =
             typeof value === "number" ? value : blueprintSetting.range.min;
+        // Keep the original value visible, but start the range thumb at a
+        // valid point whenever the stored value cannot be represented by this
+        // control. This lets the user immediately choose any valid value.
+        const storedValueFitsControl =
+            typeof value === "number" &&
+            Number.isFinite(value) &&
+            value >= min &&
+            value <= max &&
+            (blueprintSetting.type !== "integer" || Number.isInteger(value));
+        const sliderValue = storedValueFitsControl ? numericValue : min;
         const format = (number: number) => number.toFixed(precision);
         const formattedUnit = definition?.unit ?? "";
 
@@ -133,19 +226,24 @@ export default function SettingControl({
                 unit={definition?.unit}
                 isActive={isActive}
                 onFocusSetting={onFocusSetting}
+                revisionField={revisionField}
             >
                 <div className="flex items-center justify-between gap-2 text-xs text-onSurface/55">
-                    <span className="tabular-nums">{format(min)} {formattedUnit}</span>
+                    <span className="tabular-nums">
+                        {format(min)} {formattedUnit}
+                    </span>
                     <output className="rounded-lg bg-primary/10 px-2.5 py-1 text-sm font-bold tabular-nums text-primary">
                         {format(numericValue)} {formattedUnit}
                     </output>
-                    <span className="tabular-nums">{format(max)} {formattedUnit}</span>
+                    <span className="tabular-nums">
+                        {format(max)} {formattedUnit}
+                    </span>
                 </div>
                 <InputSlider
                     min={min}
                     max={max}
                     step={step}
-                    value={numericValue}
+                    value={sliderValue}
                     disabled={readOnly || disabled || min === max}
                     onChange={(event) =>
                         onChange(path, Number(event.currentTarget.value))
@@ -153,6 +251,16 @@ export default function SettingControl({
                     aria-label={title}
                     className="mt-4 w-full"
                 />
+                {revisionField?.status === "incompatible" &&
+                    !storedValueFitsControl && (
+                        <button
+                            type="button"
+                            onClick={() => onChange(path, min)}
+                            className="mt-3 text-xs font-semibold text-primary underline-offset-2 hover:underline"
+                        >
+                            Use minimum ({format(min)} {formattedUnit})
+                        </button>
+                    )}
             </SettingShell>
         );
     }
@@ -161,7 +269,7 @@ export default function SettingControl({
         const booleanValue =
             typeof value === "boolean"
                 ? value
-                : blueprintSetting.options[0] ?? false;
+                : (blueprintSetting.options[0] ?? false);
 
         return (
             <SettingShell
@@ -170,6 +278,7 @@ export default function SettingControl({
                 unit={definition?.unit}
                 isActive={isActive}
                 onFocusSetting={onFocusSetting}
+                revisionField={revisionField}
             >
                 <label className="flex cursor-pointer items-center justify-between gap-3">
                     <span className="text-xs font-medium text-onSurface/65">
@@ -190,6 +299,16 @@ export default function SettingControl({
                         <span className="relative h-6 w-11 rounded-full bg-surfaceContainerHigh transition peer-checked:bg-primary peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary peer-disabled:cursor-not-allowed peer-disabled:opacity-75 after:absolute after:left-1 after:top-1 after:h-4 after:w-4 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-5" />
                     </span>
                 </label>
+                {revisionField?.status === "incompatible" &&
+                    typeof value !== "boolean" && (
+                        <button
+                            type="button"
+                            onClick={() => onChange(path, booleanValue)}
+                            className="mt-3 text-xs font-semibold text-primary underline-offset-2 hover:underline"
+                        >
+                            Apply displayed value
+                        </button>
+                    )}
             </SettingShell>
         );
     }
@@ -198,6 +317,8 @@ export default function SettingControl({
     const safeIndex = selectedIndex >= 0 ? selectedIndex : 0;
     const hasOptions = options.length > 0;
     const selectedOption = hasOptions ? options[safeIndex] : undefined;
+    const storedValueUnavailable =
+        revisionField?.status === "incompatible" && selectedIndex < 0;
 
     return (
         <SettingShell
@@ -206,6 +327,7 @@ export default function SettingControl({
             unit={definition?.unit}
             isActive={isActive}
             onFocusSetting={onFocusSetting}
+            revisionField={revisionField}
         >
             {hasOptions ? (
                 <>
@@ -221,18 +343,40 @@ export default function SettingControl({
                         onChange={(event) => {
                             const nextIndex = Number(event.currentTarget.value);
                             const nextValue = options[nextIndex];
-                            if (nextValue !== undefined) onChange(path, nextValue);
+                            if (nextValue !== undefined)
+                                onChange(path, nextValue);
                         }}
                         aria-label={title}
                         className="mt-4 w-full"
                     />
                     <div className="mt-1 flex justify-between gap-2 text-[10px] text-onSurface/50">
                         <span className="min-w-0 truncate">{options[0]}</span>
-                        <span className="shrink-0">{options.length} options</span>
+                        <span className="shrink-0">
+                            {options.length} options
+                        </span>
                         <span className="min-w-0 truncate text-right">
                             {options[options.length - 1]}
                         </span>
                     </div>
+                    {storedValueUnavailable &&
+                        revisionField?.status === "incompatible" && (
+                            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs leading-5 text-red-700">
+                                <span>
+                                    Stored value “{String(value)}” is no longer
+                                    available.
+                                </span>
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        if (selectedOption !== undefined)
+                                            onChange(path, selectedOption);
+                                    }}
+                                    className="font-semibold text-primary underline-offset-2 hover:underline"
+                                >
+                                    Use {selectedOption}
+                                </button>
+                            </div>
+                        )}
                 </>
             ) : (
                 <p className="rounded-lg bg-surfaceContainer/70 px-3 py-2 text-xs leading-5 text-onSurface/60">

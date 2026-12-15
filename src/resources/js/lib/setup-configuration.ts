@@ -314,6 +314,67 @@ export function createInitialConfiguration(
     return applyPresetDatabaseSettings(blueprint, normalized, preset);
 }
 
+/**
+ * Builds an editable draft for revising an existing setup against a newer
+ * blueprint. Existing values are deliberately preserved, including values
+ * that are incompatible with the new blueprint. Removed settings are omitted
+ * from the editable payload; the revision analysis retains them for display.
+ *
+ * Only newly introduced settings receive defaults. In particular, existing
+ * DBSet values are not normalized here because doing so could silently alter
+ * values the user has not reviewed yet.
+ */
+export function createRevisionConfiguration(
+    blueprint: SetupBlueprint,
+    current: SetupConfigurationFormData,
+): SetupConfigurationFormData {
+    const settings: Record<string, SettingValue> = {};
+    const newDatabaseSettingKeys = new Set<string>();
+
+    for (const [key, value] of Object.entries(current.settings)) {
+        if (Object.prototype.hasOwnProperty.call(blueprint.settings, key)) {
+            settings[key] = value;
+        }
+    }
+
+    for (const [key, setting] of Object.entries(blueprint.settings)) {
+        if (Object.prototype.hasOwnProperty.call(current.settings, key)) {
+            continue;
+        }
+
+        switch (setting.type) {
+            case "integer":
+            case "float":
+                settings[key] = setting.range.min;
+                break;
+
+            case "boolean":
+                if (setting.options.length > 0) {
+                    settings[key] = setting.options[0];
+                }
+                break;
+
+            case "database_reference_set":
+                newDatabaseSettingKeys.add(key);
+                break;
+        }
+    }
+
+    const configuration: SetupConfigurationFormData = {
+        tires: { ...current.tires },
+        settings,
+    };
+
+    // Resolve only the newly added DBSet settings, using the same dependency
+    // traversal as creation. Existing DBSet selections remain untouched.
+    return applyPresetDatabaseSettings(
+        blueprint,
+        configuration,
+        undefined,
+        newDatabaseSettingKeys,
+    );
+}
+
 export function updateTireConfiguration(
     blueprint: SetupBlueprint,
     current: SetupConfigurationFormData,

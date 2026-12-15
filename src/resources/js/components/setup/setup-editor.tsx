@@ -20,8 +20,10 @@ import type {
     Vehicle,
 } from "@/types";
 import type { SetupConfigurationFormData } from "@/lib/setup-configuration";
+import type { SetupRevisionAnalysis } from "@/types/setup-revision";
 import {
     findFirstBlueprintSettingPath,
+    getGroupRevisionIssueCount,
     groupHasBlueprintSettings,
 } from "@/components/setup/definition-group-renderer";
 import DefinitionGroupRenderer from "@/components/setup/definition-group-renderer";
@@ -41,7 +43,7 @@ export interface SetupEditorMetadata {
 }
 
 interface SetupEditorProps {
-    mode: "create" | "view" | "edit";
+    mode: "create" | "view" | "edit" | "revision";
     title: string;
     vehicle: Vehicle | null;
     location: Location | null;
@@ -49,6 +51,7 @@ interface SetupEditorProps {
     blueprint: SetupBlueprint | null;
     definition: SetupDefinition | null;
     configuration: SetupConfigurationFormData;
+    revisionAnalysis?: SetupRevisionAnalysis;
     surfaceCondition: string;
     isLoading?: boolean;
     isSaving?: boolean;
@@ -109,6 +112,7 @@ export default function SetupEditor({
     blueprint,
     definition,
     configuration,
+    revisionAnalysis,
     surfaceCondition,
     isLoading = false,
     isSaving = false,
@@ -137,7 +141,12 @@ export default function SetupEditor({
         if (!definition || !blueprint) return [];
 
         return definition.groups
-            .filter((group) => groupHasBlueprintSettings(group, blueprint))
+            .filter(
+                (group) =>
+                    groupHasBlueprintSettings(group, blueprint) ||
+                    (mode === "revision" &&
+                        getGroupRevisionIssueCount(group, revisionAnalysis) > 0),
+            )
             .sort((a, b) => {
                 const indexA = SETUP_DEFINITION_GROUP_ORDER.indexOf(a.key);
                 const indexB = SETUP_DEFINITION_GROUP_ORDER.indexOf(b.key);
@@ -148,7 +157,7 @@ export default function SetupEditor({
                     (indexB === -1 ? Infinity : indexB)
                 );
             });
-    }, [definition, blueprint]);
+    }, [definition, blueprint, mode, revisionAnalysis]);
 
     // Only expose pairs for which both settings are available in this
     // vehicle's blueprint. Some vehicles do not support every definition path.
@@ -218,6 +227,31 @@ export default function SetupEditor({
         ? [vehicle.manufacturer?.name, vehicle.name].filter(Boolean).join(" ")
         : undefined;
     const formattedCreatedAt = formatCreatedAt(metadata?.createdAt);
+
+    const revisionSummary = useMemo(() => {
+        if (!revisionAnalysis) return null;
+
+        const counts = {
+            new: 0,
+            incompatible: 0,
+            removed: 0,
+            missing: 0,
+            tireIssues: 0,
+        };
+
+        for (const field of Object.values(revisionAnalysis.settings)) {
+            if (field.status === "new") counts.new += 1;
+            else if (field.status === "incompatible") counts.incompatible += 1;
+            else if (field.status === "removed") counts.removed += 1;
+            else if (field.status === "missing") counts.missing += 1;
+        }
+
+        for (const field of Object.values(revisionAnalysis.tires)) {
+            if (field && field.status !== "compatible") counts.tireIssues += 1;
+        }
+
+        return counts;
+    }, [revisionAnalysis]);
 
     return (
         <SetupEditorLayout>
@@ -316,7 +350,7 @@ export default function SetupEditor({
                                     className="inline-flex items-center gap-2 rounded-xl border border-surfaceContainerHigh bg-surface px-4 py-2.5 text-sm font-medium text-onSurface/75 transition hover:border-primary/40 hover:bg-surfaceContainer disabled:cursor-not-allowed disabled:opacity-50"
                                 >
                                     <FiRefreshCw className="h-4 w-4" />
-                                    {mode === "edit"
+                                    {mode === "edit" || mode === "revision"
                                         ? "Discard changes"
                                         : "Reset all"}
                                 </button>
@@ -333,9 +367,11 @@ export default function SetupEditor({
                                     <FiSave className="h-4 w-4" />
                                     {isSaving
                                         ? "Saving..."
-                                        : mode === "edit"
-                                          ? "Save changes"
-                                          : "Save setup"}
+                                        : mode === "revision"
+                                          ? "Apply revision"
+                                          : mode === "edit"
+                                            ? "Save changes"
+                                            : "Save setup"}
                                 </button>
                             </div>
                         )}
@@ -347,10 +383,53 @@ export default function SetupEditor({
                         tires={location?.tires ?? tires}
                         configuration={configuration}
                         disabled={readOnly}
+                        revisionAnalysis={revisionAnalysis?.tires}
                         onChange={(position, tireId) => {
                             if (!readOnly) onTireChange?.(position, tireId);
                         }}
                     />
+
+                    {mode === "revision" && revisionSummary && (
+                        <section className="rounded-xl border border-amber-500/25 bg-amber-500/5 px-4 py-3">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <h2 className="text-sm font-bold text-onSurface">
+                                        Review this setup before applying the revision
+                                    </h2>
+                                    <p className="mt-0.5 text-xs text-onSurface/60">
+                                        Open the marked sections, check the highlighted fields, and choose replacements where required.
+                                    </p>
+                                </div>
+                                <div className="flex flex-wrap gap-2 text-[11px] font-semibold">
+                                    {revisionSummary.new > 0 && (
+                                        <span className="rounded-full bg-sky-500/10 px-2.5 py-1 text-sky-700">
+                                            {revisionSummary.new} new
+                                        </span>
+                                    )}
+                                    {revisionSummary.incompatible > 0 && (
+                                        <span className="rounded-full bg-red-500/10 px-2.5 py-1 text-red-700">
+                                            {revisionSummary.incompatible} incompatible
+                                        </span>
+                                    )}
+                                    {revisionSummary.removed > 0 && (
+                                        <span className="rounded-full bg-amber-500/10 px-2.5 py-1 text-amber-700">
+                                            {revisionSummary.removed} removed
+                                        </span>
+                                    )}
+                                    {revisionSummary.missing > 0 && (
+                                        <span className="rounded-full bg-red-500/10 px-2.5 py-1 text-red-700">
+                                            {revisionSummary.missing} missing
+                                        </span>
+                                    )}
+                                    {revisionSummary.tireIssues > 0 && (
+                                        <span className="rounded-full bg-red-500/10 px-2.5 py-1 text-red-700">
+                                            {revisionSummary.tireIssues} tire issues
+                                        </span>
+                                    )}
+                                </div>
+                            </div>
+                        </section>
+                    )}
 
                     {actionError && (
                         <div
@@ -406,6 +485,7 @@ export default function SetupEditor({
                                                             ? "page"
                                                             : undefined
                                                     }
+                                                    aria-label={`${SETUP_DEFINITION_GROUPS[group.key]?.text || group.name}${getGroupRevisionIssueCount(group, revisionAnalysis) > 0 ? `, ${getGroupRevisionIssueCount(group, revisionAnalysis)} settings to review` : ""}`}
                                                     className={`shrink-0 rounded-lg px-3.5 py-2 flex items-center text-sm font-semibold transition-colors ${
                                                         isActive
                                                             ? "bg-primary text-surfaceContainer shadow-sm"
@@ -422,6 +502,17 @@ export default function SetupEditor({
                                                     {SETUP_DEFINITION_GROUPS[
                                                         group.key
                                                     ]?.text || group.name}
+                                                    {mode === "revision" &&
+                                                        getGroupRevisionIssueCount(
+                                                            group,
+                                                            revisionAnalysis,
+                                                        ) > 0 && (
+                                                            <span
+                                                                aria-hidden="true"
+                                                                title="Contains settings to review"
+                                                                className="ml-2 h-2 w-2 shrink-0 rounded-full bg-amber-500 ring-2 ring-current/10"
+                                                            />
+                                                        )}
                                                 </button>
                                             );
                                         })}
@@ -481,6 +572,7 @@ export default function SetupEditor({
                                             activeSettingPath={
                                                 activeSettingPath
                                             }
+                                            revisionAnalysis={revisionAnalysis}
                                             readOnly={readOnly}
                                             onSettingChange={
                                                 handleSettingChange

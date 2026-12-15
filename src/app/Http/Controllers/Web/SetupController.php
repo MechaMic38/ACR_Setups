@@ -96,7 +96,16 @@ class SetupController extends Controller
     {
         Gate::authorize('update', $setup);
 
-        return Inertia::render('setup-wizard/setup-edit', [
+        return Inertia::render('setups/setup-edit', [
+            'setup_id' => $setup->id
+        ]);
+    }
+
+    public function reviseConfiguration(Setup $setup)
+    {
+        Gate::authorize('revise', $setup);
+
+        return Inertia::render('setups/setup-revision', [
             'setup_id' => $setup->id
         ]);
     }
