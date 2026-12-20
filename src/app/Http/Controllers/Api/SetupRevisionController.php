@@ -31,8 +31,8 @@ class SetupRevisionController extends Controller
         $configuration = $setup->configuration->toArray();
 
         $analysis = $this->analysisService->analyze(
-            location: $location,
-            newBlueprint: $blueprint,
+            validTireIds: $location->tire_compound_ids,
+            blueprintSettings: $blueprint->settings,
             configuration: $configuration
         );
 

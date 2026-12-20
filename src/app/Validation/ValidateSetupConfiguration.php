@@ -39,8 +39,8 @@ class ValidateSetupConfiguration
         }
 
         $analysis = $this->configurationValidator->validate(
-            $this->location,
-            $blueprint,
+            $this->location->tire_compound_ids,
+            $blueprint->settings,
             $data['configuration'],
         );
 

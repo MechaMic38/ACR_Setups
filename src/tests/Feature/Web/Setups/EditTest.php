@@ -12,7 +12,7 @@ it('allows the owner to access the setup editor', function () {
         ->get(route('setups.edit.configuration', $setup))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('setup-wizard/setup-edit')
+            ->component('setups/setup-edit')
             ->where('setup_id', $setup->id)
             ->etc()
         );

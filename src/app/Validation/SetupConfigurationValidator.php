@@ -3,8 +3,6 @@
 namespace App\Validation;
 
 use App\Data\SetupConfigurationAnalysis;
-use App\Models\Location;
-use App\Models\SetupBlueprint;
 use App\Models\SetupConfiguration;
 
 class SetupConfigurationValidator
@@ -12,38 +10,37 @@ class SetupConfigurationValidator
     /**
      * Validate a configuration against a blueprint and location.
      *
-     * @param Location $location The setup location.
-     * @param SetupBlueprint $blueprint The blueprint used to create the setup.
+     * @param array $validTireIds The location valid tire IDs.
+     * @param array $blueprintSettings The blueprint settings used to create the setup.
      * @param array $configuration The setup configuration to validate.
      *
      * @return SetupConfigurationAnalysis The configuration analysis result.
      */
     public function validate(
-        Location $location,
-        SetupBlueprint $blueprint,
+        array $validTireIds,
+        array $blueprintSettings,
         array $configuration,
     ): SetupConfigurationAnalysis {
         $tires = $configuration['tires'] ?? [];
         $settings = $configuration['settings'] ?? [];
 
         return new SetupConfigurationAnalysis(
-            $this->validateTires($location, $tires),
-            $this->validateSettings($blueprint, $settings, $tires),
+            $this->validateTires($validTireIds, $tires),
+            $this->validateSettings($blueprintSettings, $settings, $tires),
         );
     }
 
     /**
      * Checks if the provided tires are valid for the given location.
      *
-     * @param Location $location The setup location.
+     * @param array $validTireIds The location valid tire IDs.
      * @param array $tires The tire configuration to validate.
      */
     private function validateTires(
-        Location $location,
+        array $validTireIds,
         array $tires,
     ): array {
         $fields = [];
-        $validTireIds = $location->tire_compound_ids;
 
         foreach (SetupConfiguration::TIRE_POSITIONS as $position) {
             $errors = [];
@@ -67,17 +64,16 @@ class SetupConfigurationValidator
     /**
      * Validates the provided settings against the vehicle's setup blueprint.
      *
-     * @param SetupBlueprint $blueprint The vehicle's setup blueprint.
+     * @param array $blueprintSettings The blueprint settings used to create the setup.
      * @param array $settings The settings configuration to validate.
      * @param array $tires The tire configuration to validate.
      */
     private function validateSettings(
-        SetupBlueprint $blueprint,
+        array $blueprintSettings,
         array $settings,
         array $tires,
     ): array {
         $fields = [];
-        $blueprintSettings = $blueprint->settings;
 
         foreach ($blueprintSettings as $setting => $rules) {
             $errors = [];

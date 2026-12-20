@@ -48,6 +48,30 @@ test('denies another user from updating a setup', function () {
     )->toBeTrue();
 });
 
+test('allows the owner to revise a setup', function () {
+    $user = new User();
+    $user->id = 'user-1';
+
+    $setup = new Setup();
+    $setup->user_id = 'user-1';
+
+    expect(
+        (new SetupPolicy())->revise($user, $setup)->allowed()
+    )->toBeTrue();
+});
+
+test('denies another user from revising a setup', function () {
+    $user = new User();
+    $user->id = 'user-1';
+
+    $setup = new Setup();
+    $setup->user_id = 'user-2';
+
+    expect(
+        (new SetupPolicy())->revise($user, $setup)->denied()
+    )->toBeTrue();
+});
+
 test('allows the owner to delete a setup', function () {
     $user = new User();
     $user->id = 'user-1';

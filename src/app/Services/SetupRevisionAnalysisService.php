@@ -4,8 +4,6 @@ namespace App\Services;
 
 use App\Data\SetupConfigurationAnalysis;
 use App\Data\SetupRevisionAnalysis;
-use App\Models\Location;
-use App\Models\SetupBlueprint;
 use App\Models\SetupConfiguration;
 use App\Validation\SetupConfigurationValidator;
 
@@ -15,19 +13,29 @@ class SetupRevisionAnalysisService extends Service
         private readonly SetupConfigurationValidator $configurationValidator,
     ) {}
 
+    /**
+     * Analyzes the revision requirements of a setup configuration against the provided set
+     * of valid tire IDs and the blueprint settings.
+     *
+     * @param array $validTireIds The location valid tire IDs.
+     * @param array $blueprintSettings The blueprint settings used to create the setup.
+     * @param array $configuration The setup configuration to validate.
+     *
+     * @return SetupRevisionAnalysis The revision analysis result.
+     */
     public function analyze(
-        Location $location,
-        SetupBlueprint $newBlueprint,
+        array $validTireIds,
+        array $blueprintSettings,
         array $configuration,
     ): SetupRevisionAnalysis {
         $analysis = $this->configurationValidator->validate(
-            $location,
-            $newBlueprint,
+            $validTireIds,
+            $blueprintSettings,
             $configuration,
         );
 
         $settings = $this->analyzeSettings(
-            $newBlueprint,
+            $blueprintSettings,
             $configuration['settings'] ?? [],
             $analysis->settingErrors(),
         );
@@ -46,12 +54,11 @@ class SetupRevisionAnalysisService extends Service
     }
 
     private function analyzeSettings(
-        SetupBlueprint $blueprint,
+        array $blueprintSettings,
         array $configuration,
         array $errors,
     ): array {
         $settings = [];
-        $blueprintSettings = $blueprint->settings ?? [];
 
         // Settings available in the new blueprint.
         foreach ($blueprintSettings as $setting => $rules) {

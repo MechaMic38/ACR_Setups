@@ -55,8 +55,8 @@ class SetupCompatibilityService extends Service
 
         // Validate the existing configuration against the new blueprint.
         $analysis = $this->configurationValidator->validate(
-            $setup->location,
-            $newBlueprint,
+            $setup->location->tire_compound_ids,
+            $newBlueprint->settings,
             $configuration,
         );
 
