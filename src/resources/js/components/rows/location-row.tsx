@@ -17,7 +17,7 @@ export default function LocationRow({
             <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-4">
                     <img
-                        className="h-16 w-24 rounded-lg object-cover bg-surfaceContainerHigh"
+                        className="h-16 w-24 rounded-lg object-contain bg-surfaceContainerHigh"
                         src={location.imgBannerPath}
                         alt={location.name}
                     />

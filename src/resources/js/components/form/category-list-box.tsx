@@ -34,11 +34,6 @@ export default function CategoryListbox({
                 >
                     {selectedOption ? (
                         <div className="flex items-center gap-2">
-                            <img
-                                src={selectedOption.imgPath}
-                                alt={selectedOption.name}
-                                className="h-5 w-5 object-contain"
-                            />
                             <span className="truncate">
                                 {selectedOption.name}
                             </span>
@@ -91,11 +86,6 @@ export default function CategoryListbox({
                             >
                                 {({ selected }) => (
                                     <div className="flex items-center gap-2">
-                                        <img
-                                            src={option.imgPath}
-                                            alt={option.name}
-                                            className="h-5 w-5 object-contain"
-                                        />
                                         <span
                                             className={`block truncate ${
                                                 selected ? "font-semibold" : ""

@@ -1,4 +1,5 @@
 import * as webSetupRoutes from "@/routes/setups";
+import * as webUserSetupRoutes from "@/routes/users/setups";
 import { SURFACE_CONDITIONS_MAP } from "@/constants";
 import { Setup } from "@/types";
 import { Link } from "@inertiajs/react";
@@ -61,7 +62,10 @@ export default function SetupCard({
             {/* Setup Details */}
             <div className="p-4">
                 <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center">
+                    <Link
+                        href={webUserSetupRoutes.index.url(setup.user.id)}
+                        className="flex items-center"
+                    >
                         <img
                             src={`https://ui-avatars.com/api/?name=${encodeURIComponent(
                                 setup.user.username
@@ -72,7 +76,7 @@ export default function SetupCard({
                         <span className="text-sm font-medium text-onSurface">
                             {setup.user.username}
                         </span>
-                    </div>
+                    </Link>
                     <span className="text-xs text-onSurface/70">
                         {new Date(setup.createdAt).toLocaleDateString()}
                     </span>

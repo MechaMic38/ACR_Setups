@@ -118,7 +118,7 @@ export default function VehicleIndex() {
                         Rally Vehicles
                     </h1>
                     <p className="mt-4 max-w-3xl mx-auto text-lg text-onSurface/70">
-                        Discover all the powerful machines in EA Sports WRC
+                        Discover all the powerful machines in Assetto Corsa Rally
                     </p>
                 </div>
             </div>

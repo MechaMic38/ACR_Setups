@@ -90,11 +90,6 @@ export default function VehicleShowModal({
                                             Category
                                         </p>
                                         <div className="flex items-center">
-                                            <img
-                                                src={vehicle.category.imgPath}
-                                                alt={vehicle.category.name}
-                                                className="w-8 h-8 object-contain mr-3"
-                                            />
                                             <p className="font-semibold text-onSurface">
                                                 {vehicle.category.name}
                                             </p>

@@ -30,17 +30,17 @@ import Pagination from "@/components/pagination";
 
 type SetupView = "visible" | "revision";
 
-interface UserSetupIndexProps {
+interface ProfileSetupIndexProps {
     page?: number;
     vehicle_id?: string;
     location_id?: string;
 }
 
-export default function UserSetupIndex({
+export default function ProfileSetupIndex({
     page,
     vehicle_id,
     location_id,
-}: UserSetupIndexProps) {
+}: ProfileSetupIndexProps) {
     const { get: getSetups, isProcessing: isProcessingSetups } = useAxiosForm<
         PaginatedData<Setup>
     >([]);

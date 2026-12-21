@@ -1,6 +1,5 @@
 import { Category } from "@/types";
-import React from "react";
-import { FiEdit, FiEye, FiTrash2 } from "react-icons/fi";
+import { FiEye } from "react-icons/fi";
 
 interface CategoryRowProps {
     category: Category;
@@ -15,11 +14,6 @@ export default function CategoryRow({
         <div className="bg-surface rounded-xl border border-surfaceContainerHigh p-4 hover:border-primary/30 transition-all duration-200">
             <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-4">
-                    <img
-                        className="h-16 w-16 rounded-lg object-contain bg-surfaceContainerHigh p-2"
-                        src={category.imgPath}
-                        alt={category.name}
-                    />
                     <div>
                         <h3 className="text-lg font-semibold text-onSurface">
                             {category.name}

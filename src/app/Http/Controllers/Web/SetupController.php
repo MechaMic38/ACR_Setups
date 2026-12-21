@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Web;
 
 use App\Enums\SurfaceConditionEnum;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\UserResource;
 use App\Models\Setup;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rules\Enum;
@@ -15,7 +17,7 @@ class SetupController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function userIndex(Request $request)
+    public function profileIndex(Request $request)
     {
         $data = $request->validate([
             'page' => 'integer|min:1',
@@ -23,7 +25,26 @@ class SetupController extends Controller
             'location_id' => 'string',
         ]);
 
-        return Inertia::render('profile/user-setup-index', $data);
+        return Inertia::render('setups/profile-index', $data);
+    }
+
+    /**
+     * Display a listing of the resource.
+     */
+    public function userIndex(User $user, Request $request)
+    {
+        $data = $request->validate([
+            'page' => 'integer|min:1',
+            'vehicle_id' => 'string',
+            'location_id' => 'string',
+        ]);
+
+        return Inertia::render('setups/user-index', [
+            'user' => new UserResource($user),
+            'page' => $data['page'] ?? null,
+            'vehicle_id' => $data['vehicle_id'] ?? null,
+            'location_id' => $data['location_id'] ?? null,
+        ]);
     }
 
 

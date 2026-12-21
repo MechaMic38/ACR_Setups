@@ -20,11 +20,6 @@ export default function VehicleSetupCard({ vehicle }: VehicleSetupCardProps) {
                 />
                 <div className="absolute top-4 right-4">
                     <span className="inline-flex items-center px-3 py-1 rounded-full bg-surfaceContainer/90 text-xs font-medium text-onSurface backdrop-blur-sm">
-                        <img
-                            src={vehicle.category.imgPath}
-                            alt={vehicle.category.name}
-                            className="h-4 w-4 object-contain mr-1"
-                        />
                         {vehicle.category.name}
                     </span>
                 </div>

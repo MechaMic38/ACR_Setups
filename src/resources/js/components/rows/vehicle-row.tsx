@@ -17,7 +17,7 @@ export default function VehicleRow({
             <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-4">
                     <img
-                        className="h-16 w-16 rounded-lg object-contain bg-surfaceContainerHigh p-2"
+                        className="h-16 w-24 rounded-lg object-cover bg-surfaceContainerHigh"
                         src={vehicle.imgPath}
                         alt={vehicle.name}
                     />
@@ -37,11 +37,6 @@ export default function VehicleRow({
                                 </span>
                             </div>
                             <div className="flex items-center">
-                                <img
-                                    className="h-5 w-5 object-contain mr-2"
-                                    src={vehicle.category.imgPath}
-                                    alt={vehicle.category.name}
-                                />
                                 <span className="text-sm text-onSurface/70">
                                     {vehicle.category.name}
                                 </span>

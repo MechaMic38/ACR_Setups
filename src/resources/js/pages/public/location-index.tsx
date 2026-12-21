@@ -87,7 +87,7 @@ export default function LocationIndex() {
                         Rally Locations
                     </h1>
                     <p className="mt-4 max-w-3xl mx-auto text-lg text-onSurface/70">
-                        Discover all the challenging stages in EA Sports WRC
+                        Discover all the challenging stages in Assetto Corsa Rally
                     </p>
                 </div>
             </div>

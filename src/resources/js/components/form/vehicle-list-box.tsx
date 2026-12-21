@@ -35,8 +35,8 @@ export default function VehicleListbox({
                     {selectedOption ? (
                         <div className="flex items-center gap-2">
                             <img
-                                src={selectedOption.category.imgPath}
-                                alt={`${selectedOption.manufacturer.name} ${selectedOption.name}`}
+                                src={selectedOption.manufacturer.imgPath}
+                                alt={selectedOption.manufacturer.name}
                                 className="h-5 w-5 object-contain"
                             />
                             <span className="truncate">{`${selectedOption.manufacturer.name} ${selectedOption.name}`}</span>
@@ -90,8 +90,8 @@ export default function VehicleListbox({
                                 {({ selected }) => (
                                     <div className="flex items-center gap-2">
                                         <img
-                                            src={option.category.imgPath}
-                                            alt={`${option.manufacturer.name} ${option.name}`}
+                                            src={option.manufacturer.imgPath}
+                                            alt={option.manufacturer.name}
                                             className="h-5 w-5 object-contain"
                                         />
                                         <span

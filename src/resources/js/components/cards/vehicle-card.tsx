@@ -1,5 +1,3 @@
-// components/Cards/VehicleCard.tsx
-import React from "react";
 import { FiCheck } from "react-icons/fi";
 import { Vehicle } from "@/types";
 
@@ -55,11 +53,6 @@ export default function VehicleCard({
                 />
                 <div className="absolute top-3 right-3">
                     <span className="inline-flex items-center px-3 py-1 rounded-full bg-surfaceContainer/90 text-xs font-medium text-onSurface backdrop-blur-sm">
-                        <img
-                            src={vehicle.category.imgPath}
-                            alt={vehicle.category.name}
-                            className="h-4 w-4 object-contain mr-1"
-                        />
                         {vehicle.category.name}
                     </span>
                 </div>

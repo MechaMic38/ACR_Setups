@@ -174,18 +174,18 @@ export default function UserLayout({
                                         <div className="absolute right-0 mt-2 w-48 bg-surfaceContainer rounded-xl shadow-2xl border border-surfaceContainerHigh overflow-hidden z-50">
                                             <div className="p-2">
                                                 <Dropdown.Link
-                                                    href={webSettingsProfileRoutes.edit()}
-                                                    className="flex items-center px-3 py-2 text-sm rounded-lg transition-all duration-200 hover:bg-surfaceContainerHigh text-onSurface"
-                                                >
-                                                    <FiUser className="mr-2 h-4 w-4" />
-                                                    Profile
-                                                </Dropdown.Link>
-                                                <Dropdown.Link
                                                     href={webProfileSetupRoutes.index()}
                                                     className="flex items-center px-3 py-2 text-sm rounded-lg transition-all duration-200 hover:bg-surfaceContainerHigh text-onSurface"
                                                 >
                                                     <BsWrenchAdjustable className="mr-2 h-4 w-4" />
                                                     My Setups
+                                                </Dropdown.Link>
+                                                <Dropdown.Link
+                                                    href={webSettingsProfileRoutes.edit()}
+                                                    className="flex items-center px-3 py-2 text-sm rounded-lg transition-all duration-200 hover:bg-surfaceContainerHigh text-onSurface"
+                                                >
+                                                    <FiUser className="mr-2 h-4 w-4" />
+                                                    Profile Settings
                                                 </Dropdown.Link>
                                                 <Dropdown.Link
                                                     href={webMainRoutes.logout()}
@@ -294,20 +294,20 @@ export default function UserLayout({
                                 </div>
                                 <div className="space-y-1">
                                     <Link
-                                        href={webSettingsProfileRoutes.edit()}
-                                        className="flex items-center w-full px-4 py-2 text-sm rounded-xl transition-all duration-200 hover:bg-surfaceContainerHigh text-onSurface"
-                                        onClick={() => setMobileMenuOpen(false)}
-                                    >
-                                        <FiUser className="mr-2 h-4 w-4" />
-                                        Profile
-                                    </Link>
-                                    <Link
                                         href={webProfileSetupRoutes.index()}
                                         className="flex items-center w-full px-4 py-2 text-sm rounded-xl transition-all duration-200 hover:bg-surfaceContainerHigh text-onSurface"
                                         onClick={() => setMobileMenuOpen(false)}
                                     >
                                         <BsWrenchAdjustable className="mr-2 h-4 w-4" />
                                         My Setups
+                                    </Link>
+                                    <Link
+                                        href={webSettingsProfileRoutes.edit()}
+                                        className="flex items-center w-full px-4 py-2 text-sm rounded-xl transition-all duration-200 hover:bg-surfaceContainerHigh text-onSurface"
+                                        onClick={() => setMobileMenuOpen(false)}
+                                    >
+                                        <FiUser className="mr-2 h-4 w-4" />
+                                        Profile Settings
                                     </Link>
                                     <Link
                                         href={webMainRoutes.logout()}
