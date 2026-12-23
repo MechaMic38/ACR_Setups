@@ -26,6 +26,7 @@ interface UserFormData {
     username: string;
     email: string;
     password: string;
+    password_confirmation: string;
     role: 'admin' | 'user';
 }
 
@@ -52,6 +53,7 @@ export default function UserCreateModal({
         username: '',
         email: '',
         password: '',
+        password_confirmation: '',
         role: 'user',
     });
 
@@ -74,7 +76,16 @@ export default function UserCreateModal({
         e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
     ) => {
         const { name, value } = e.target;
-        setData((prev) => ({ ...prev, [name]: value }));
+
+        if (name === 'password') {
+            setData((prev) => ({
+                ...prev,
+                password: value,
+                password_confirmation: value
+            }));
+        } else {
+            setData((prev) => ({ ...prev, [name]: value }));
+        }
 
         // Clear error when user starts typing
         if (errors[name as keyof typeof errors]) {

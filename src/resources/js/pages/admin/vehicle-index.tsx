@@ -336,7 +336,7 @@ const VehicleIndex = ({
                                                 (category) =>
                                                     category.id ===
                                                     filters.category_id,
-                                            )!!}
+                                            )!}
                                             onChange={(value) =>
                                                 onFilterChange(
                                                     'category_id',
@@ -357,7 +357,7 @@ const VehicleIndex = ({
                                                 (manufacturer) =>
                                                     manufacturer.id ===
                                                     filters.manufacturer_id,
-                                            )!!}
+                                            )!}
                                             onChange={(value) =>
                                                 onFilterChange(
                                                     'manufacturer_id',

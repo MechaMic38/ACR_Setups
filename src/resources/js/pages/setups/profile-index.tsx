@@ -461,7 +461,7 @@ export default function ProfileSetupIndex({
                                                         (vehicle) =>
                                                             vehicle.id ===
                                                             filters.vehicle_id,
-                                                    )!!}
+                                                    )!}
                                                     onChange={(vehicle) =>
                                                         onFilterChange(
                                                             'vehicle_id',
@@ -484,7 +484,7 @@ export default function ProfileSetupIndex({
                                                         (location) =>
                                                             location.id ===
                                                             filters.location_id,
-                                                    )!!}
+                                                    )!}
                                                     onChange={(location) =>
                                                         onFilterChange(
                                                             'location_id',

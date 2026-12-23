@@ -2,12 +2,15 @@
 
 namespace App\Http\Requests\Profiles;
 
+use App\Concerns\ProfileValidationRules;
 use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class ProfileUpdateRequest extends FormRequest
 {
+    use ProfileValidationRules;
+
     /**
      * Get the validation rules that apply to the request.
      *
@@ -16,15 +19,8 @@ class ProfileUpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'username' => ['required', 'string', 'max:255'],
-            'email' => [
-                'required',
-                'string',
-                'lowercase',
-                'email',
-                'max:255',
-                Rule::unique(User::class)->ignore($this->user()->id),
-            ],
+            'username' => $this->usernameRules($this->user()->id),
+            'email' => $this->emailRules($this->user()->id),
         ];
     }
 }

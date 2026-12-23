@@ -2,15 +2,18 @@
 
 namespace App\Http\Requests\Users;
 
+use App\Concerns\PasswordValidationRules;
+use App\Concerns\ProfileValidationRules;
 use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rules\Enum;
-use Illuminate\Validation\Rules\Password;
 
 class StoreUserRequest extends FormRequest
 {
+    use PasswordValidationRules, ProfileValidationRules;
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -27,9 +30,9 @@ class StoreUserRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'username' => 'required|string|max:255',
-            'email' => 'required|string|lowercase|email|max:255|unique:users,email',
-            'password' => ['required', 'string', Password::defaults()],
+            'username' => $this->usernameRules(),
+            'email' => $this->emailRules(),
+            'password' => $this->passwordRules(),
             'role' => ['sometimes', 'string', new Enum(UserRole::class)],
         ];
     }

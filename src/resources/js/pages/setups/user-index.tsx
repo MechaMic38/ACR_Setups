@@ -287,7 +287,7 @@ export default function UserSetupIndex({
                                                 (vehicle) =>
                                                     vehicle.id ===
                                                     filters.vehicle_id,
-                                            )!!}
+                                            )!}
                                             onChange={(vehicle) =>
                                                 onFilterChange(
                                                     'vehicle_id',
@@ -308,7 +308,7 @@ export default function UserSetupIndex({
                                                 (location) =>
                                                     location.id ===
                                                     filters.location_id,
-                                            )!!}
+                                            )!}
                                             onChange={(value) =>
                                                 onFilterChange(
                                                     'location_id',

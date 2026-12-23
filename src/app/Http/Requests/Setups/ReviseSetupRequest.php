@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Setups;
 
+use App\Concerns\SetupValidationRules;
 use App\Validation\SetupConfigurationValidator;
 use App\Validation\ValidateSetupConfiguration;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -10,6 +11,8 @@ use Illuminate\Support\Facades\Gate;
 
 class ReviseSetupRequest extends FormRequest
 {
+    use SetupValidationRules;
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -26,9 +29,7 @@ class ReviseSetupRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'configuration' => ['required', 'array'],
-            'configuration.tires' => ['required', 'array'],
-            'configuration.settings' => ['required', 'array'],
+            ...$this->configurationRules(),
         ];
     }
 

@@ -2,12 +2,14 @@
 
 namespace App\Http\Requests\Auth;
 
-use App\Models\User;
+use App\Concerns\PasswordValidationRules;
+use App\Concerns\ProfileValidationRules;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rules\Password;
 
 class RegistrationRequest extends FormRequest
 {
+    use PasswordValidationRules, ProfileValidationRules;
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -24,9 +26,9 @@ class RegistrationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'username' => 'required|string|max:255',
-            'email' => 'required|string|lowercase|email|max:255|unique:' . User::class,
-            'password' => ['required', 'confirmed', Password::defaults()],
+            'username' => $this->usernameRules(),
+            'email' => $this->emailRules(),
+            'password' => $this->passwordRules(),
         ];
     }
 }

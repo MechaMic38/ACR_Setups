@@ -287,7 +287,7 @@ export default function LocationShow({
                                                 (vehicle) =>
                                                     vehicle.id ===
                                                     filters.vehicle_id,
-                                            )!!}
+                                            )!}
                                             onChange={(value) =>
                                                 onFilterChange(
                                                     'vehicle_id',
