@@ -4,20 +4,13 @@
         "name": "Tarmac Soft",
         "description": "...",
         "type": "Tarmac",
-        "surface_conditions": [
-            "Dry"
-        ]
+        "surface_conditions": ["Dry"]
     },
     {
         "_id": "GravelSoft",
         "name": "Gravel Soft",
         "description": "...",
         "type": "Gravel",
-        "surface_conditions": [
-            "Dry",
-            "Wet",
-            "Snow",
-            "Ice"
-        ]
+        "surface_conditions": ["Dry", "Wet", "Snow", "Ice"]
     }
 ]

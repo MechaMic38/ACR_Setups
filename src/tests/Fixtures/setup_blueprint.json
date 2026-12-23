@@ -17,35 +17,19 @@
         },
         "Gearbox.GearboxMain.GearsSet": {
             "type": "database_reference_set",
-            "options": [
-                "1",
-                "2",
-                "3",
-                "4",
-                "5"
-            ]
+            "options": ["1", "2", "3", "4", "5"]
         },
         "Other.Lights.AdditionalLights": {
             "type": "boolean",
-            "options": [
-                false,
-                true
-            ]
+            "options": [false, true]
         },
         "Brakes.BrakesMain.MasterCylinder": {
             "type": "database_reference_set",
-            "options": [
-                "20.64_20.64",
-                "22.23_22.23"
-            ]
+            "options": ["20.64_20.64", "22.23_22.23"]
         },
         "Differentials.Rear.LSDRamps": {
             "type": "database_reference_set",
-            "options": [
-                "90 / 90",
-                "75 / 85",
-                "60 / 70"
-            ]
+            "options": ["90 / 90", "75 / 85", "60 / 70"]
         },
         "Differentials.Rear.LSDPreload": {
             "type": "float",
@@ -184,10 +168,7 @@
                 }
             ],
             "options": {
-                "*": [
-                    "250/140x22 P Type1",
-                    "267/175x11 P Type1"
-                ]
+                "*": ["250/140x22 P Type1", "267/175x11 P Type1"]
             }
         },
         "Brakes.FrontRight.Disc": {
@@ -199,10 +180,7 @@
                 }
             ],
             "options": {
-                "*": [
-                    "250/140x22 P Type1",
-                    "267/175x11 P Type1"
-                ]
+                "*": ["250/140x22 P Type1", "267/175x11 P Type1"]
             }
         },
         "Brakes.RearLeft.Disc": {
@@ -214,9 +192,7 @@
                 }
             ],
             "options": {
-                "*": [
-                    "267/185x9.5 P Type1"
-                ]
+                "*": ["267/185x9.5 P Type1"]
             }
         },
         "Brakes.RearRight.Disc": {
@@ -228,9 +204,7 @@
                 }
             ],
             "options": {
-                "*": [
-                    "267/185x9.5 P Type1"
-                ]
+                "*": ["267/185x9.5 P Type1"]
             }
         },
         "Brakes.FrontLeft.Caliper": {
@@ -247,12 +221,8 @@
             ],
             "options": {
                 "*": {
-                    "250/140x22 P Type1": [
-                        "2x48 Type2"
-                    ],
-                    "267/175x11 P Type1": [
-                        "2x48 Type1"
-                    ]
+                    "250/140x22 P Type1": ["2x48 Type2"],
+                    "267/175x11 P Type1": ["2x48 Type1"]
                 }
             }
         },
@@ -270,12 +240,8 @@
             ],
             "options": {
                 "*": {
-                    "250/140x22 P Type1": [
-                        "2x48 Type2"
-                    ],
-                    "267/175x11 P Type1": [
-                        "2x48 Type1"
-                    ]
+                    "250/140x22 P Type1": ["2x48 Type2"],
+                    "267/175x11 P Type1": ["2x48 Type1"]
                 }
             }
         },
@@ -293,9 +259,7 @@
             ],
             "options": {
                 "*": {
-                    "*": [
-                        "2x30 Type1"
-                    ]
+                    "*": ["2x30 Type1"]
                 }
             }
         },
@@ -313,9 +277,7 @@
             ],
             "options": {
                 "*": {
-                    "*": [
-                        "2x30 Type1"
-                    ]
+                    "*": ["2x30 Type1"]
                 }
             }
         },
@@ -333,11 +295,7 @@
             ],
             "options": {
                 "*": {
-                    "*": [
-                        "Soft",
-                        "Medium",
-                        "Hard"
-                    ]
+                    "*": ["Soft", "Medium", "Hard"]
                 }
             }
         },
@@ -355,11 +313,7 @@
             ],
             "options": {
                 "*": {
-                    "*": [
-                        "Soft",
-                        "Medium",
-                        "Hard"
-                    ]
+                    "*": ["Soft", "Medium", "Hard"]
                 }
             }
         },
@@ -377,11 +331,7 @@
             ],
             "options": {
                 "*": {
-                    "*": [
-                        "Soft",
-                        "Medium",
-                        "Hard"
-                    ]
+                    "*": ["Soft", "Medium", "Hard"]
                 }
             }
         },
@@ -399,11 +349,7 @@
             ],
             "options": {
                 "*": {
-                    "*": [
-                        "Soft",
-                        "Medium",
-                        "Hard"
-                    ]
+                    "*": ["Soft", "Medium", "Hard"]
                 }
             }
         }

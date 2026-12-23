@@ -1,29 +1,36 @@
-import { useEffect, useMemo, useState } from "react";
-import { Head, Link } from "@inertiajs/react";
+import { useEffect, useMemo, useState } from 'react';
 
-import * as webSetupRoutes from "@/routes/setups";
-import * as webVehicleRoutes from "@/routes/vehicles";
-import * as apiDefinitionRoutes from "@/routes/api/setup-definitions";
-import * as apiSetupRevisionRoutes from "@/routes/api/setups/revision";
-import * as apiVehicleBlueprintRoutes from "@/routes/api/vehicles/blueprint";
-import useAxiosForm from "@/hooks/use-axios-form";
-import useSetupData from "@/hooks/use-setup-data";
-import SetupEditor from "@/components/setup/setup-editor";
-import SetupEditorLayout from "@/layouts/setup-editor-layout";
-import SuccessModal from "@/components/modals/success-modal";
-import {
-    createRevisionConfiguration,
-    updateSettingConfiguration,
-    updateTireConfiguration,
-    type SetupConfigurationFormData,
-} from "@/lib/setup-configuration";
+import { Head, Link } from '@inertiajs/react';
+
 import type {
     SettingValue,
     SetupBlueprint,
     SetupDefinition,
     TirePosition,
-} from "@/types";
-import type { SetupRevisionAnalysis } from "@/types/setup-revision";
+} from '@/types';
+import type { SetupRevisionAnalysis } from '@/types/setup-revision';
+
+import * as webSetupRoutes from '@/routes/setups';
+import * as webVehicleRoutes from '@/routes/vehicles';
+
+import * as apiDefinitionRoutes from '@/routes/api/setup-definitions';
+import * as apiSetupRevisionRoutes from '@/routes/api/setups/revision';
+import * as apiVehicleBlueprintRoutes from '@/routes/api/vehicles/blueprint';
+
+import {
+    type SetupConfigurationFormData,
+    createRevisionConfiguration,
+    updateSettingConfiguration,
+    updateTireConfiguration,
+} from '@/lib/setup-configuration';
+
+import useAxiosForm from '@/hooks/use-axios-form';
+import useSetupData from '@/hooks/use-setup-data';
+
+import SetupEditorLayout from '@/layouts/setup-editor-layout';
+
+import SuccessModal from '@/components/modals/success-modal';
+import SetupEditor from '@/components/setup/setup-editor';
 
 interface SetupRevisionPageProps {
     setup_id: string;
@@ -48,7 +55,7 @@ function UnavailableState({
                 <p className="mt-2 text-sm text-onSurface/60">{message}</p>
                 <Link
                     href={webVehicleRoutes.index.url()}
-                    className="mt-5 inline-flex items-center rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-surfaceContainer transition hover:bg-primary-600"
+                    className="hover:bg-primary-600 mt-5 inline-flex items-center rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-surfaceContainer transition"
                 >
                     Back to setups
                 </Link>
@@ -208,7 +215,7 @@ export default function SetupRevisionPage({
 
             const settings = { ...revisionAnalysis.settings };
             for (const [path, field] of Object.entries(settings)) {
-                if (field.status === "new" || field.status === "removed")
+                if (field.status === 'new' || field.status === 'removed')
                     continue;
 
                 const hasCurrentValue = Object.prototype.hasOwnProperty.call(
@@ -221,14 +228,14 @@ export default function SetupRevisionPage({
                 if (!hasCurrentValue || currentValue === undefined) {
                     settings[path] = {
                         ...field,
-                        status: "missing",
+                        status: 'missing',
                         errors: field.errors,
                     };
                 } else if (currentValue !== originalValue) {
                     settings[path] = {
                         ...field,
                         value: currentValue,
-                        status: "compatible",
+                        status: 'compatible',
                         errors: [],
                     };
                 }
@@ -246,14 +253,14 @@ export default function SetupRevisionPage({
                     tires[position] = {
                         ...field,
                         value: null,
-                        status: "missing",
+                        status: 'missing',
                         errors: field.errors,
                     };
                 } else if (currentValue !== originalValue) {
                     tires[position] = {
                         ...field,
                         value: currentValue,
-                        status: "compatible",
+                        status: 'compatible',
                         errors: [],
                     };
                 }
@@ -312,12 +319,17 @@ export default function SetupRevisionPage({
     const analysisError = Object.values(analysisErrors ?? {})
         .filter(
             (message) =>
-                message !== undefined && message !== null && message !== "",
+                message !== undefined && message !== null && message !== '',
         )
         .map(String)
-        .join(" ");
+        .join(' ');
 
-    if (!isProcessingDefinition && !isProcessingAnalysis && !revisionAnalysis && analysisError) {
+    if (
+        !isProcessingDefinition &&
+        !isProcessingAnalysis &&
+        !revisionAnalysis &&
+        analysisError
+    ) {
         return (
             <UnavailableState
                 title="Revision analysis unavailable"
@@ -328,7 +340,7 @@ export default function SetupRevisionPage({
 
     const gameVersion = setup
         ? setup.game_version.name || `Version ${setup.game_version.number}`
-        : "";
+        : '';
 
     return (
         <>
@@ -343,7 +355,7 @@ export default function SetupRevisionPage({
                 definition={definition}
                 configuration={data.configuration}
                 revisionAnalysis={displayRevisionAnalysis ?? undefined}
-                surfaceCondition={setup?.surfaceCondition ?? ""}
+                surfaceCondition={setup?.surfaceCondition ?? ''}
                 isLoading={
                     isLoading ||
                     isProcessingAnalysis ||

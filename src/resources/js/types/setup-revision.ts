@@ -1,11 +1,7 @@
-import type { SettingValue, TirePosition } from "@/types";
+import type { SettingValue, TirePosition } from '@/types';
 
 export type SetupRevisionStatus =
-    | "compatible"
-    | "incompatible"
-    | "new"
-    | "removed"
-    | "missing";
+    'compatible' | 'incompatible' | 'new' | 'removed' | 'missing';
 
 export interface SetupRevisionFieldAnalysis {
     value: SettingValue | null;

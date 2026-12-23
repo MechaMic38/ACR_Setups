@@ -1,14 +1,16 @@
-import type { ReactNode } from "react";
+import type { ReactNode } from 'react';
+
 import type {
     BlueprintSetting,
     DefinitionSetting,
     SettingValue,
-} from "@/types";
+} from '@/types';
 import type {
     SetupRevisionFieldAnalysis,
     SetupRevisionStatus,
-} from "@/types/setup-revision";
-import InputSlider from "../form/input-slider";
+} from '@/types/setup-revision';
+
+import InputSlider from '../form/input-slider';
 
 interface SettingControlProps {
     path: string;
@@ -26,10 +28,10 @@ interface SettingControlProps {
 
 function getPrecision(step: number): number {
     const text = step.toString().toLowerCase();
-    if (text.includes("e-")) {
-        return Number(text.split("e-")[1]) || 0;
+    if (text.includes('e-')) {
+        return Number(text.split('e-')[1]) || 0;
     }
-    return text.split(".")[1]?.length ?? 0;
+    return text.split('.')[1]?.length ?? 0;
 }
 
 function InfoIcon() {
@@ -50,30 +52,30 @@ function InfoIcon() {
 
 function getStatusLabel(status: SetupRevisionStatus): string {
     switch (status) {
-        case "new":
-            return "New";
-        case "incompatible":
-            return "Incompatible";
-        case "removed":
-            return "Removed";
-        case "missing":
-            return "Missing";
+        case 'new':
+            return 'New';
+        case 'incompatible':
+            return 'Incompatible';
+        case 'removed':
+            return 'Removed';
+        case 'missing':
+            return 'Missing';
         default:
-            return "Compatible";
+            return 'Compatible';
     }
 }
 
 function getStatusClassName(status: SetupRevisionStatus): string {
     switch (status) {
-        case "new":
-            return "bg-sky-500/10 text-sky-700";
-        case "incompatible":
-        case "missing":
-            return "bg-red-500/10 text-red-700";
-        case "removed":
-            return "bg-amber-500/10 text-amber-700";
+        case 'new':
+            return 'bg-sky-500/10 text-sky-700';
+        case 'incompatible':
+        case 'missing':
+            return 'bg-red-500/10 text-red-700';
+        case 'removed':
+            return 'bg-amber-500/10 text-amber-700';
         default:
-            return "bg-emerald-500/10 text-emerald-700";
+            return 'bg-emerald-500/10 text-emerald-700';
     }
 }
 
@@ -95,22 +97,21 @@ function SettingShell({
     children: ReactNode;
 }) {
     const needsReview =
-        revisionField !== undefined &&
-        revisionField.status !== "compatible";
+        revisionField !== undefined && revisionField.status !== 'compatible';
 
     const revisionHighlightClassName = (() => {
-        if (!revisionField || revisionField.status === "compatible") return "";
+        if (!revisionField || revisionField.status === 'compatible') return '';
 
         switch (revisionField.status) {
-            case "new":
-                return "border-sky-500/55 bg-sky-500/[0.045] shadow-sm";
-            case "incompatible":
-            case "missing":
-                return "border-red-500/55 bg-red-500/[0.045] shadow-sm";
-            case "removed":
-                return "border-amber-500/55 bg-amber-500/[0.045] shadow-sm";
+            case 'new':
+                return 'border-sky-500/55 bg-sky-500/[0.045] shadow-sm';
+            case 'incompatible':
+            case 'missing':
+                return 'border-red-500/55 bg-red-500/[0.045] shadow-sm';
+            case 'removed':
+                return 'border-amber-500/55 bg-amber-500/[0.045] shadow-sm';
             default:
-                return "";
+                return '';
         }
     })();
 
@@ -122,8 +123,8 @@ function SettingShell({
                 needsReview
                     ? revisionHighlightClassName
                     : isActive
-                        ? "border-primary/45 bg-primary/5 shadow-sm"
-                        : "border-surfaceContainerHigh/80 bg-surface hover:border-primary/25 hover:bg-surfaceContainer/55"
+                      ? 'border-primary/45 bg-primary/5 shadow-sm'
+                      : 'border-surfaceContainerHigh/80 bg-surface hover:border-primary/25 hover:bg-surfaceContainer/55'
             }`}
         >
             <div className="mb-3 flex min-w-0 items-center justify-between gap-2">
@@ -139,8 +140,8 @@ function SettingShell({
                     <span
                         className={`shrink-0 rounded-full p-1 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                             isActive
-                                ? "text-primary"
-                                : "text-onSurface/45 hover:bg-surfaceContainer hover:text-primary"
+                                ? 'text-primary'
+                                : 'text-onSurface/45 hover:bg-surfaceContainer hover:text-primary'
                         }`}
                     >
                         <InfoIcon />
@@ -157,14 +158,14 @@ function SettingShell({
 
             {children}
 
-            {revisionField?.status === "new" && (
+            {revisionField?.status === 'new' && (
                 <p className="mt-3 rounded-lg bg-sky-500/5 px-2.5 py-2 text-xs leading-5 text-sky-800">
                     This setting was introduced in the current version. Review
                     its initial value.
                 </p>
             )}
 
-            {revisionField?.status === "incompatible" &&
+            {revisionField?.status === 'incompatible' &&
                 revisionField.errors.length > 0 && (
                     <div className="mt-3 rounded-lg bg-red-500/5 px-2.5 py-2 text-xs leading-5 text-red-700">
                         {revisionField.errors.map((error, index) => (
@@ -173,7 +174,7 @@ function SettingShell({
                     </div>
                 )}
 
-            {revisionField?.status === "missing" && (
+            {revisionField?.status === 'missing' && (
                 <p className="mt-3 rounded-lg bg-red-500/5 px-2.5 py-2 text-xs leading-5 text-red-700">
                     This setting has no configured value.
                 </p>
@@ -196,28 +197,28 @@ export default function SettingControl({
     onFocusSetting,
 }: SettingControlProps) {
     const title =
-        definition?.name || definition?.key || path.split(".").at(-1) || path;
+        definition?.name || definition?.key || path.split('.').at(-1) || path;
 
     if (
-        blueprintSetting.type === "integer" ||
-        blueprintSetting.type === "float"
+        blueprintSetting.type === 'integer' ||
+        blueprintSetting.type === 'float'
     ) {
         const { min, max, step } = blueprintSetting.range;
         const precision = getPrecision(step);
         const numericValue =
-            typeof value === "number" ? value : blueprintSetting.range.min;
+            typeof value === 'number' ? value : blueprintSetting.range.min;
         // Keep the original value visible, but start the range thumb at a
         // valid point whenever the stored value cannot be represented by this
         // control. This lets the user immediately choose any valid value.
         const storedValueFitsControl =
-            typeof value === "number" &&
+            typeof value === 'number' &&
             Number.isFinite(value) &&
             value >= min &&
             value <= max &&
-            (blueprintSetting.type !== "integer" || Number.isInteger(value));
+            (blueprintSetting.type !== 'integer' || Number.isInteger(value));
         const sliderValue = storedValueFitsControl ? numericValue : min;
         const format = (number: number) => number.toFixed(precision);
-        const formattedUnit = definition?.unit ?? "";
+        const formattedUnit = definition?.unit ?? '';
 
         return (
             <SettingShell
@@ -232,7 +233,7 @@ export default function SettingControl({
                     <span className="tabular-nums">
                         {format(min)} {formattedUnit}
                     </span>
-                    <output className="rounded-lg bg-primary/10 px-2.5 py-1 text-sm font-bold tabular-nums text-primary">
+                    <output className="rounded-lg bg-primary/10 px-2.5 py-1 text-sm font-bold text-primary tabular-nums">
                         {format(numericValue)} {formattedUnit}
                     </output>
                     <span className="tabular-nums">
@@ -251,7 +252,7 @@ export default function SettingControl({
                     aria-label={title}
                     className="mt-4 w-full"
                 />
-                {revisionField?.status === "incompatible" &&
+                {revisionField?.status === 'incompatible' &&
                     !storedValueFitsControl && (
                         <button
                             type="button"
@@ -265,9 +266,9 @@ export default function SettingControl({
         );
     }
 
-    if (blueprintSetting.type === "boolean") {
+    if (blueprintSetting.type === 'boolean') {
         const booleanValue =
-            typeof value === "boolean"
+            typeof value === 'boolean'
                 ? value
                 : (blueprintSetting.options[0] ?? false);
 
@@ -282,7 +283,7 @@ export default function SettingControl({
             >
                 <label className="flex cursor-pointer items-center justify-between gap-3">
                     <span className="text-xs font-medium text-onSurface/65">
-                        {booleanValue ? "Enabled" : "Disabled"}
+                        {booleanValue ? 'Enabled' : 'Disabled'}
                     </span>
                     <span className="relative inline-flex">
                         <input
@@ -296,11 +297,11 @@ export default function SettingControl({
                             aria-label={title}
                             className="peer sr-only"
                         />
-                        <span className="relative h-6 w-11 rounded-full bg-surfaceContainerHigh transition peer-checked:bg-primary peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary peer-disabled:cursor-not-allowed peer-disabled:opacity-75 after:absolute after:left-1 after:top-1 after:h-4 after:w-4 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-5" />
+                        <span className="relative h-6 w-11 rounded-full bg-surfaceContainerHigh transition peer-checked:bg-primary peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary peer-disabled:cursor-not-allowed peer-disabled:opacity-75 after:absolute after:top-1 after:left-1 after:h-4 after:w-4 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-5" />
                     </span>
                 </label>
-                {revisionField?.status === "incompatible" &&
-                    typeof value !== "boolean" && (
+                {revisionField?.status === 'incompatible' &&
+                    typeof value !== 'boolean' && (
                         <button
                             type="button"
                             onClick={() => onChange(path, booleanValue)}
@@ -313,12 +314,12 @@ export default function SettingControl({
         );
     }
 
-    const selectedIndex = options.indexOf(String(value ?? ""));
+    const selectedIndex = options.indexOf(String(value ?? ''));
     const safeIndex = selectedIndex >= 0 ? selectedIndex : 0;
     const hasOptions = options.length > 0;
     const selectedOption = hasOptions ? options[safeIndex] : undefined;
     const storedValueUnavailable =
-        revisionField?.status === "incompatible" && selectedIndex < 0;
+        revisionField?.status === 'incompatible' && selectedIndex < 0;
 
     return (
         <SettingShell
@@ -331,7 +332,7 @@ export default function SettingControl({
         >
             {hasOptions ? (
                 <>
-                    <output className="block min-h-9 wrap-break-words rounded-lg bg-primary/10 px-2.5 py-2 text-center text-sm font-bold text-primary">
+                    <output className="wrap-break-words block min-h-9 rounded-lg bg-primary/10 px-2.5 py-2 text-center text-sm font-bold text-primary">
                         {selectedOption}
                     </output>
                     <InputSlider
@@ -359,7 +360,7 @@ export default function SettingControl({
                         </span>
                     </div>
                     {storedValueUnavailable &&
-                        revisionField?.status === "incompatible" && (
+                        revisionField?.status === 'incompatible' && (
                             <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs leading-5 text-red-700">
                                 <span>
                                     Stored value “{String(value)}” is no longer
@@ -381,8 +382,8 @@ export default function SettingControl({
             ) : (
                 <p className="rounded-lg bg-surfaceContainer/70 px-3 py-2 text-xs leading-5 text-onSurface/60">
                     {disabled
-                        ? "Select the required tire or setting first."
-                        : "No compatible options are available."}
+                        ? 'Select the required tire or setting first.'
+                        : 'No compatible options are available.'}
                 </p>
             )}
         </SettingShell>

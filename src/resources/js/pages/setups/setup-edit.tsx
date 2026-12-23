@@ -1,19 +1,26 @@
-import { Head, Link, router } from "@inertiajs/react";
-import { useEffect, useState } from "react";
+import { useEffect, useState } from 'react';
 
-import * as webProfileSetupRoutes from "@/routes/profile/setups";
-import * as webSetupRoutes from "@/routes/setups";
-import * as apiSetupRoutes from "@/routes/api/setups";
-import useAxiosForm from "@/hooks/use-axios-form";
-import useSetupData from "@/hooks/use-setup-data";
-import SetupEditor from "@/components/setup/setup-editor";
-import SetupEditorLayout from "@/layouts/setup-editor-layout";
+import { Head, Link, router } from '@inertiajs/react';
+
+import type { SettingValue, TirePosition } from '@/types';
+
+import * as webProfileSetupRoutes from '@/routes/profile/setups';
+import * as webSetupRoutes from '@/routes/setups';
+
+import * as apiSetupRoutes from '@/routes/api/setups';
+
 import {
+    type SetupConfigurationFormData,
     updateSettingConfiguration,
     updateTireConfiguration,
-    type SetupConfigurationFormData,
-} from "@/lib/setup-configuration";
-import type { SettingValue, TirePosition } from "@/types";
+} from '@/lib/setup-configuration';
+
+import useAxiosForm from '@/hooks/use-axios-form';
+import useSetupData from '@/hooks/use-setup-data';
+
+import SetupEditorLayout from '@/layouts/setup-editor-layout';
+
+import SetupEditor from '@/components/setup/setup-editor';
 
 interface SetupEditProps {
     setup_id: string;
@@ -27,9 +34,9 @@ interface SetupEditFormData {
 }
 
 const EMPTY_FORM: SetupEditFormData = {
-    location_id: "",
-    vehicle_id: "",
-    surface_condition: "",
+    location_id: '',
+    vehicle_id: '',
+    surface_condition: '',
     configuration: {
         tires: {},
         settings: {},
@@ -45,7 +52,13 @@ function cloneConfiguration(
     };
 }
 
-function UnavailableState({ title, message }: { title: string; message: string }) {
+function UnavailableState({
+    title,
+    message,
+}: {
+    title: string;
+    message: string;
+}) {
     return (
         <SetupEditorLayout>
             <Head title={title} />
@@ -54,7 +67,7 @@ function UnavailableState({ title, message }: { title: string; message: string }
                 <p className="mt-2 text-sm text-onSurface/60">{message}</p>
                 <Link
                     href={webProfileSetupRoutes.index.url()}
-                    className="mt-5 inline-flex items-center rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-600"
+                    className="hover:bg-primary-600 mt-5 inline-flex items-center rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white transition"
                 >
                     Back to setups
                 </Link>
@@ -189,7 +202,7 @@ export default function SetupEdit({ setup_id }: SetupEditProps) {
 
     const gameVersion = setup
         ? setup.game_version.name || `Version ${setup.game_version.number}`
-        : "";
+        : '';
 
     return (
         <SetupEditor
@@ -201,11 +214,10 @@ export default function SetupEdit({ setup_id }: SetupEditProps) {
             blueprint={blueprint}
             definition={definition}
             configuration={data.configuration}
-            surfaceCondition={data.surface_condition || setup?.surfaceCondition || ""}
-            isLoading={
-                isLoadingSetupData ||
-                !isConfigurationInitialized
+            surfaceCondition={
+                data.surface_condition || setup?.surfaceCondition || ''
             }
+            isLoading={isLoadingSetupData || !isConfigurationInitialized}
             isSaving={isSaving}
             errors={errors as Record<string, unknown>}
             backHref={setup ? webSetupRoutes.show.url(setup.id) : undefined}

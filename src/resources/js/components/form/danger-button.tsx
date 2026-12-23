@@ -1,7 +1,7 @@
-import { ButtonHTMLAttributes } from "react";
+import { ButtonHTMLAttributes } from 'react';
 
 export default function DangerButton({
-    className = "",
+    className = '',
     disabled,
     children,
     ...props
@@ -10,10 +10,10 @@ export default function DangerButton({
         <button
             {...props}
             disabled={disabled}
-            className={`px-6 py-3 flex items-center rounded-xl font-medium transition-colors duration-200 ${
+            className={`flex items-center rounded-xl px-6 py-3 font-medium transition-colors duration-200 ${
                 disabled
-                    ? "bg-surfaceContainer text-onSurface/50 cursor-not-allowed"
-                    : "bg-errorContainer/80 text-onErrorContainer hover:bg-errorContainer hover:shadow-lg"
+                    ? 'cursor-not-allowed bg-surfaceContainer text-onSurface/50'
+                    : 'bg-errorContainer/80 text-onErrorContainer hover:bg-errorContainer hover:shadow-lg'
             } ${className}`}
         >
             {children}

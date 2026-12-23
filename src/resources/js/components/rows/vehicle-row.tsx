@@ -1,7 +1,9 @@
-import { Vehicle } from "@/types";
-import { Link } from "@inertiajs/react";
-import React from "react";
-import { FiEdit, FiEye, FiMap, FiTrash2 } from "react-icons/fi";
+import React from 'react';
+
+import { Link } from '@inertiajs/react';
+import { FiEdit, FiEye, FiMap, FiTrash2 } from 'react-icons/fi';
+
+import { Vehicle } from '@/types';
 
 interface VehicleRowProps {
     vehicle: Vehicle;
@@ -13,11 +15,11 @@ export default function VehicleRow({
     onShowVehicle,
 }: VehicleRowProps) {
     return (
-        <div className="bg-surface rounded-xl border border-surfaceContainerHigh p-4 hover:border-primary/30 transition-all duration-200">
+        <div className="rounded-xl border border-surfaceContainerHigh bg-surface p-4 transition-all duration-200 hover:border-primary/30">
             <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-4">
                     <img
-                        className="h-16 w-24 rounded-lg object-cover bg-surfaceContainerHigh"
+                        className="h-16 w-24 rounded-lg bg-surfaceContainerHigh object-cover"
                         src={vehicle.imgPath}
                         alt={vehicle.name}
                     />
@@ -25,10 +27,10 @@ export default function VehicleRow({
                         <h3 className="text-lg font-semibold text-onSurface">
                             {vehicle.name}
                         </h3>
-                        <div className="flex items-center space-x-4 mt-1">
+                        <div className="mt-1 flex items-center space-x-4">
                             <div className="flex items-center">
                                 <img
-                                    className="h-5 w-5 object-contain mr-2"
+                                    className="mr-2 h-5 w-5 object-contain"
                                     src={vehicle.manufacturer.imgPath}
                                     alt={vehicle.manufacturer.name}
                                 />
@@ -47,7 +49,7 @@ export default function VehicleRow({
                 <div className="flex space-x-2">
                     <button
                         onClick={() => onShowVehicle(vehicle)}
-                        className="p-2 bg-surfaceContainer rounded-lg text-onSurface hover:bg-surfaceContainerHigh transition-colors duration-200"
+                        className="rounded-lg bg-surfaceContainer p-2 text-onSurface transition-colors duration-200 hover:bg-surfaceContainerHigh"
                         title="View details"
                     >
                         <FiEye />

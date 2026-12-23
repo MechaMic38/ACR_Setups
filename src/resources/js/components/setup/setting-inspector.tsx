@@ -1,5 +1,6 @@
-import type { DefinitionSetting, SettingValue } from "@/types";
-import FormattedDescription from "./formatted-description";
+import type { DefinitionSetting, SettingValue } from '@/types';
+
+import FormattedDescription from './formatted-description';
 
 interface SettingInspectorProps {
     path: string | null;
@@ -12,13 +13,14 @@ export default function SettingInspector({
     definition,
     value,
 }: SettingInspectorProps) {
-    const title = definition?.name || definition?.key || path?.split(".").at(-1);
-    const hierarchy = path?.split(".").slice(0, -1).join(" / ");
+    const title =
+        definition?.name || definition?.key || path?.split('.').at(-1);
+    const hierarchy = path?.split('.').slice(0, -1).join(' / ');
 
     return (
         <aside className="sticky top-5 flex max-h-[calc(100dvh-6.5rem)] min-h-[22rem] flex-col overflow-hidden rounded-2xl border border-surfaceContainerHigh bg-surface shadow-sm">
             <header className="border-b border-surfaceContainerHigh bg-surfaceContainer/55 px-5 py-4">
-                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-onSurface/55">
+                <div className="flex items-center gap-2 text-xs font-semibold tracking-[0.12em] text-onSurface/55 uppercase">
                     <svg
                         aria-hidden="true"
                         viewBox="0 0 24 24"
@@ -39,7 +41,7 @@ export default function SettingInspector({
                     <p className="mb-2 text-xs font-medium text-primary">
                         {hierarchy}
                     </p>
-                    <h2 className="text-xl font-bold leading-tight text-onSurface">
+                    <h2 className="text-xl leading-tight font-bold text-onSurface">
                         {title}
                     </h2>
                     {definition.unit && (
@@ -49,19 +51,23 @@ export default function SettingInspector({
                     )}
                     {value !== undefined && (
                         <div className="mt-5 rounded-xl border border-surfaceContainerHigh bg-surfaceContainer/45 p-3">
-                            <p className="text-[11px] font-semibold uppercase tracking-wide text-onSurface/50">
+                            <p className="text-[11px] font-semibold tracking-wide text-onSurface/50 uppercase">
                                 Current value
                             </p>
-                            <p className="mt-1 break-words text-base font-semibold tabular-nums text-onSurface">
-                                {typeof value === "boolean"
-                                    ? value ? "Enabled" : "Disabled"
+                            <p className="mt-1 text-base font-semibold break-words text-onSurface tabular-nums">
+                                {typeof value === 'boolean'
+                                    ? value
+                                        ? 'Enabled'
+                                        : 'Disabled'
                                     : String(value)}
-                                {definition.unit && typeof value === "number" ? ` ${definition.unit}` : ""}
+                                {definition.unit && typeof value === 'number'
+                                    ? ` ${definition.unit}`
+                                    : ''}
                             </p>
                         </div>
                     )}
                     <div className="mt-5 border-t border-surfaceContainerHigh pt-5">
-                        <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-onSurface/55">
+                        <h3 className="mb-3 text-xs font-semibold tracking-wide text-onSurface/55 uppercase">
                             Description
                         </h3>
                         {definition.description ? (
@@ -95,7 +101,8 @@ export default function SettingInspector({
                         Explore the setup settings
                     </h2>
                     <p className="mt-2 max-w-xs text-sm leading-6 text-onSurface/60">
-                        Hover over a setting, or focus one with your keyboard, to see its description here.
+                        Hover over a setting, or focus one with your keyboard,
+                        to see its description here.
                     </p>
                 </div>
             )}

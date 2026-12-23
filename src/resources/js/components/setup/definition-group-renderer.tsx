@@ -1,21 +1,24 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties } from 'react';
+
 import type {
     DefinitionGroup,
+    SettingValue,
     SetupBlueprint,
     SetupDefinition,
-    SettingValue,
-} from "@/types";
-import type { SetupRevisionAnalysis } from "@/types/setup-revision";
+} from '@/types';
+import type { SetupRevisionAnalysis } from '@/types/setup-revision';
+
 import {
-    resolveDatabaseOptions,
     type SetupConfigurationFormData,
-} from "@/lib/setup-configuration";
+    resolveDatabaseOptions,
+} from '@/lib/setup-configuration';
 import {
     getSubgroupGridStyle,
     getSubgroupPlacement,
-} from "@/lib/setup-group-layout";
-import SettingControl from "./setting-control";
-import FormattedDescription from "./formatted-description";
+} from '@/lib/setup-group-layout';
+
+import FormattedDescription from './formatted-description';
+import SettingControl from './setting-control';
 
 interface DefinitionGroupRendererProps {
     group: DefinitionGroup;
@@ -29,7 +32,7 @@ interface DefinitionGroupRendererProps {
     onSettingFocus: (path: string) => void;
 }
 
-interface NestedGroupProps extends Omit<DefinitionGroupRendererProps, "group"> {
+interface NestedGroupProps extends Omit<DefinitionGroupRendererProps, 'group'> {
     group: DefinitionGroup;
     placement?: CSSProperties;
     depth?: number;
@@ -40,7 +43,7 @@ export function groupHasBlueprintSettings(
     blueprint: SetupBlueprint,
 ): boolean {
     return group.children.some((child) => {
-        if (child.kind === "setting") {
+        if (child.kind === 'setting') {
             return Object.prototype.hasOwnProperty.call(
                 blueprint.settings,
                 child.path,
@@ -56,7 +59,7 @@ export function findFirstBlueprintSettingPath(
     blueprint: SetupBlueprint,
 ): string | null {
     for (const child of group.children) {
-        if (child.kind === "setting") {
+        if (child.kind === 'setting') {
             if (
                 Object.prototype.hasOwnProperty.call(
                     blueprint.settings,
@@ -80,7 +83,7 @@ export function getDefinitionSettingPaths(group: DefinitionGroup): string[] {
     const paths: string[] = [];
 
     for (const child of group.children) {
-        if (child.kind === "setting") {
+        if (child.kind === 'setting') {
             paths.push(child.path);
         } else {
             paths.push(...getDefinitionSettingPaths(child));
@@ -91,10 +94,10 @@ export function getDefinitionSettingPaths(group: DefinitionGroup): string[] {
 }
 
 const REVISION_REVIEW_STATUSES = new Set([
-    "new",
-    "incompatible",
-    "removed",
-    "missing",
+    'new',
+    'incompatible',
+    'removed',
+    'missing',
 ]);
 
 /** Counts fields that should be reviewed in a primary tab. */
@@ -106,20 +109,20 @@ export function getGroupRevisionIssueCount(
 
     return getDefinitionSettingPaths(group).filter((path) =>
         REVISION_REVIEW_STATUSES.has(
-            revisionAnalysis.settings[path]?.status ?? "",
+            revisionAnalysis.settings[path]?.status ?? '',
         ),
     ).length;
 }
 
 function formatRevisionValue(value: unknown): string {
-    if (typeof value === "boolean") return value ? "Enabled" : "Disabled";
-    if (value === null || value === undefined) return "Not set";
+    if (typeof value === 'boolean') return value ? 'Enabled' : 'Disabled';
+    if (value === null || value === undefined) return 'Not set';
     return String(value);
 }
 
 function renderSetting(
     path: string,
-    props: Omit<NestedGroupProps, "group" | "placement" | "depth">,
+    props: Omit<NestedGroupProps, 'group' | 'placement' | 'depth'>,
 ) {
     const {
         blueprint,
@@ -136,11 +139,11 @@ function renderSetting(
     if (!setting) return null;
 
     const options =
-        setting.type === "database_reference_set"
+        setting.type === 'database_reference_set'
             ? resolveDatabaseOptions(setting, configuration)
             : [];
     const waitingForDependency =
-        setting.type === "database_reference_set" &&
+        setting.type === 'database_reference_set' &&
         Boolean(setting.depends_on?.length) &&
         options.length === 0;
 
@@ -176,7 +179,7 @@ function NestedDefinitionGroup({
     depth = 1,
 }: NestedGroupProps) {
     const visibleChildren = group.children.filter((child) => {
-        if (child.kind === "setting") {
+        if (child.kind === 'setting') {
             return Object.prototype.hasOwnProperty.call(
                 blueprint.settings,
                 child.path,
@@ -206,7 +209,7 @@ function NestedDefinitionGroup({
         >
             <div className="space-y-2.5">
                 {visibleChildren.map((child) => {
-                    if (child.kind === "setting") {
+                    if (child.kind === 'setting') {
                         return renderSetting(child.path, settingProps);
                     }
 
@@ -222,7 +225,7 @@ function NestedDefinitionGroup({
             </div>
 
             <header className="mt-3 border-t border-surfaceContainerHigh pt-3">
-                <h3 className="text-xl text-center font-bold uppercase tracking-wide text-onSurface bg-surface pb-3 pt-3">
+                <h3 className="bg-surface pt-3 pb-3 text-center text-xl font-bold tracking-wide text-onSurface uppercase">
                     {group.name}
                 </h3>
             </header>
@@ -242,7 +245,7 @@ export default function DefinitionGroupRenderer({
     onSettingFocus,
 }: DefinitionGroupRendererProps) {
     const visibleChildren = group.children.filter((child) => {
-        if (child.kind === "setting") {
+        if (child.kind === 'setting') {
             return Object.prototype.hasOwnProperty.call(
                 blueprint.settings,
                 child.path,
@@ -254,7 +257,7 @@ export default function DefinitionGroupRenderer({
 
     const removedSettings = revisionAnalysis
         ? getDefinitionSettingPaths(group).filter(
-              (path) => revisionAnalysis.settings[path]?.status === "removed",
+              (path) => revisionAnalysis.settings[path]?.status === 'removed',
           )
         : [];
 
@@ -279,7 +282,7 @@ export default function DefinitionGroupRenderer({
                 style={getSubgroupGridStyle(group.key)}
             >
                 {visibleChildren.map((child) => {
-                    if (child.kind === "setting") {
+                    if (child.kind === 'setting') {
                         return (
                             <div key={child.path} className="min-w-0">
                                 {renderSetting(child.path, sharedProps)}
@@ -318,7 +321,7 @@ export default function DefinitionGroupRenderer({
                             const metadata = definition.settings[path];
                             const title =
                                 metadata?.name ||
-                                path.split(".").at(-1) ||
+                                path.split('.').at(-1) ||
                                 path;
 
                             return (

@@ -1,27 +1,31 @@
-import * as webMainRoutes from "@/routes";
-import * as webRegisterRoutes from "@/routes/register";
-import TextInput from "@/components/form/text-input";
-import InputError from "@/components/form/input-error";
-import InputLabel from "@/components/form/input-label";
-import PrimaryButton from "@/components/form/primary-button";
-import AuthLayout from "@/layouts/auth-layout";
-import { Field } from "@headlessui/react";
-import { Head, Link, useForm } from "@inertiajs/react";
-import { FormEventHandler } from "react";
-import { FiMail, FiLock, FiUser, FiAlertCircle, FiCheck } from "react-icons/fi";
+import { FormEventHandler } from 'react';
+
+import * as webMainRoutes from '@/routes';
+import { Field } from '@headlessui/react';
+import { Head, Link, useForm } from '@inertiajs/react';
+import { FiAlertCircle, FiCheck, FiLock, FiMail, FiUser } from 'react-icons/fi';
+
+import * as webRegisterRoutes from '@/routes/register';
+
+import AuthLayout from '@/layouts/auth-layout';
+
+import InputError from '@/components/form/input-error';
+import InputLabel from '@/components/form/input-label';
+import PrimaryButton from '@/components/form/primary-button';
+import TextInput from '@/components/form/text-input';
 
 export default function Register() {
     const { data, setData, post, processing, errors, reset } = useForm({
-        name: "",
-        email: "",
-        password: "",
-        password_confirmation: "",
+        name: '',
+        email: '',
+        password: '',
+        password_confirmation: '',
     });
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
         post(webRegisterRoutes.store.url(), {
-            onFinish: () => reset("password", "password_confirmation"),
+            onFinish: () => reset('password', 'password_confirmation'),
         });
     };
 
@@ -37,22 +41,22 @@ export default function Register() {
     const passwordStrengthScore =
         Object.values(passwordStrength).filter(Boolean).length;
     const passwordStrengthText = [
-        "Very Weak",
-        "Weak",
-        "Fair",
-        "Good",
-        "Strong",
-        "Very Strong",
+        'Very Weak',
+        'Weak',
+        'Fair',
+        'Good',
+        'Strong',
+        'Very Strong',
     ][passwordStrengthScore];
 
     return (
         <AuthLayout
             header={
                 <>
-                    <h1 className="text-2xl font-bold text-onSurface mt-4">
+                    <h1 className="mt-4 text-2xl font-bold text-onSurface">
                         Create an Account
                     </h1>
-                    <p className="text-onSurface/70 mt-2">
+                    <p className="mt-2 text-onSurface/70">
                         Please fill in the details below to create a new
                         account.
                     </p>
@@ -67,7 +71,7 @@ export default function Register() {
                     <InputLabel
                         htmlFor="name"
                         value="Full Name"
-                        className="block text-sm font-medium text-onSurface/70 mb-2"
+                        className="mb-2 block text-sm font-medium text-onSurface/70"
                     />
                     <TextInput
                         type="text"
@@ -75,7 +79,7 @@ export default function Register() {
                         placeholder="Enter your full name"
                         required
                         value={data.name}
-                        onChange={(e) => setData("name", e.target.value)}
+                        onChange={(e) => setData('name', e.target.value)}
                         error={errors.name}
                         icon={<FiUser className="h-5 w-5 text-onSurface/50" />}
                     />
@@ -87,7 +91,7 @@ export default function Register() {
                     <InputLabel
                         htmlFor="email"
                         value="Email Address"
-                        className="block text-sm font-medium text-onSurface/70 mb-2"
+                        className="mb-2 block text-sm font-medium text-onSurface/70"
                     />
                     <TextInput
                         type="email"
@@ -95,7 +99,7 @@ export default function Register() {
                         placeholder="Enter your email address"
                         required
                         value={data.email}
-                        onChange={(e) => setData("email", e.target.value)}
+                        onChange={(e) => setData('email', e.target.value)}
                         error={errors.email}
                         icon={<FiMail className="h-5 w-5 text-onSurface/50" />}
                     />
@@ -107,7 +111,7 @@ export default function Register() {
                     <InputLabel
                         htmlFor="password"
                         value="Password"
-                        className="block text-sm font-medium text-onSurface/70 mb-2"
+                        className="mb-2 block text-sm font-medium text-onSurface/70"
                     />
                     <TextInput
                         type="password"
@@ -115,7 +119,7 @@ export default function Register() {
                         placeholder="Create a strong password"
                         required
                         value={data.password}
-                        onChange={(e) => setData("password", e.target.value)}
+                        onChange={(e) => setData('password', e.target.value)}
                         error={errors.password}
                         icon={<FiLock className="h-5 w-5 text-onSurface/50" />}
                     />
@@ -123,16 +127,16 @@ export default function Register() {
                     {/* Password Strength Indicator */}
                     {data.password && (
                         <div className="mt-3">
-                            <div className="flex items-center justify-between mb-2">
+                            <div className="mb-2 flex items-center justify-between">
                                 <span className="text-xs text-onSurface/70">
-                                    Password strength:{" "}
+                                    Password strength:{' '}
                                     <span
                                         className={`font-medium ${
                                             passwordStrengthScore >= 4
-                                                ? "text-green-500"
+                                                ? 'text-green-500'
                                                 : passwordStrengthScore >= 2
-                                                ? "text-yellow-500"
-                                                : "text-red-500"
+                                                  ? 'text-yellow-500'
+                                                  : 'text-red-500'
                                         }`}
                                     >
                                         {passwordStrengthText}
@@ -145,12 +149,12 @@ export default function Register() {
                                             className={`h-1 w-6 rounded-full ${
                                                 i <= passwordStrengthScore
                                                     ? passwordStrengthScore >= 4
-                                                        ? "bg-green-500"
+                                                        ? 'bg-green-500'
                                                         : passwordStrengthScore >=
-                                                          2
-                                                        ? "bg-yellow-500"
-                                                        : "bg-red-500"
-                                                    : "bg-surfaceContainerHigh"
+                                                            2
+                                                          ? 'bg-yellow-500'
+                                                          : 'bg-red-500'
+                                                    : 'bg-surfaceContainerHigh'
                                             }`}
                                         />
                                     ))}
@@ -162,15 +166,15 @@ export default function Register() {
                                 <div
                                     className={`flex items-center ${
                                         passwordStrength.hasLength
-                                            ? "text-green-500"
-                                            : ""
+                                            ? 'text-green-500'
+                                            : ''
                                     }`}
                                 >
                                     <FiCheck
                                         className={`mr-1 ${
                                             passwordStrength.hasLength
-                                                ? ""
-                                                : "invisible"
+                                                ? ''
+                                                : 'invisible'
                                         }`}
                                     />
                                     At least 8 characters
@@ -178,15 +182,15 @@ export default function Register() {
                                 <div
                                     className={`flex items-center ${
                                         passwordStrength.hasUppercase
-                                            ? "text-green-500"
-                                            : ""
+                                            ? 'text-green-500'
+                                            : ''
                                     }`}
                                 >
                                     <FiCheck
                                         className={`mr-1 ${
                                             passwordStrength.hasUppercase
-                                                ? ""
-                                                : "invisible"
+                                                ? ''
+                                                : 'invisible'
                                         }`}
                                     />
                                     Uppercase letter
@@ -194,15 +198,15 @@ export default function Register() {
                                 <div
                                     className={`flex items-center ${
                                         passwordStrength.hasLowercase
-                                            ? "text-green-500"
-                                            : ""
+                                            ? 'text-green-500'
+                                            : ''
                                     }`}
                                 >
                                     <FiCheck
                                         className={`mr-1 ${
                                             passwordStrength.hasLowercase
-                                                ? ""
-                                                : "invisible"
+                                                ? ''
+                                                : 'invisible'
                                         }`}
                                     />
                                     Lowercase letter
@@ -210,15 +214,15 @@ export default function Register() {
                                 <div
                                     className={`flex items-center ${
                                         passwordStrength.hasNumber
-                                            ? "text-green-500"
-                                            : ""
+                                            ? 'text-green-500'
+                                            : ''
                                     }`}
                                 >
                                     <FiCheck
                                         className={`mr-1 ${
                                             passwordStrength.hasNumber
-                                                ? ""
-                                                : "invisible"
+                                                ? ''
+                                                : 'invisible'
                                         }`}
                                     />
                                     Number
@@ -226,15 +230,15 @@ export default function Register() {
                                 <div
                                     className={`flex items-center ${
                                         passwordStrength.hasSpecial
-                                            ? "text-green-500"
-                                            : ""
+                                            ? 'text-green-500'
+                                            : ''
                                     }`}
                                 >
                                     <FiCheck
                                         className={`mr-1 ${
                                             passwordStrength.hasSpecial
-                                                ? ""
-                                                : "invisible"
+                                                ? ''
+                                                : 'invisible'
                                         }`}
                                     />
                                     Special character
@@ -251,7 +255,7 @@ export default function Register() {
                     <InputLabel
                         htmlFor="password_confirmation"
                         value="Confirm Password"
-                        className="block text-sm font-medium text-onSurface/70 mb-2"
+                        className="mb-2 block text-sm font-medium text-onSurface/70"
                     />
                     <TextInput
                         type="password"
@@ -260,7 +264,7 @@ export default function Register() {
                         required
                         value={data.password_confirmation}
                         onChange={(e) =>
-                            setData("password_confirmation", e.target.value)
+                            setData('password_confirmation', e.target.value)
                         }
                         error={errors.password_confirmation}
                         icon={<FiLock className="h-5 w-5 text-onSurface/50" />}
@@ -272,14 +276,14 @@ export default function Register() {
                             <div
                                 className={`flex items-center text-xs ${
                                     data.password === data.password_confirmation
-                                        ? "text-green-500"
-                                        : "text-red-500"
+                                        ? 'text-green-500'
+                                        : 'text-red-500'
                                 }`}
                             >
                                 <FiCheck className="mr-1" />
                                 {data.password === data.password_confirmation
-                                    ? "Passwords match"
-                                    : "Passwords do not match"}
+                                    ? 'Passwords match'
+                                    : 'Passwords do not match'}
                             </div>
                         </div>
                     )}
@@ -293,7 +297,7 @@ export default function Register() {
                 {/* Submit Button */}
                 <div className="mt-8">
                     <PrimaryButton
-                        className="w-full justify-center py-3 px-4 border border-transparent rounded-xl shadow-sm text-sm font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 transition-all duration-200 transform hover:scale-105"
+                        className="w-full transform justify-center rounded-xl border border-transparent px-4 py-3 text-sm font-medium shadow-sm transition-all duration-200 hover:scale-105 focus:ring-2 focus:ring-offset-2 focus:outline-none"
                         disabled={
                             processing ||
                             data.password !== data.password_confirmation
@@ -301,11 +305,11 @@ export default function Register() {
                     >
                         {processing ? (
                             <div className="flex items-center">
-                                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current mr-2"></div>
+                                <div className="mr-2 h-4 w-4 animate-spin rounded-full border-b-2 border-current"></div>
                                 Creating account...
                             </div>
                         ) : (
-                            "Create Account"
+                            'Create Account'
                         )}
                     </PrimaryButton>
                 </div>
@@ -315,7 +319,7 @@ export default function Register() {
                     errors.email ||
                     errors.password ||
                     errors.password_confirmation) && (
-                    <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-xl">
+                    <div className="rounded-xl border border-red-400 bg-red-100 px-4 py-3 text-red-700">
                         <div className="flex items-center">
                             <FiAlertCircle className="mr-2" />
                             <span className="text-sm">
@@ -328,11 +332,11 @@ export default function Register() {
 
             {/* Login Link */}
             <div className="mt-8 text-center">
-                <p className="text-onSurface/70 text-sm">
-                    Already have an account?{" "}
+                <p className="text-sm text-onSurface/70">
+                    Already have an account?{' '}
                     <Link
                         href={webMainRoutes.login()}
-                        className="text-primary hover:text-primary-600 font-medium transition-colors duration-200"
+                        className="hover:text-primary-600 font-medium text-primary transition-colors duration-200"
                     >
                         Sign in
                     </Link>

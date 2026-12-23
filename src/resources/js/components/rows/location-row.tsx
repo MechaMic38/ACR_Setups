@@ -1,7 +1,10 @@
-import { SURFACE_TYPES_MAP } from "@/constants";
-import { Location } from "@/types";
-import React from "react";
-import { FiEdit, FiEye, FiTrash2 } from "react-icons/fi";
+import React from 'react';
+
+import { FiEdit, FiEye, FiTrash2 } from 'react-icons/fi';
+
+import { Location } from '@/types';
+
+import { SURFACE_TYPES_MAP } from '@/constants';
 
 interface LocationRowProps {
     location: Location;
@@ -13,11 +16,11 @@ export default function LocationRow({
     onShowLocation,
 }: LocationRowProps) {
     return (
-        <div className="bg-surface rounded-xl border border-surfaceContainerHigh p-4 hover:border-primary/30 transition-all duration-200">
+        <div className="rounded-xl border border-surfaceContainerHigh bg-surface p-4 transition-all duration-200 hover:border-primary/30">
             <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-4">
                     <img
-                        className="h-16 w-24 rounded-lg object-contain bg-surfaceContainerHigh"
+                        className="h-16 w-24 rounded-lg bg-surfaceContainerHigh object-contain"
                         src={location.imgBannerPath}
                         alt={location.name}
                     />
@@ -25,11 +28,11 @@ export default function LocationRow({
                         <h3 className="text-lg font-semibold text-onSurface">
                             {location.name}
                         </h3>
-                        <p className="text-sm text-onSurface/70 line-clamp-2 mt-1">
+                        <p className="mt-1 line-clamp-2 text-sm text-onSurface/70">
                             {location.description}
                         </p>
-                        <div className="flex items-center mt-2">
-                            <span className="inline-flex items-center px-2 py-1 rounded-full bg-surfaceContainerHigh text-xs text-onSurface">
+                        <div className="mt-2 flex items-center">
+                            <span className="inline-flex items-center rounded-full bg-surfaceContainerHigh px-2 py-1 text-xs text-onSurface">
                                 {SURFACE_TYPES_MAP[
                                     location.surfaceType as keyof typeof SURFACE_TYPES_MAP
                                 ]?.text || location.surfaceType}
@@ -40,7 +43,7 @@ export default function LocationRow({
                 <div className="flex space-x-2">
                     <button
                         onClick={() => onShowLocation(location)}
-                        className="p-2 bg-surfaceContainer rounded-lg text-onSurface hover:bg-surfaceContainerHigh transition-colors duration-200"
+                        className="rounded-lg bg-surfaceContainer p-2 text-onSurface transition-colors duration-200 hover:bg-surfaceContainerHigh"
                         title="View details"
                     >
                         <FiEye />

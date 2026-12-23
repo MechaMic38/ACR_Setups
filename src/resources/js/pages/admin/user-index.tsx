@@ -1,32 +1,40 @@
-import * as webAdminUserRoutes from "@/routes/admin/users";
-import * as apiUserRoutes from "@/routes/api/users";
-import AdminLayout from "@/layouts/admin-layout";
-import { PaginatedData, User } from "@/types";
-import { useEffect, useRef, useState } from "react";
-import { Head, router } from "@inertiajs/react";
-import useAxiosForm from "@/hooks/use-axios-form";
+import { useEffect, useRef, useState } from 'react';
+
+import { Field, Input, Label } from '@headlessui/react';
+import { Head, router } from '@inertiajs/react';
 import {
-    FiPlus,
-    FiSearch,
     FiFilter,
+    FiPlus,
     FiRefreshCw,
-    FiX,
-    FiUsers,
-    FiUser,
+    FiSearch,
     FiShield,
-} from "react-icons/fi";
-import UserCreateModal from "@/components/modals/user/user-create-modal";
-import UserEditModal from "@/components/modals/user/user-edit-modal";
-import UserShowModal from "@/components/modals/user/user-show-modal";
-import UserDeleteModal from "@/components/modals/user/user-delete-modal";
-import UserRoleListbox from "@/components/form/user-role-list-box";
-import { USER_ROLES_MAP } from "@/constants";
-import { Field, Input, Label } from "@headlessui/react";
-import TextInput from "@/components/form/text-input";
-import UserRowSkeleton from "@/components/skeletons/user-row-skeleton";
-import Pagination from "@/components/pagination";
-import UserRow from "@/components/rows/user-row";
-import FilteredEmptyState from "@/components/filtered-empty-state";
+    FiUser,
+    FiUsers,
+    FiX,
+} from 'react-icons/fi';
+
+import { PaginatedData, User } from '@/types';
+
+import { USER_ROLES_MAP } from '@/constants';
+
+import * as webAdminUserRoutes from '@/routes/admin/users';
+
+import * as apiUserRoutes from '@/routes/api/users';
+
+import useAxiosForm from '@/hooks/use-axios-form';
+
+import AdminLayout from '@/layouts/admin-layout';
+
+import FilteredEmptyState from '@/components/filtered-empty-state';
+import TextInput from '@/components/form/text-input';
+import UserRoleListbox from '@/components/form/user-role-list-box';
+import UserCreateModal from '@/components/modals/user/user-create-modal';
+import UserDeleteModal from '@/components/modals/user/user-delete-modal';
+import UserEditModal from '@/components/modals/user/user-edit-modal';
+import UserShowModal from '@/components/modals/user/user-show-modal';
+import Pagination from '@/components/pagination';
+import UserRow from '@/components/rows/user-row';
+import UserRowSkeleton from '@/components/skeletons/user-row-skeleton';
 
 interface UserIndexProps {
     page?: number;
@@ -43,7 +51,7 @@ const UserIndex = ({ page, role }: UserIndexProps) => {
             from: 0,
             last_page: 1,
             links: [],
-            path: "",
+            path: '',
             per_page: 15,
             to: 0,
             total: 0,
@@ -63,9 +71,9 @@ const UserIndex = ({ page, role }: UserIndexProps) => {
     // Filter states - initialize from URL parameters
     const [filters, setFilters] = useState({
         page: page || 1,
-        username: "",
-        email: "",
-        role: role || "",
+        username: '',
+        email: '',
+        role: role || '',
     });
 
     // Initial data fetch
@@ -95,8 +103,8 @@ const UserIndex = ({ page, role }: UserIndexProps) => {
     const updateUrlWithFilters = (newFilters: typeof filters) => {
         const params: any = {};
 
-        if (newFilters.role) params["role"] = newFilters.role;
-        if (newFilters.page) params["page"] = newFilters.page;
+        if (newFilters.role) params['role'] = newFilters.role;
+        if (newFilters.page) params['page'] = newFilters.page;
 
         router.get(webAdminUserRoutes.index.url(), params, {
             preserveState: true,
@@ -112,10 +120,10 @@ const UserIndex = ({ page, role }: UserIndexProps) => {
         const params = new URLSearchParams();
 
         // Add current filters to the request
-        if (filters.page) params.append("page", filters.page.toString());
-        if (filters.username) params.append("username", filters.username);
-        if (filters.email) params.append("email", filters.email);
-        if (filters.role) params.append("role", filters.role);
+        if (filters.page) params.append('page', filters.page.toString());
+        if (filters.username) params.append('username', filters.username);
+        if (filters.email) params.append('email', filters.email);
+        if (filters.role) params.append('role', filters.role);
 
         // Add pagination parameters if it's a new URL
         if (url) {
@@ -126,7 +134,7 @@ const UserIndex = ({ page, role }: UserIndexProps) => {
         }
 
         const finalUrl = url
-            ? `${url.split("?")[0]}?${params.toString()}`
+            ? `${url.split('?')[0]}?${params.toString()}`
             : `${apiUserRoutes.index.url()}?${params.toString()}`;
 
         get(finalUrl, {
@@ -135,7 +143,7 @@ const UserIndex = ({ page, role }: UserIndexProps) => {
                 setIsInitialLoading(false);
             },
             onError: (error) => {
-                console.error("Error fetching users:", error);
+                console.error('Error fetching users:', error);
             },
         });
     };
@@ -182,13 +190,13 @@ const UserIndex = ({ page, role }: UserIndexProps) => {
      */
     const onFilterChange = (key: string, value: string) => {
         switch (key) {
-            case "username":
+            case 'username':
                 setFilters((prev) => ({ ...prev, username: value }));
                 break;
-            case "email":
+            case 'email':
                 setFilters((prev) => ({ ...prev, email: value }));
                 break;
-            case "role":
+            case 'role':
                 setFilters((prev) => ({ ...prev, role: value }));
                 break;
             default:
@@ -202,9 +210,9 @@ const UserIndex = ({ page, role }: UserIndexProps) => {
     const clearFilters = () => {
         const newFilters = {
             page: 1,
-            username: "",
-            email: "",
-            role: "",
+            username: '',
+            email: '',
+            role: '',
         };
         setFilters(newFilters);
     };
@@ -215,7 +223,7 @@ const UserIndex = ({ page, role }: UserIndexProps) => {
      */
     const onPageChange = (url: string) => {
         const urlObj = new URL(url);
-        const page = urlObj.searchParams.get("page");
+        const page = urlObj.searchParams.get('page');
         if (page) {
             setFilters((prev) => ({
                 ...prev,
@@ -233,26 +241,26 @@ const UserIndex = ({ page, role }: UserIndexProps) => {
             <div className="py-6">
                 <div className="mx-auto px-4 sm:px-6 lg:px-8">
                     {/* Header Section */}
-                    <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
+                    <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                         <div>
                             <h1 className="text-3xl font-bold text-onSurface">
                                 User Management
                             </h1>
-                            <p className="text-onSurface/70 mt-1">
+                            <p className="mt-1 text-onSurface/70">
                                 Manage user accounts and permissions
                             </p>
                         </div>
                         <button
                             onClick={onCreateUser}
-                            className="flex items-center px-6 py-3 bg-primary text-surfaceContainer rounded-xl hover:bg-primary-600 transition-colors duration-200 font-medium shadow-lg hover:shadow-xl transform hover:scale-105"
+                            className="hover:bg-primary-600 flex transform items-center rounded-xl bg-primary px-6 py-3 font-medium text-surfaceContainer shadow-lg transition-colors duration-200 hover:scale-105 hover:shadow-xl"
                         >
                             <FiPlus className="mr-2" /> Create User
                         </button>
                     </div>
 
                     {/* Search and Filter Bar */}
-                    <div className="bg-surfaceContainer rounded-xl p-4 mb-6 border border-surfaceContainerHigh">
-                        <div className="flex flex-col sm:flex-row gap-4">
+                    <div className="mb-6 rounded-xl border border-surfaceContainerHigh bg-surfaceContainer p-4">
+                        <div className="flex flex-col gap-4 sm:flex-row">
                             <div className="relative flex-1">
                                 <TextInput
                                     type="text"
@@ -261,8 +269,8 @@ const UserIndex = ({ page, role }: UserIndexProps) => {
                                     value={filters.username}
                                     onChange={(e) =>
                                         onFilterChange(
-                                            "username",
-                                            e.target.value
+                                            'username',
+                                            e.target.value,
                                         )
                                     }
                                     icon={
@@ -272,19 +280,19 @@ const UserIndex = ({ page, role }: UserIndexProps) => {
                             </div>
                             <button
                                 onClick={() => setIsFiltersOpen(!isFiltersOpen)}
-                                className="flex items-center px-4 py-3 bg-surface rounded-lg border border-surfaceContainerHigh hover:border-primary/30 transition-colors duration-200"
+                                className="flex items-center rounded-lg border border-surfaceContainerHigh bg-surface px-4 py-3 transition-colors duration-200 hover:border-primary/30"
                             >
                                 <FiFilter className="mr-2 text-onSurface/70" />
                                 Filters
                                 {hasActiveFilters && (
-                                    <span className="ml-2 bg-primary text-surfaceContainer text-xs px-2 py-1 rounded-full">
+                                    <span className="ml-2 rounded-full bg-primary px-2 py-1 text-xs text-surfaceContainer">
                                         Active
                                     </span>
                                 )}
                             </button>
                             <button
                                 onClick={() => fetchUsers()}
-                                className="flex items-center px-4 py-3 bg-surface rounded-lg border border-surfaceContainerHigh hover:border-primary/30 transition-colors duration-200"
+                                className="flex items-center rounded-lg border border-surfaceContainerHigh bg-surface px-4 py-3 transition-colors duration-200 hover:border-primary/30"
                             >
                                 <FiRefreshCw className="text-onSurface/70" />
                             </button>
@@ -292,11 +300,11 @@ const UserIndex = ({ page, role }: UserIndexProps) => {
 
                         {/* Advanced Filters Dropdown */}
                         {isFiltersOpen && (
-                            <div className="mt-4 p-4 bg-surface rounded-lg border border-surfaceContainerHigh">
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="mt-4 rounded-lg border border-surfaceContainerHigh bg-surface p-4">
+                                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                                     {/* Email Filter */}
                                     <Field>
-                                        <Label className="block text-sm font-medium text-onSurface/70 mb-2">
+                                        <Label className="mb-2 block text-sm font-medium text-onSurface/70">
                                             Email
                                         </Label>
                                         <Input
@@ -305,28 +313,28 @@ const UserIndex = ({ page, role }: UserIndexProps) => {
                                             value={filters.email}
                                             onChange={(e) =>
                                                 onFilterChange(
-                                                    "email",
-                                                    e.target.value
+                                                    'email',
+                                                    e.target.value,
                                                 )
                                             }
-                                            className="w-full px-4 py-2 bg-surfaceContainer rounded-lg border border-surfaceContainerHigh focus:border-primary focus:ring-1 focus:ring-primary text-onSurface"
+                                            className="w-full rounded-lg border border-surfaceContainerHigh bg-surfaceContainer px-4 py-2 text-onSurface focus:border-primary focus:ring-1 focus:ring-primary"
                                         />
                                     </Field>
 
                                     {/* Role Filter */}
                                     <Field>
-                                        <Label className="block text-sm font-medium text-onSurface/70 mb-2">
+                                        <Label className="mb-2 block text-sm font-medium text-onSurface/70">
                                             Role
                                         </Label>
                                         <UserRoleListbox
                                             options={Object.keys(
-                                                USER_ROLES_MAP
+                                                USER_ROLES_MAP,
                                             )}
                                             selectedOption={filters.role}
                                             onChange={(value) =>
                                                 onFilterChange(
-                                                    "role",
-                                                    value || ""
+                                                    'role',
+                                                    value || '',
                                                 )
                                             }
                                         />
@@ -338,7 +346,7 @@ const UserIndex = ({ page, role }: UserIndexProps) => {
                                     <div className="mt-4 flex justify-end">
                                         <button
                                             onClick={clearFilters}
-                                            className="flex items-center px-4 py-2 text-onSurface/70 hover:text-onSurface transition-colors duration-200"
+                                            className="flex items-center px-4 py-2 text-onSurface/70 transition-colors duration-200 hover:text-onSurface"
                                         >
                                             <FiX className="mr-1" />
                                             Clear all filters
@@ -351,48 +359,48 @@ const UserIndex = ({ page, role }: UserIndexProps) => {
 
                     {/* Active Filters Display */}
                     {hasActiveFilters && (
-                        <div className="bg-surfaceContainer rounded-xl p-4 mb-6 border border-surfaceContainerHigh">
+                        <div className="mb-6 rounded-xl border border-surfaceContainerHigh bg-surfaceContainer p-4">
                             <div className="flex items-center justify-between">
                                 <span className="text-sm font-medium text-onSurface/70">
                                     Active filters:
                                 </span>
                                 <button
                                     onClick={clearFilters}
-                                    className="text-sm text-primary hover:text-primary-600 transition-colors duration-200"
+                                    className="hover:text-primary-600 text-sm text-primary transition-colors duration-200"
                                 >
                                     Clear all
                                 </button>
                             </div>
-                            <div className="flex flex-wrap gap-2 mt-2">
+                            <div className="mt-2 flex flex-wrap gap-2">
                                 {filters.username && (
-                                    <span className="inline-flex items-center px-3 py-1 rounded-full bg-primary/10 text-primary text-sm">
+                                    <span className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-sm text-primary">
                                         Username: {filters.username}
                                         <button
                                             onClick={() =>
-                                                onFilterChange("username", "")
+                                                onFilterChange('username', '')
                                             }
-                                            className="ml-2 hover:text-primary-800"
+                                            className="hover:text-primary-800 ml-2"
                                         >
                                             <FiX size={14} />
                                         </button>
                                     </span>
                                 )}
                                 {filters.email && (
-                                    <span className="inline-flex items-center px-3 py-1 rounded-full bg-secondary/10 text-secondary text-sm">
+                                    <span className="inline-flex items-center rounded-full bg-secondary/10 px-3 py-1 text-sm text-secondary">
                                         Email: {filters.email}
                                         <button
                                             onClick={() =>
-                                                onFilterChange("email", "")
+                                                onFilterChange('email', '')
                                             }
-                                            className="ml-2 hover:text-secondary-800"
+                                            className="hover:text-secondary-800 ml-2"
                                         >
                                             <FiX size={14} />
                                         </button>
                                     </span>
                                 )}
                                 {filters.role && (
-                                    <span className="inline-flex items-center px-3 py-1 rounded-full bg-tertiary/10 text-tertiary text-sm">
-                                        Role:{" "}
+                                    <span className="inline-flex items-center rounded-full bg-tertiary/10 px-3 py-1 text-sm text-tertiary">
+                                        Role:{' '}
                                         {
                                             USER_ROLES_MAP[
                                                 filters.role as keyof typeof USER_ROLES_MAP
@@ -400,9 +408,9 @@ const UserIndex = ({ page, role }: UserIndexProps) => {
                                         }
                                         <button
                                             onClick={() =>
-                                                onFilterChange("role", "")
+                                                onFilterChange('role', '')
                                             }
-                                            className="ml-2 hover:text-tertiary-800"
+                                            className="hover:text-tertiary-800 ml-2"
                                         >
                                             <FiX size={14} />
                                         </button>
@@ -413,11 +421,11 @@ const UserIndex = ({ page, role }: UserIndexProps) => {
                     )}
 
                     {/* Stats Cards */}
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-                        <div className="bg-surfaceContainer rounded-xl p-6 border border-surfaceContainerHigh">
+                    <div className="mb-6 grid grid-cols-1 gap-6 md:grid-cols-3">
+                        <div className="rounded-xl border border-surfaceContainerHigh bg-surfaceContainer p-6">
                             <div className="flex items-center">
-                                <div className="bg-primary/10 p-3 rounded-lg mr-4">
-                                    <FiUsers className="text-primary text-xl" />
+                                <div className="mr-4 rounded-lg bg-primary/10 p-3">
+                                    <FiUsers className="text-xl text-primary" />
                                 </div>
                                 <div>
                                     <p className="text-sm text-onSurface/70">
@@ -429,10 +437,10 @@ const UserIndex = ({ page, role }: UserIndexProps) => {
                                 </div>
                             </div>
                         </div>
-                        <div className="bg-surfaceContainer rounded-xl p-6 border border-surfaceContainerHigh">
+                        <div className="rounded-xl border border-surfaceContainerHigh bg-surfaceContainer p-6">
                             <div className="flex items-center">
-                                <div className="bg-secondary/10 p-3 rounded-lg mr-4">
-                                    <FiUser className="text-secondary text-xl" />
+                                <div className="mr-4 rounded-lg bg-secondary/10 p-3">
+                                    <FiUser className="text-xl text-secondary" />
                                 </div>
                                 <div>
                                     <p className="text-sm text-onSurface/70">
@@ -441,17 +449,17 @@ const UserIndex = ({ page, role }: UserIndexProps) => {
                                     <p className="text-2xl font-bold text-onSurface">
                                         {
                                             usersData.data.filter(
-                                                (u) => u.role === "user"
+                                                (u) => u.role === 'user',
                                             ).length
                                         }
                                     </p>
                                 </div>
                             </div>
                         </div>
-                        <div className="bg-surfaceContainer rounded-xl p-6 border border-surfaceContainerHigh">
+                        <div className="rounded-xl border border-surfaceContainerHigh bg-surfaceContainer p-6">
                             <div className="flex items-center">
-                                <div className="bg-tertiary/10 p-3 rounded-lg mr-4">
-                                    <FiShield className="text-tertiary text-xl" />
+                                <div className="mr-4 rounded-lg bg-tertiary/10 p-3">
+                                    <FiShield className="text-xl text-tertiary" />
                                 </div>
                                 <div>
                                     <p className="text-sm text-onSurface/70">
@@ -460,7 +468,7 @@ const UserIndex = ({ page, role }: UserIndexProps) => {
                                     <p className="text-2xl font-bold text-onSurface">
                                         {
                                             usersData.data.filter(
-                                                (u) => u.role === "admin"
+                                                (u) => u.role === 'admin',
                                             ).length
                                         }
                                     </p>

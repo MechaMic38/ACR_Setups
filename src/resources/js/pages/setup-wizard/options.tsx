@@ -1,16 +1,19 @@
-import * as webSetupWizardRoutes from "@/routes/setups/create";
-import * as apiLocationRoutes from "@/routes/api/locations";
-import { JSX, useEffect, useState } from "react";
-import { Head, router } from "@inertiajs/react";
-import UserLayout from "@/layouts/user-layout";
-import {
-    FiChevronLeft,
-    FiCheck,
-    FiCloud,
-} from "react-icons/fi";
-import useAxiosForm from "@/hooks/use-axios-form";
-import { Location } from "@/types";
-import { SURFACE_CONDITIONS_MAP } from "@/constants";
+import { JSX, useEffect, useState } from 'react';
+
+import { Head, router } from '@inertiajs/react';
+import { FiCheck, FiChevronLeft, FiCloud } from 'react-icons/fi';
+
+import { Location } from '@/types';
+
+import { SURFACE_CONDITIONS_MAP } from '@/constants';
+
+import * as webSetupWizardRoutes from '@/routes/setups/create';
+
+import * as apiLocationRoutes from '@/routes/api/locations';
+
+import useAxiosForm from '@/hooks/use-axios-form';
+
+import UserLayout from '@/layouts/user-layout';
 
 export default function SetupCreateOptions({
     location_id,
@@ -23,7 +26,7 @@ export default function SetupCreateOptions({
 
     const [location, setLocation] = useState<Location | null>(null);
     const [options, setOptions] = useState({
-        surface_condition: "",
+        surface_condition: '',
     });
 
     // Fetch location details
@@ -43,10 +46,7 @@ export default function SetupCreateOptions({
         });
     };
 
-    const getDisplayIcon = (
-        type: "surface_condition",
-        value: string
-    ) => {
+    const getDisplayIcon = (type: 'surface_condition', value: string) => {
         const maps = {
             surface_condition: SURFACE_CONDITIONS_MAP,
         };
@@ -58,10 +58,7 @@ export default function SetupCreateOptions({
     };
 
     // Helper function to get display text for options
-    const getDisplayText = (
-        type: "surface_condition",
-        value: string
-    ) => {
+    const getDisplayText = (type: 'surface_condition', value: string) => {
         const maps = {
             surface_condition: SURFACE_CONDITIONS_MAP,
         };
@@ -76,47 +73,47 @@ export default function SetupCreateOptions({
         <UserLayout>
             <Head title="Create Setup - Choose Options" />
 
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
                 {/* Progress Steps */}
-                <div className="text-center mb-12">
-                    <h1 className="text-3xl font-bold text-onSurface mb-8">
+                <div className="mb-12 text-center">
+                    <h1 className="mb-8 text-3xl font-bold text-onSurface">
                         Create New Setup
                     </h1>
-                    <div className="flex justify-center items-center gap-4 mb-6">
+                    <div className="mb-6 flex items-center justify-center gap-4">
                         <div className="flex flex-col items-center">
-                            <div className="w-12 h-12 rounded-full bg-primary text-surfaceContainer flex items-center justify-center font-bold text-lg">
+                            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-lg font-bold text-surfaceContainer">
                                 1
                             </div>
-                            <span className="text-sm mt-2 text-onSurface">
+                            <span className="mt-2 text-sm text-onSurface">
                                 Location
                             </span>
                         </div>
-                        <div className="h-1 w-20 bg-primary rounded-full" />
+                        <div className="h-1 w-20 rounded-full bg-primary" />
                         <div className="flex flex-col items-center">
-                            <div className="w-12 h-12 rounded-full bg-primary text-surfaceContainer flex items-center justify-center font-bold text-lg">
+                            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-lg font-bold text-surfaceContainer">
                                 2
                             </div>
-                            <span className="text-sm mt-2 text-onSurface">
+                            <span className="mt-2 text-sm text-onSurface">
                                 Vehicle
                             </span>
                         </div>
-                        <div className="h-1 w-20 bg-primary rounded-full" />
+                        <div className="h-1 w-20 rounded-full bg-primary" />
                         <div className="flex flex-col items-center">
-                            <div className="w-12 h-12 rounded-full bg-primary text-surfaceContainer flex items-center justify-center font-bold text-lg">
+                            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-lg font-bold text-surfaceContainer">
                                 3
                             </div>
-                            <span className="text-sm mt-2 text-primary font-medium">
+                            <span className="mt-2 text-sm font-medium text-primary">
                                 Options
                             </span>
                         </div>
                     </div>
                 </div>
 
-                <div className="max-w-4xl mx-auto">
-                    <div className="flex items-center justify-between mb-8">
+                <div className="mx-auto max-w-4xl">
+                    <div className="mb-8 flex items-center justify-between">
                         <button
                             onClick={() => window.history.back()}
-                            className="flex items-center px-4 py-2 bg-surfaceContainer text-onSurface rounded-xl hover:bg-surfaceContainerHigh transition-colors duration-200"
+                            className="flex items-center rounded-xl bg-surfaceContainer px-4 py-2 text-onSurface transition-colors duration-200 hover:bg-surfaceContainerHigh"
                         >
                             <FiChevronLeft className="mr-2" /> Back to Vehicles
                         </button>
@@ -127,54 +124,57 @@ export default function SetupCreateOptions({
                     </div>
 
                     {/* Surface Condition Selection */}
-                    <div className="bg-surfaceContainer rounded-xl p-6 mb-6 border border-surfaceContainerHigh">
-                        <h3 className="text-lg font-medium text-onSurface mb-6 flex items-center">
-                            <FiCloud className="mr-2 text-primary text-xl" />
+                    <div className="mb-6 rounded-xl border border-surfaceContainerHigh bg-surfaceContainer p-6">
+                        <h3 className="mb-6 flex items-center text-lg font-medium text-onSurface">
+                            <FiCloud className="mr-2 text-xl text-primary" />
                             Surface Condition
                         </h3>
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            {Object.keys(SURFACE_CONDITIONS_MAP).map((condition) => (
-                                <button
-                                    key={condition}
-                                    onClick={() =>
-                                        setOptions({
-                                            ...options,
-                                            surface_condition: condition,
-                                        })
-                                    }
-                                    className={`p-4 rounded-xl border transition-all duration-200 flex flex-col items-center ${
-                                        options.surface_condition === condition
-                                            ? "border-primary bg-primary/10 ring-2 ring-primary/20"
-                                            : "border-surfaceContainerHigh bg-surface hover:border-primary/30"
-                                    }`}
-                                >
-                                    <div className="mb-3">
-                                        {getDisplayIcon(
-                                            "surface_condition",
-                                            condition
-                                        )}
-                                    </div>
-                                    <span
-                                        className={`font-medium ${
+                        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                            {Object.keys(SURFACE_CONDITIONS_MAP).map(
+                                (condition) => (
+                                    <button
+                                        key={condition}
+                                        onClick={() =>
+                                            setOptions({
+                                                ...options,
+                                                surface_condition: condition,
+                                            })
+                                        }
+                                        className={`flex flex-col items-center rounded-xl border p-4 transition-all duration-200 ${
                                             options.surface_condition ===
                                             condition
-                                                ? "text-primary"
-                                                : "text-onSurface"
+                                                ? 'border-primary bg-primary/10 ring-2 ring-primary/20'
+                                                : 'border-surfaceContainerHigh bg-surface hover:border-primary/30'
                                         }`}
                                     >
-                                        {getDisplayText(
-                                            "surface_condition",
-                                            condition
-                                        )}
-                                    </span>
-                                    {options.surface_condition ===
-                                        condition && (
-                                        <div className="mt-2 w-6 h-6 rounded-full bg-primary text-surfaceContainer flex items-center justify-center">
-                                            <FiCheck size={14} />
+                                        <div className="mb-3">
+                                            {getDisplayIcon(
+                                                'surface_condition',
+                                                condition,
+                                            )}
                                         </div>
-                                    )}
-                                </button>
-                            ))}
+                                        <span
+                                            className={`font-medium ${
+                                                options.surface_condition ===
+                                                condition
+                                                    ? 'text-primary'
+                                                    : 'text-onSurface'
+                                            }`}
+                                        >
+                                            {getDisplayText(
+                                                'surface_condition',
+                                                condition,
+                                            )}
+                                        </span>
+                                        {options.surface_condition ===
+                                            condition && (
+                                            <div className="mt-2 flex h-6 w-6 items-center justify-center rounded-full bg-primary text-surfaceContainer">
+                                                <FiCheck size={14} />
+                                            </div>
+                                        )}
+                                    </button>
+                                ),
+                            )}
                         </div>
                     </div>
 
@@ -182,30 +182,30 @@ export default function SetupCreateOptions({
                     <div className="mt-12 flex justify-between">
                         <button
                             onClick={() => window.history.back()}
-                            className="px-6 py-3 rounded-xl flex items-center bg-surfaceContainer text-onSurface hover:bg-surfaceContainerHigh transition-colors duration-200 font-medium"
+                            className="flex items-center rounded-xl bg-surfaceContainer px-6 py-3 font-medium text-onSurface transition-colors duration-200 hover:bg-surfaceContainerHigh"
                         >
                             <FiChevronLeft className="mr-2" /> Back
                         </button>
                         <button
                             onClick={proceedToConfiguration}
-                            className="px-8 py-3 rounded-xl flex items-center bg-primary text-surfaceContainer hover:bg-primary-600 shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200 font-medium"
+                            className="hover:bg-primary-600 flex transform items-center rounded-xl bg-primary px-8 py-3 font-medium text-surfaceContainer shadow-lg transition-all duration-200 hover:scale-105 hover:shadow-xl"
                         >
                             Configure Setup <FiCheck className="ml-2" />
                         </button>
                     </div>
 
                     {/* Selected Options Preview */}
-                    {(options.surface_condition) && (
-                        <div className="mt-8 p-6 bg-surfaceContainer rounded-xl border border-surfaceContainerHigh">
-                            <h3 className="text-lg font-bold text-onSurface mb-4">
+                    {options.surface_condition && (
+                        <div className="mt-8 rounded-xl border border-surfaceContainerHigh bg-surfaceContainer p-6">
+                            <h3 className="mb-4 text-lg font-bold text-onSurface">
                                 Selected Options
                             </h3>
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                                 {options.surface_condition && (
                                     <div className="flex items-center">
                                         {getDisplayIcon(
-                                            "surface_condition",
-                                            options.surface_condition
+                                            'surface_condition',
+                                            options.surface_condition,
                                         )}
                                         <div className="ml-3">
                                             <p className="text-sm font-medium text-onSurface/70">
@@ -213,8 +213,8 @@ export default function SetupCreateOptions({
                                             </p>
                                             <p className="text-onSurface">
                                                 {getDisplayText(
-                                                    "surface_condition",
-                                                    options.surface_condition
+                                                    'surface_condition',
+                                                    options.surface_condition,
                                                 )}
                                             </p>
                                         </div>

@@ -1,32 +1,37 @@
-import * as webSetupRoutes from "@/routes/setups";
-import * as webSetupWizardRoutes from "@/routes/setups/create";
-import * as apiDefinitionRoutes from "@/routes/api/setup-definitions";
-import * as apiLocationRoutes from "@/routes/api/locations";
-import * as apiSetupRoutes from "@/routes/api/setups";
-import * as apiVehicleRoutes from "@/routes/api/vehicles";
-import * as apiVehicleBlueprintRoutes from "@/routes/api/vehicles/blueprint";
-import * as apiVehiclePresetsRoutes from "@/routes/api/vehicles/presets";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from 'react';
 
-import useAxiosForm from "@/hooks/use-axios-form";
 import type {
     Location,
+    SettingValue,
     SetupBlueprint,
     SetupDefinition,
-    SettingValue,
     Tire,
     TirePosition,
     Vehicle,
-} from "@/types";
+} from '@/types';
+
+import * as webSetupRoutes from '@/routes/setups';
+import * as webSetupWizardRoutes from '@/routes/setups/create';
+
+import * as apiLocationRoutes from '@/routes/api/locations';
+import * as apiDefinitionRoutes from '@/routes/api/setup-definitions';
+import * as apiSetupRoutes from '@/routes/api/setups';
+import * as apiVehicleRoutes from '@/routes/api/vehicles';
+import * as apiVehicleBlueprintRoutes from '@/routes/api/vehicles/blueprint';
+import * as apiVehiclePresetsRoutes from '@/routes/api/vehicles/presets';
+
 import {
+    type SetupConfigurationFormData,
+    type SetupPresetValues,
     createInitialConfiguration,
     updateSettingConfiguration,
     updateTireConfiguration,
-    type SetupConfigurationFormData,
-    type SetupPresetValues,
-} from "@/lib/setup-configuration";
-import SetupEditor from "@/components/setup/setup-editor";
-import SuccessModal from "@/components/modals/success-modal";
+} from '@/lib/setup-configuration';
+
+import useAxiosForm from '@/hooks/use-axios-form';
+
+import SuccessModal from '@/components/modals/success-modal';
+import SetupEditor from '@/components/setup/setup-editor';
 
 interface SetupCreationProps {
     location_id: string;
@@ -61,14 +66,10 @@ export default function SetupCreation({
     const { get: getDefinition, isProcessing: isProcessingDefinition } =
         useAxiosForm<SetupDefinition>([]);
     const { get: getVehicle } = useAxiosForm<Vehicle>([]);
-    const {
-        get: getLocation,
-        isProcessing: isProcessingLocation,
-    } = useAxiosForm<Location>([]);
-    const {
-        get: getVehiclePresets,
-        isProcessing: isProcessingVehiclePresets,
-    } = useAxiosForm<VehiclePresetsResponse>([]);
+    const { get: getLocation, isProcessing: isProcessingLocation } =
+        useAxiosForm<Location>([]);
+    const { get: getVehiclePresets, isProcessing: isProcessingVehiclePresets } =
+        useAxiosForm<VehiclePresetsResponse>([]);
 
     const {
         data,
@@ -154,8 +155,11 @@ export default function SetupCreation({
         }
 
         const surfaceType = location.surfaceType.trim().toLowerCase();
-        const matchingPreset = Object.entries(vehiclePresets.presets ?? {}).find(
-            ([presetSurface]) => presetSurface.trim().toLowerCase() === surfaceType,
+        const matchingPreset = Object.entries(
+            vehiclePresets.presets ?? {},
+        ).find(
+            ([presetSurface]) =>
+                presetSurface.trim().toLowerCase() === surfaceType,
         );
 
         return matchingPreset?.[1];
@@ -172,7 +176,10 @@ export default function SetupCreation({
 
         setData((previous) => ({
             ...previous,
-            configuration: createInitialConfiguration(blueprint, selectedPreset),
+            configuration: createInitialConfiguration(
+                blueprint,
+                selectedPreset,
+            ),
         }));
         setIsConfigurationInitialized(true);
     }, [
@@ -222,7 +229,10 @@ export default function SetupCreation({
 
         setData((previous) => ({
             ...previous,
-            configuration: createInitialConfiguration(blueprint, selectedPreset),
+            configuration: createInitialConfiguration(
+                blueprint,
+                selectedPreset,
+            ),
         }));
     };
 

@@ -1,7 +1,8 @@
 // components/Modals/SuccessModal.tsx
-import { Link } from "@inertiajs/react";
-import React from "react";
-import { FiCheck, FiExternalLink } from "react-icons/fi";
+import React from 'react';
+
+import { Link } from '@inertiajs/react';
+import { FiCheck, FiExternalLink } from 'react-icons/fi';
 
 interface SuccessModalProps {
     isOpen: boolean;
@@ -18,7 +19,7 @@ const SuccessModal: React.FC<SuccessModalProps> = ({
     title,
     message,
     redirectUrl,
-    redirectMessage = "View Setup",
+    redirectMessage = 'View Setup',
     onRedirect,
     duration = 3000,
 }) => {
@@ -26,30 +27,30 @@ const SuccessModal: React.FC<SuccessModalProps> = ({
 
     return (
         <div className="fixed inset-0 z-50 overflow-y-auto">
-            <div className="flex items-center justify-center min-h-full p-4 text-center">
+            <div className="flex min-h-full items-center justify-center p-4 text-center">
                 {/* Backdrop */}
-                <div className="fixed inset-0 bg-black bg-opacity-50 transition-opacity" />
+                <div className="bg-opacity-50 fixed inset-0 bg-black transition-opacity" />
 
                 {/* Modal */}
-                <div className="relative bg-surfaceContainer rounded-xl border border-surfaceContainerHigh overflow-hidden shadow-xl transform transition-all sm:max-w-lg sm:w-full">
+                <div className="relative transform overflow-hidden rounded-xl border border-surfaceContainerHigh bg-surfaceContainer shadow-xl transition-all sm:w-full sm:max-w-lg">
                     <div className="px-6 py-8 text-center">
                         {/* Success Icon */}
-                        <div className="mx-auto flex items-center justify-center w-16 h-16 bg-green-500/20 rounded-full mb-6">
-                            <FiCheck className="w-8 h-8 text-green-500" />
+                        <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-green-500/20">
+                            <FiCheck className="h-8 w-8 text-green-500" />
                         </div>
 
                         {/* Title */}
-                        <h3 className="text-2xl font-bold text-onSurface mb-2">
+                        <h3 className="mb-2 text-2xl font-bold text-onSurface">
                             {title}
                         </h3>
 
                         {/* Message */}
-                        <p className="text-onSurface/70 mb-6">{message}</p>
+                        <p className="mb-6 text-onSurface/70">{message}</p>
 
                         {/* Progress Bar */}
-                        <div className="w-full bg-surfaceContainerHigh rounded-full h-2 mb-6">
+                        <div className="mb-6 h-2 w-full rounded-full bg-surfaceContainerHigh">
                             <div
-                                className="bg-green-500 h-2 rounded-full transition-all duration-3000 ease-linear"
+                                className="h-2 rounded-full bg-green-500 transition-all duration-3000 ease-linear"
                                 style={{
                                     animation: `progressBar ${duration}ms linear forwards`,
                                 }}
@@ -61,7 +62,7 @@ const SuccessModal: React.FC<SuccessModalProps> = ({
                             <Link
                                 href={redirectUrl}
                                 onClick={onRedirect}
-                                className="inline-flex items-center px-6 py-3 bg-primary text-surfaceContainer rounded-xl hover:bg-primary-600 transition-colors duration-200 font-medium"
+                                className="hover:bg-primary-600 inline-flex items-center rounded-xl bg-primary px-6 py-3 font-medium text-surfaceContainer transition-colors duration-200"
                             >
                                 <FiExternalLink className="mr-2" />
                                 {redirectMessage}

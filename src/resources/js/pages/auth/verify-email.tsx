@@ -1,9 +1,13 @@
-import * as webMainRoutes from "@/routes";
-import * as webVerificationRoutes from "@/routes/verification";
-import PrimaryButton from "@/components/form/primary-button";
-import AuthLayout from "@/layouts/auth-layout";
-import { Head, Link, useForm } from "@inertiajs/react";
-import { FormEventHandler } from "react";
+import { FormEventHandler } from 'react';
+
+import * as webMainRoutes from '@/routes';
+import { Head, Link, useForm } from '@inertiajs/react';
+
+import * as webVerificationRoutes from '@/routes/verification';
+
+import AuthLayout from '@/layouts/auth-layout';
+
+import PrimaryButton from '@/components/form/primary-button';
 
 export default function VerifyEmail({ status }: { status?: string }) {
     const { post, processing } = useForm({});
@@ -25,7 +29,7 @@ export default function VerifyEmail({ status }: { status?: string }) {
                 another.
             </div>
 
-            {status === "verification-link-sent" && (
+            {status === 'verification-link-sent' && (
                 <div className="mb-4 text-sm font-medium text-green-600 dark:text-green-400">
                     A new verification link has been sent to the email address
                     you provided during registration.
@@ -42,7 +46,7 @@ export default function VerifyEmail({ status }: { status?: string }) {
                         href={webMainRoutes.logout()}
                         method="post"
                         as="button"
-                        className="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 dark:text-gray-400 dark:hover:text-gray-100 dark:focus:ring-offset-gray-800"
+                        className="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:outline-none dark:text-gray-400 dark:hover:text-gray-100 dark:focus:ring-offset-gray-800"
                     >
                         Log Out
                     </Link>

@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties } from 'react';
 
 /**
  * Desktop-only placement rules for the subgroup cards in each primary setup
@@ -14,87 +14,78 @@ export interface SubgroupLayout {
 export const SETUP_GROUP_LAYOUTS: Record<string, SubgroupLayout> = {
     Differentials: {
         columns: 3,
-        areas: ["front centre rear"],
+        areas: ['front centre rear'],
         positions: {
-            Front: "front",
-            Centre: "centre",
-            Rear: "rear",
+            Front: 'front',
+            Centre: 'centre',
+            Rear: 'rear',
         },
     },
     Gearbox: {
         columns: 3,
-        areas: ["gearbox-main . .", "gearbox-gears . ."],
+        areas: ['gearbox-main . .', 'gearbox-gears . .'],
         positions: {
-            GearboxMain: "gearbox-main",
-            GearboxGears: "gearbox-gears",
+            GearboxMain: 'gearbox-main',
+            GearboxGears: 'gearbox-gears',
         },
     },
     Suspensions: {
         columns: 3,
-        areas: [
-            "front-left . front-right",
-            "rear-left . rear-right"
-        ],
+        areas: ['front-left . front-right', 'rear-left . rear-right'],
         positions: {
-            FrontLeft: "front-left",
-            FrontRight: "front-right",
-            RearLeft: "rear-left",
-            RearRight: "rear-right",
+            FrontLeft: 'front-left',
+            FrontRight: 'front-right',
+            RearLeft: 'rear-left',
+            RearRight: 'rear-right',
         },
     },
     Brakes: {
         columns: 3,
-        areas: [
-            "front-left brakes-main front-right",
-            "rear-left . rear-right",
-        ],
+        areas: ['front-left brakes-main front-right', 'rear-left . rear-right'],
         positions: {
-            FrontLeft: "front-left",
-            FrontRight: "front-right",
-            RearLeft: "rear-left",
-            RearRight: "rear-right",
-            BrakesMain: "brakes-main",
+            FrontLeft: 'front-left',
+            FrontRight: 'front-right',
+            RearLeft: 'rear-left',
+            RearRight: 'rear-right',
+            BrakesMain: 'brakes-main',
         },
     },
     Other: {
         columns: 3,
-        areas: ["lights . electronics"],
+        areas: ['lights . electronics'],
         positions: {
-            Lights: "lights",
+            Lights: 'lights',
             // The JSON key is "Electronic"; "Electronics" is its display name.
-            Electronic: "electronics",
+            Electronic: 'electronics',
         },
     },
     Wheels: {
         columns: 3,
-        areas: [
-            "front-left steering front-right",
-            "rear-left . rear-right",
-        ],
+        areas: ['front-left steering front-right', 'rear-left . rear-right'],
         positions: {
-            FrontLeft: "front-left",
-            FrontRight: "front-right",
-            RearLeft: "rear-left",
-            RearRight: "rear-right",
-            Steering: "steering",
+            FrontLeft: 'front-left',
+            FrontRight: 'front-right',
+            RearLeft: 'rear-left',
+            RearRight: 'rear-right',
+            Steering: 'steering',
         },
     },
     Axles: {
         columns: 3,
-        areas: ["front . .", "rear . ."],
+        areas: ['front . .', 'rear . .'],
         positions: {
-            Front: "front",
-            Rear: "rear",
+            Front: 'front',
+            Rear: 'rear',
         },
     },
     Dampers: {
         columns: 3,
-        areas: ["front-left . front-right", "rear-left . rear-right"],
+        areas: ['front-left . front-right', 'rear-left . rear-right'],
         positions: {
-            FrontLeft: "front-left",
-            FrontRight: "front-right",
-            RearLeft: "rear-left",
-            RearRight: "rear-right",
+            FrontLeft: 'front-left',
+            FrontRight: 'front-right',
+            RearLeft: 'rear-left',
+            RearRight: 'rear-right',
         },
     },
 };
@@ -104,13 +95,13 @@ export function getSubgroupGridStyle(groupKey: string) {
 
     if (!layout) {
         return {
-            gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+            gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
         };
     }
 
     return {
         gridTemplateColumns: `repeat(${layout.columns}, minmax(0, 1fr))`,
-        gridTemplateAreas: layout.areas.map((row) => `"${row}"`).join(" "),
+        gridTemplateAreas: layout.areas.map((row) => `"${row}"`).join(' '),
     };
 }
 

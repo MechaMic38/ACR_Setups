@@ -1,12 +1,16 @@
-import * as apiProfilePasswordRoutes from "@/routes/api/profile/password";
-import InputError from "@/components/form/input-error";
-import InputLabel from "@/components/form/input-label";
-import PrimaryButton from "@/components/form/primary-button";
-import TextInput from "@/components/form/text-input";
-import useAxiosForm from "@/hooks/use-axios-form";
-import { Transition } from "@headlessui/react";
-import { FormEventHandler } from "react";
-import { FiCheck } from "react-icons/fi";
+import { FormEventHandler } from 'react';
+
+import { Transition } from '@headlessui/react';
+import { FiCheck } from 'react-icons/fi';
+
+import * as apiProfilePasswordRoutes from '@/routes/api/profile/password';
+
+import useAxiosForm from '@/hooks/use-axios-form';
+
+import InputError from '@/components/form/input-error';
+import InputLabel from '@/components/form/input-label';
+import PrimaryButton from '@/components/form/primary-button';
+import TextInput from '@/components/form/text-input';
 
 interface UpdatePasswordFormData {
     current_password: string;
@@ -15,7 +19,7 @@ interface UpdatePasswordFormData {
 }
 
 export default function UpdatePasswordForm({
-    className = "",
+    className = '',
 }: {
     className?: string;
 }) {
@@ -28,9 +32,9 @@ export default function UpdatePasswordForm({
         isRecentlySuccessful,
         patch,
     } = useAxiosForm<{}, UpdatePasswordFormData>({
-        current_password: "",
-        password: "",
-        password_confirmation: "",
+        current_password: '',
+        password: '',
+        password_confirmation: '',
     });
 
     const updatePassword: FormEventHandler = (e) => {
@@ -41,10 +45,10 @@ export default function UpdatePasswordForm({
             onError: (error) => {
                 if (error.response?.status === 422) {
                     if (errors.password) {
-                        reset("password", "password_confirmation");
+                        reset('password', 'password_confirmation');
                     }
                     if (errors.current_password) {
-                        reset("current_password");
+                        reset('current_password');
                     }
                 }
             },
@@ -53,7 +57,7 @@ export default function UpdatePasswordForm({
 
     return (
         <div className={className}>
-            <p className="text-onSurface/70 mb-6">
+            <p className="mb-6 text-onSurface/70">
                 Ensure your account is using a long, random password to stay
                 secure.
             </p>
@@ -63,12 +67,12 @@ export default function UpdatePasswordForm({
                     <InputLabel
                         htmlFor="current_password"
                         value="Current Password"
-                        className="text-onSurface/70 mb-2"
+                        className="mb-2 text-onSurface/70"
                     />
                     <TextInput
                         value={data.current_password}
                         onChange={(e) =>
-                            setData("current_password", e.target.value)
+                            setData('current_password', e.target.value)
                         }
                         type="password"
                         className="w-full"
@@ -84,11 +88,11 @@ export default function UpdatePasswordForm({
                     <InputLabel
                         htmlFor="password"
                         value="New Password"
-                        className="text-onSurface/70 mb-2"
+                        className="mb-2 text-onSurface/70"
                     />
                     <TextInput
                         value={data.password}
-                        onChange={(e) => setData("password", e.target.value)}
+                        onChange={(e) => setData('password', e.target.value)}
                         type="password"
                         className="w-full"
                         error={errors.password}
@@ -100,12 +104,12 @@ export default function UpdatePasswordForm({
                     <InputLabel
                         htmlFor="password_confirmation"
                         value="Confirm Password"
-                        className="text-onSurface/70 mb-2"
+                        className="mb-2 text-onSurface/70"
                     />
                     <TextInput
                         value={data.password_confirmation}
                         onChange={(e) =>
-                            setData("password_confirmation", e.target.value)
+                            setData('password_confirmation', e.target.value)
                         }
                         type="password"
                         className="w-full"
@@ -122,7 +126,7 @@ export default function UpdatePasswordForm({
                         disabled={isProcessing}
                         className="px-6 py-3"
                     >
-                        {isProcessing ? "Updating..." : "Update Password"}
+                        {isProcessing ? 'Updating...' : 'Update Password'}
                     </PrimaryButton>
 
                     <Transition

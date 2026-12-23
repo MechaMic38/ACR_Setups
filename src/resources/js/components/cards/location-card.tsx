@@ -1,11 +1,14 @@
-import { SURFACE_TYPES_MAP } from "@/constants";
-import { Location } from "@/types";
-import React from "react";
-import { FiCheck } from "react-icons/fi";
+import React from 'react';
+
+import { FiCheck } from 'react-icons/fi';
+
+import { Location } from '@/types';
+
+import { SURFACE_TYPES_MAP } from '@/constants';
 
 interface LocationCardProps {
     location: Location;
-    mode?: "display" | "selection";
+    mode?: 'display' | 'selection';
     selected?: boolean;
     onSelect?: (location: Location) => void;
     className?: string;
@@ -13,48 +16,48 @@ interface LocationCardProps {
 
 export default function LocationCard({
     location,
-    mode = "display",
+    mode = 'display',
     selected = false,
     onSelect,
-    className = "",
+    className = '',
 }: LocationCardProps) {
     const onClick = () => {
-        if (mode === "selection" && onSelect) {
+        if (mode === 'selection' && onSelect) {
             onSelect(location);
         }
     };
 
     const baseClasses =
-        "bg-surfaceContainer rounded-xl border border-surfaceContainerHigh overflow-hidden group";
+        'bg-surfaceContainer rounded-xl border border-surfaceContainerHigh overflow-hidden group';
     const selectionClasses = selected
-        ? "ring-2 ring-primary border-primary/30"
-        : "hover:border-primary/30";
+        ? 'ring-2 ring-primary border-primary/30'
+        : 'hover:border-primary/30';
     const hoverEffect =
-        mode === "selection"
-            ? "hover:shadow-lg transition-all duration-200"
-            : "";
+        mode === 'selection'
+            ? 'hover:shadow-lg transition-all duration-200'
+            : '';
 
     const cardClasses = `${baseClasses} ${
-        mode === "selection" ? selectionClasses : ""
+        mode === 'selection' ? selectionClasses : ''
     } ${hoverEffect} ${className}`;
 
-    const CardWrapper = mode === "selection" ? "button" : "div";
+    const CardWrapper = mode === 'selection' ? 'button' : 'div';
 
     return (
         <CardWrapper
             className={cardClasses}
             onClick={onClick}
-            type={mode === "selection" ? "button" : undefined}
+            type={mode === 'selection' ? 'button' : undefined}
         >
             {/* Location Image */}
-            <div className="h-32 relative overflow-hidden">
+            <div className="relative h-32 overflow-hidden">
                 <img
                     src={location.imgBgPath || location.imgBannerPath}
                     alt={location.name}
-                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                 />
                 <div className="absolute top-3 right-3">
-                    <span className="inline-flex items-center px-3 py-1 rounded-full bg-surfaceContainer/90 text-xs font-medium text-onSurface backdrop-blur-sm">
+                    <span className="inline-flex items-center rounded-full bg-surfaceContainer/90 px-3 py-1 text-xs font-medium text-onSurface backdrop-blur-sm">
                         {
                             SURFACE_TYPES_MAP[
                                 location.surfaceType as keyof typeof SURFACE_TYPES_MAP
@@ -66,9 +69,9 @@ export default function LocationCard({
                         ]?.text || location.surfaceType}
                     </span>
                 </div>
-                {mode === "selection" && selected && (
+                {mode === 'selection' && selected && (
                     <div className="absolute top-3 left-3">
-                        <div className="w-6 h-6 rounded-full bg-primary text-surfaceContainer flex items-center justify-center">
+                        <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-surfaceContainer">
                             <FiCheck size={14} />
                         </div>
                     </div>
@@ -77,7 +80,7 @@ export default function LocationCard({
 
             {/* Location Details */}
             <div className="p-4 text-left">
-                <div className="flex items-center mb-4">
+                <div className="mb-4 flex items-center">
                     {/* Location Logo */}
                     <div className="shrink-0">
                         <img
@@ -87,15 +90,15 @@ export default function LocationCard({
                         />
                     </div>
                     {/* Vertical divider */}
-                    <div className="w-px h-12 border border-tertiaryContainer mx-3" />
+                    <div className="mx-3 h-12 w-px border border-tertiaryContainer" />
                     {/* Location Name */}
-                    <div className="flex-1 min-w-0">
-                        <h3 className="text-lg font-bold text-onSurface truncate">
+                    <div className="min-w-0 flex-1">
+                        <h3 className="truncate text-lg font-bold text-onSurface">
                             {location.name}
                         </h3>
                     </div>
                 </div>
-                <p className="text-sm text-onSurface/70 line-clamp-2">
+                <p className="line-clamp-2 text-sm text-onSurface/70">
                     {location.description}
                 </p>
             </div>

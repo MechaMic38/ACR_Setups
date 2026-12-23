@@ -1,11 +1,14 @@
-import * as webSettingsProfileRoutes from "@/routes/settings/profile";
-import DangerButton from "@/components/form/danger-button";
-import { useForm } from "@inertiajs/react";
-import { FormEventHandler, useRef, useState } from "react";
-import ProfileDeleteModal from "@/components/modals/profile-delete-modal";
+import { FormEventHandler, useRef, useState } from 'react';
+
+import { useForm } from '@inertiajs/react';
+
+import * as webSettingsProfileRoutes from '@/routes/settings/profile';
+
+import DangerButton from '@/components/form/danger-button';
+import ProfileDeleteModal from '@/components/modals/profile-delete-modal';
 
 export default function DeleteUserForm({
-    className = "",
+    className = '',
 }: {
     className?: string;
 }) {
@@ -21,7 +24,7 @@ export default function DeleteUserForm({
 
     return (
         <div className={className}>
-            <p className="text-onSurface/70 mb-6">
+            <p className="mb-6 text-onSurface/70">
                 Once your account is deleted, all of its resources and data will
                 be permanently deleted. Before deleting your account, please
                 download any data or information that you wish to retain.

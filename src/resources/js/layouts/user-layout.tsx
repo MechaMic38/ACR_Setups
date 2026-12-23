@@ -1,27 +1,30 @@
-import * as webMainRoutes from "@/routes";
-import * as webLocationRoutes from "@/routes/locations";
-import * as webProfileSetupRoutes from "@/routes/profile/setups";
-import * as webSettingsProfileRoutes from "@/routes/settings/profile";
-import * as webVehicleRoutes from "@/routes/vehicles";
-import ApplicationLogo from "@/components/application-logo";
-import Dropdown from "@/components/dropdown";
-import NavLink from "@/components/nav-link";
-import { Link, usePage } from "@inertiajs/react";
-import { PropsWithChildren, useState } from "react";
-import { BsWrenchAdjustable } from "react-icons/bs";
+import { PropsWithChildren, useState } from 'react';
+
+import * as webMainRoutes from '@/routes';
+import { Link, usePage } from '@inertiajs/react';
+import { BsWrenchAdjustable } from 'react-icons/bs';
 import {
-    FiSettings,
-    FiMapPin,
-    FiInfo,
-    FiUser,
-    FiLogIn,
-    FiUserPlus,
-    FiMenu,
-    FiX,
     FiChevronDown,
     FiHome,
-} from "react-icons/fi";
-import { LiaCarSideSolid } from "react-icons/lia";
+    FiInfo,
+    FiLogIn,
+    FiMapPin,
+    FiMenu,
+    FiSettings,
+    FiUser,
+    FiUserPlus,
+    FiX,
+} from 'react-icons/fi';
+import { LiaCarSideSolid } from 'react-icons/lia';
+
+import * as webLocationRoutes from '@/routes/locations';
+import * as webProfileSetupRoutes from '@/routes/profile/setups';
+import * as webSettingsProfileRoutes from '@/routes/settings/profile';
+import * as webVehicleRoutes from '@/routes/vehicles';
+
+import ApplicationLogo from '@/components/application-logo';
+import Dropdown from '@/components/dropdown';
+import NavLink from '@/components/nav-link';
 
 interface UserLayoutProps extends PropsWithChildren {
     contentClassName?: string;
@@ -29,7 +32,7 @@ interface UserLayoutProps extends PropsWithChildren {
 
 export default function UserLayout({
     children,
-    contentClassName = "mx-auto max-w-7xl p-4 sm:p-6 lg:p-8",
+    contentClassName = 'mx-auto max-w-7xl p-4 sm:p-6 lg:p-8',
 }: UserLayoutProps) {
     const { url, props } = usePage();
     const user = props.auth.user;
@@ -37,7 +40,7 @@ export default function UserLayout({
     const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
 
     // Strip query parameters (e.g. "/vehicles?page=2" -> "/vehicles")
-    const currentPath = url.split("?")[0];
+    const currentPath = url.split('?')[0];
 
     const isCurrentRoute = (targetUrl: string, wildcard = false) => {
         if (wildcard) {
@@ -51,19 +54,19 @@ export default function UserLayout({
 
     const navigation = [
         {
-            name: "Home",
+            name: 'Home',
             href: webMainRoutes.home(),
             icon: FiHome,
             current: isCurrentRoute(webMainRoutes.home.url()),
         },
         {
-            name: "Vehicles",
+            name: 'Vehicles',
             href: webVehicleRoutes.index(),
             icon: LiaCarSideSolid,
             current: isCurrentRoute(webVehicleRoutes.index.url(), true),
         },
         {
-            name: "Locations",
+            name: 'Locations',
             href: webLocationRoutes.index(),
             icon: FiMapPin,
             current: isCurrentRoute(webLocationRoutes.index.url(), true),
@@ -75,7 +78,7 @@ export default function UserLayout({
             {/* Mobile sidebar overlay */}
             {mobileMenuOpen && (
                 <div
-                    className="fixed inset-0 z-40 bg-black bg-opacity-50 lg:hidden"
+                    className="bg-opacity-50 fixed inset-0 z-40 bg-black lg:hidden"
                     onClick={() => setMobileMenuOpen(false)}
                 />
             )}
@@ -86,10 +89,10 @@ export default function UserLayout({
                     <div className="flex h-16 justify-between">
                         <div className="flex items-center">
                             {/* Mobile menu button */}
-                            <div className="flex lg:hidden items-center mr-2">
+                            <div className="mr-2 flex items-center lg:hidden">
                                 <button
                                     type="button"
-                                    className="inline-flex items-center justify-center rounded-xl p-2 text-onSurface hover:bg-surfaceContainerHigh focus:outline-none transition-colors duration-200"
+                                    className="inline-flex items-center justify-center rounded-xl p-2 text-onSurface transition-colors duration-200 hover:bg-surfaceContainerHigh focus:outline-none"
                                     onClick={() =>
                                         setMobileMenuOpen(!mobileMenuOpen)
                                     }
@@ -119,15 +122,15 @@ export default function UserLayout({
                             </div>
 
                             {/* Desktop Navigation Links */}
-                            <div className="hidden lg:flex space-x-2 sm:ml-10">
+                            <div className="hidden space-x-2 sm:ml-10 lg:flex">
                                 {navigation.map((item) => (
                                     <NavLink
                                         key={item.name}
                                         href={item.href}
                                         active={item.current}
-                                        className="group flex items-center px-4 py-2 text-sm font-medium rounded-xl transition-all duration-200 text-onSurface hover:bg-surfaceContainerHigh hover:shadow-sm"
+                                        className="group flex items-center rounded-xl px-4 py-2 text-sm font-medium text-onSurface transition-all duration-200 hover:bg-surfaceContainerHigh hover:shadow-sm"
                                     >
-                                        <item.icon className="h-4 w-4 mr-1" />
+                                        <item.icon className="mr-1 h-4 w-4" />
                                         {item.name}
                                     </NavLink>
                                 ))}
@@ -144,7 +147,7 @@ export default function UserLayout({
                                                 !isUserDropdownOpen,
                                             )
                                         }
-                                        className="flex items-center text-left rounded-xl px-3 py-2 transition-all duration-200 hover:bg-surfaceContainerHigh text-onSurface"
+                                        className="flex items-center rounded-xl px-3 py-2 text-left text-onSurface transition-all duration-200 hover:bg-surfaceContainerHigh"
                                     >
                                         <div className="shrink-0">
                                             <img
@@ -156,33 +159,33 @@ export default function UserLayout({
                                             />
                                         </div>
                                         <div className="ml-2 hidden md:block">
-                                            <p className="text-sm font-medium truncate">
+                                            <p className="truncate text-sm font-medium">
                                                 {user.username}
                                             </p>
                                         </div>
                                         <FiChevronDown
                                             className={`ml-1 h-4 w-4 text-onSurface/50 transition-transform duration-200 ${
                                                 isUserDropdownOpen
-                                                    ? "transform rotate-180"
-                                                    : ""
+                                                    ? 'rotate-180 transform'
+                                                    : ''
                                             }`}
                                         />
                                     </button>
 
                                     {/* User Dropdown */}
                                     {isUserDropdownOpen && (
-                                        <div className="absolute right-0 mt-2 w-48 bg-surfaceContainer rounded-xl shadow-2xl border border-surfaceContainerHigh overflow-hidden z-50">
+                                        <div className="absolute right-0 z-50 mt-2 w-48 overflow-hidden rounded-xl border border-surfaceContainerHigh bg-surfaceContainer shadow-2xl">
                                             <div className="p-2">
                                                 <Dropdown.Link
                                                     href={webProfileSetupRoutes.index()}
-                                                    className="flex items-center px-3 py-2 text-sm rounded-lg transition-all duration-200 hover:bg-surfaceContainerHigh text-onSurface"
+                                                    className="flex items-center rounded-lg px-3 py-2 text-sm text-onSurface transition-all duration-200 hover:bg-surfaceContainerHigh"
                                                 >
                                                     <BsWrenchAdjustable className="mr-2 h-4 w-4" />
                                                     My Setups
                                                 </Dropdown.Link>
                                                 <Dropdown.Link
                                                     href={webSettingsProfileRoutes.edit()}
-                                                    className="flex items-center px-3 py-2 text-sm rounded-lg transition-all duration-200 hover:bg-surfaceContainerHigh text-onSurface"
+                                                    className="flex items-center rounded-lg px-3 py-2 text-sm text-onSurface transition-all duration-200 hover:bg-surfaceContainerHigh"
                                                 >
                                                     <FiUser className="mr-2 h-4 w-4" />
                                                     Profile Settings
@@ -191,7 +194,7 @@ export default function UserLayout({
                                                     href={webMainRoutes.logout()}
                                                     method="post"
                                                     as="button"
-                                                    className="flex items-center px-3 py-2 text-sm rounded-lg transition-all duration-200 hover:bg-surfaceContainerHigh text-red-500 w-full text-left"
+                                                    className="flex w-full items-center rounded-lg px-3 py-2 text-left text-sm text-red-500 transition-all duration-200 hover:bg-surfaceContainerHigh"
                                                 >
                                                     <FiLogIn className="mr-2 h-4 w-4" />
                                                     Log Out
@@ -204,16 +207,16 @@ export default function UserLayout({
                                 <div className="flex space-x-2">
                                     <Link
                                         href={webMainRoutes.login()}
-                                        className="inline-flex items-center rounded-xl px-4 py-2 text-sm font-medium transition-all duration-200 text-onSurface hover:bg-surfaceContainerHigh"
+                                        className="inline-flex items-center rounded-xl px-4 py-2 text-sm font-medium text-onSurface transition-all duration-200 hover:bg-surfaceContainerHigh"
                                     >
-                                        <FiLogIn className="mr-1 h-4 w-4" />{" "}
+                                        <FiLogIn className="mr-1 h-4 w-4" />{' '}
                                         Login
                                     </Link>
                                     <Link
                                         href={webMainRoutes.register()}
-                                        className="inline-flex items-center rounded-xl px-4 py-2 text-sm font-medium transition-all duration-200 text-primary border border-primary hover:bg-primary/10"
+                                        className="inline-flex items-center rounded-xl border border-primary px-4 py-2 text-sm font-medium text-primary transition-all duration-200 hover:bg-primary/10"
                                     >
-                                        <FiUserPlus className="mr-1 h-4 w-4" />{" "}
+                                        <FiUserPlus className="mr-1 h-4 w-4" />{' '}
                                         Register
                                     </Link>
                                 </div>
@@ -225,14 +228,13 @@ export default function UserLayout({
 
             {/* Mobile sidebar menu */}
             <div
-                className={`fixed inset-y-0 left-0 z-50 w-64 transform shadow-2xl transition-all duration-300 ease-in-out lg:hidden
-                    ${
-                        mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
-                    } bg-surfaceContainer border-r border-surfaceContainerHigh`}
+                className={`fixed inset-y-0 left-0 z-50 w-64 transform shadow-2xl transition-all duration-300 ease-in-out lg:hidden ${
+                    mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
+                } border-r border-surfaceContainerHigh bg-surfaceContainer`}
             >
                 <div className="flex h-full flex-col">
                     {/* Logo section */}
-                    <div className="flex h-16 shrink-0 items-center px-6 border-b border-surfaceContainerHigh">
+                    <div className="flex h-16 shrink-0 items-center border-b border-surfaceContainerHigh px-6">
                         <Link href="/" className="flex items-center">
                             <ApplicationLogo className="h-8 w-auto" />
                         </Link>
@@ -246,14 +248,14 @@ export default function UserLayout({
                                     key={item.name}
                                     href={item.href}
                                     active={item.current}
-                                    className="group flex items-center px-4 py-3 text-sm font-medium rounded-xl w-full transition-all duration-200 text-onSurface hover:bg-surfaceContainerHigh hover:shadow-sm"
+                                    className="group flex w-full items-center rounded-xl px-4 py-3 text-sm font-medium text-onSurface transition-all duration-200 hover:bg-surfaceContainerHigh hover:shadow-sm"
                                     onClick={() => setMobileMenuOpen(false)}
                                 >
                                     <div
-                                        className={`p-2 rounded-lg mr-3 transition-colors duration-200 ${
+                                        className={`mr-3 rounded-lg p-2 transition-colors duration-200 ${
                                             item.current
-                                                ? "bg-primary/20 text-primary"
-                                                : "bg-surfaceContainerHigh text-onSurface/70 group-hover:bg-primary/10 group-hover:text-primary"
+                                                ? 'bg-primary/20 text-primary'
+                                                : 'bg-surfaceContainerHigh text-onSurface/70 group-hover:bg-primary/10 group-hover:text-primary'
                                         }`}
                                     >
                                         <item.icon className="h-5 w-5" />
@@ -270,7 +272,7 @@ export default function UserLayout({
                     </nav>
 
                     {/* Auth section for mobile */}
-                    <div className="p-4 border-t border-surfaceContainerHigh">
+                    <div className="border-t border-surfaceContainerHigh p-4">
                         {user ? (
                             <div className="space-y-3">
                                 <div className="flex items-center">
@@ -295,7 +297,7 @@ export default function UserLayout({
                                 <div className="space-y-1">
                                     <Link
                                         href={webProfileSetupRoutes.index()}
-                                        className="flex items-center w-full px-4 py-2 text-sm rounded-xl transition-all duration-200 hover:bg-surfaceContainerHigh text-onSurface"
+                                        className="flex w-full items-center rounded-xl px-4 py-2 text-sm text-onSurface transition-all duration-200 hover:bg-surfaceContainerHigh"
                                         onClick={() => setMobileMenuOpen(false)}
                                     >
                                         <BsWrenchAdjustable className="mr-2 h-4 w-4" />
@@ -303,7 +305,7 @@ export default function UserLayout({
                                     </Link>
                                     <Link
                                         href={webSettingsProfileRoutes.edit()}
-                                        className="flex items-center w-full px-4 py-2 text-sm rounded-xl transition-all duration-200 hover:bg-surfaceContainerHigh text-onSurface"
+                                        className="flex w-full items-center rounded-xl px-4 py-2 text-sm text-onSurface transition-all duration-200 hover:bg-surfaceContainerHigh"
                                         onClick={() => setMobileMenuOpen(false)}
                                     >
                                         <FiUser className="mr-2 h-4 w-4" />
@@ -313,7 +315,7 @@ export default function UserLayout({
                                         href={webMainRoutes.logout()}
                                         method="post"
                                         as="button"
-                                        className="flex items-center w-full px-4 py-2 text-sm rounded-xl transition-all duration-200 hover:bg-surfaceContainerHigh text-red-500 text-left"
+                                        className="flex w-full items-center rounded-xl px-4 py-2 text-left text-sm text-red-500 transition-all duration-200 hover:bg-surfaceContainerHigh"
                                         onClick={() => setMobileMenuOpen(false)}
                                     >
                                         <FiLogIn className="mr-2 h-4 w-4" />
@@ -325,7 +327,7 @@ export default function UserLayout({
                             <div className="space-y-2">
                                 <Link
                                     href={webMainRoutes.login()}
-                                    className="flex items-center justify-center w-full px-4 py-2 text-sm rounded-xl transition-all duration-200 hover:bg-surfaceContainerHigh text-onSurface"
+                                    className="flex w-full items-center justify-center rounded-xl px-4 py-2 text-sm text-onSurface transition-all duration-200 hover:bg-surfaceContainerHigh"
                                     onClick={() => setMobileMenuOpen(false)}
                                 >
                                     <FiLogIn className="mr-2 h-4 w-4" />
@@ -333,7 +335,7 @@ export default function UserLayout({
                                 </Link>
                                 <Link
                                     href={webMainRoutes.register()}
-                                    className="flex items-center justify-center w-full px-4 py-2 text-sm rounded-xl transition-all duration-200 bg-primaryContainer text-onPrimaryContainer hover:bg-primaryContainer/80"
+                                    className="flex w-full items-center justify-center rounded-xl bg-primaryContainer px-4 py-2 text-sm text-onPrimaryContainer transition-all duration-200 hover:bg-primaryContainer/80"
                                     onClick={() => setMobileMenuOpen(false)}
                                 >
                                     <FiUserPlus className="mr-2 h-4 w-4" />
@@ -347,9 +349,7 @@ export default function UserLayout({
 
             {/* Page Content */}
             <main>
-                <div className={contentClassName}>
-                    {children}
-                </div>
+                <div className={contentClassName}>{children}</div>
             </main>
         </div>
     );

@@ -1,14 +1,19 @@
-import * as apiProfileRoutes from "@/routes/api/profile";
-import InputError from "@/components/form/input-error";
-import InputLabel from "@/components/form/input-label";
-import PrimaryButton from "@/components/form/primary-button";
-import TextInput from "@/components/form/text-input";
-import useAxiosForm from "@/hooks/use-axios-form";
-import { User } from "@/types";
-import { Transition } from "@headlessui/react";
-import { Link, usePage } from "@inertiajs/react";
-import { FormEventHandler, useRef } from "react";
-import { FiCheck } from "react-icons/fi";
+import { FormEventHandler, useRef } from 'react';
+
+import { Transition } from '@headlessui/react';
+import { Link, usePage } from '@inertiajs/react';
+import { FiCheck } from 'react-icons/fi';
+
+import { User } from '@/types';
+
+import * as apiProfileRoutes from '@/routes/api/profile';
+
+import useAxiosForm from '@/hooks/use-axios-form';
+
+import InputError from '@/components/form/input-error';
+import InputLabel from '@/components/form/input-label';
+import PrimaryButton from '@/components/form/primary-button';
+import TextInput from '@/components/form/text-input';
 
 interface UpdateProfileInformationFormData {
     username: string;
@@ -18,7 +23,7 @@ interface UpdateProfileInformationFormData {
 export default function UpdateProfileInformation({
     mustVerifyEmail,
     status,
-    className = "",
+    className = '',
 }: {
     mustVerifyEmail: boolean;
     status?: string;
@@ -46,10 +51,10 @@ export default function UpdateProfileInformation({
             onError: (error) => {
                 if (error.response?.status === 422) {
                     if (errors.username) {
-                        reset("username");
+                        reset('username');
                     }
                     if (errors.email) {
-                        reset("email");
+                        reset('email');
                     }
                 }
             },
@@ -58,7 +63,7 @@ export default function UpdateProfileInformation({
 
     return (
         <div className={className}>
-            <p className="text-onSurface/70 mb-6">
+            <p className="mb-6 text-onSurface/70">
                 Update your account's profile information and email address.
             </p>
 
@@ -67,12 +72,12 @@ export default function UpdateProfileInformation({
                     <InputLabel
                         htmlFor="username"
                         value="Username"
-                        className="text-onSurface/70 mb-2"
+                        className="mb-2 text-onSurface/70"
                     />
                     <TextInput
                         className="w-full"
                         value={data.username}
-                        onChange={(e) => setData("username", e.target.value)}
+                        onChange={(e) => setData('username', e.target.value)}
                         required
                         error={errors.username}
                     />
@@ -83,13 +88,13 @@ export default function UpdateProfileInformation({
                     <InputLabel
                         htmlFor="email"
                         value="Email"
-                        className="text-onSurface/70 mb-2"
+                        className="mb-2 text-onSurface/70"
                     />
                     <TextInput
                         type="email"
                         className="w-full"
                         value={data.email}
-                        onChange={(e) => setData("email", e.target.value)}
+                        onChange={(e) => setData('email', e.target.value)}
                         required
                         error={errors.email}
                     />
@@ -124,7 +129,7 @@ export default function UpdateProfileInformation({
                         disabled={isProcessing}
                         className="px-6 py-3"
                     >
-                        {isProcessing ? "Saving..." : "Save Changes"}
+                        {isProcessing ? 'Saving...' : 'Save Changes'}
                     </PrimaryButton>
 
                     <Transition

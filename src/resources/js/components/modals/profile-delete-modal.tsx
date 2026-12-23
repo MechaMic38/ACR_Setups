@@ -1,14 +1,17 @@
-import * as webSettingsProfileRoutes from "@/routes/settings/profile";
-import React, { FormEventHandler } from "react";
-import BaseModal from "./base-modal";
-import { Description, DialogPanel, DialogTitle } from "@headlessui/react";
-import { FiAlertCircle, FiAlertTriangle, FiX } from "react-icons/fi";
-import InputLabel from "../form/input-label";
-import TextInput from "../form/text-input";
-import InputError from "../form/input-error";
-import SecondaryButton from "../form/secondary-button";
-import DangerButton from "../form/danger-button";
-import { useForm } from "@inertiajs/react";
+import React, { FormEventHandler } from 'react';
+
+import { Description, DialogPanel, DialogTitle } from '@headlessui/react';
+import { useForm } from '@inertiajs/react';
+import { FiAlertCircle, FiAlertTriangle, FiX } from 'react-icons/fi';
+
+import * as webSettingsProfileRoutes from '@/routes/settings/profile';
+
+import DangerButton from '../form/danger-button';
+import InputError from '../form/input-error';
+import InputLabel from '../form/input-label';
+import SecondaryButton from '../form/secondary-button';
+import TextInput from '../form/text-input';
+import BaseModal from './base-modal';
 
 interface ProfileDeleteModalProps {
     isOpen: boolean;
@@ -28,7 +31,7 @@ export default function ProfileDeleteModal({
         errors,
         clearErrors,
     } = useForm({
-        password: "",
+        password: '',
     });
 
     const deleteUser: FormEventHandler = (e) => {
@@ -49,47 +52,47 @@ export default function ProfileDeleteModal({
 
     return (
         <BaseModal isOpen={isOpen} onClose={handleClose}>
-            <DialogPanel className="bg-surfaceContainer rounded-xl shadow-2xl w-full max-w-md transform transition-all overflow-hidden">
+            <DialogPanel className="w-full max-w-md transform overflow-hidden rounded-xl bg-surfaceContainer shadow-2xl transition-all">
                 <div className="flex flex-col">
                     {/* Header Section */}
-                    <div className="p-6 bg-linear-to-r from-red-500/10 to-red-500/5 flex justify-between items-center border-b border-red-500/20">
+                    <div className="flex items-center justify-between border-b border-red-500/20 bg-linear-to-r from-red-500/10 to-red-500/5 p-6">
                         <div className="flex items-center">
-                            <div className="bg-red-500/20 p-3 rounded-lg mr-4">
-                                <FiAlertTriangle className="text-red-500 text-xl" />
+                            <div className="mr-4 rounded-lg bg-red-500/20 p-3">
+                                <FiAlertTriangle className="text-xl text-red-500" />
                             </div>
                             <div>
                                 <DialogTitle className="text-2xl font-bold text-onSurface">
                                     Delete Account
                                 </DialogTitle>
-                                <p className="text-onSurface/70 text-sm">
+                                <p className="text-sm text-onSurface/70">
                                     Confirm permanent deletion
                                 </p>
                             </div>
                         </div>
                         <button
                             onClick={handleClose}
-                            className="text-onSurface hover:text-red-500 transition-colors duration-200 p-1 rounded-full hover:bg-surfaceContainerHigh"
+                            className="rounded-full p-1 text-onSurface transition-colors duration-200 hover:bg-surfaceContainerHigh hover:text-red-500"
                         >
                             <FiX size={24} />
                         </button>
                     </div>
 
                     {/* Content Section */}
-                    <div className="p-6 space-y-6">
+                    <div className="space-y-6 p-6">
                         {/* Warning Icon */}
                         <div className="flex justify-center">
-                            <div className="w-20 h-20 rounded-full bg-red-500/10 flex items-center justify-center border-4 border-red-500/20">
-                                <FiAlertTriangle className="text-red-500 text-3xl" />
+                            <div className="flex h-20 w-20 items-center justify-center rounded-full border-4 border-red-500/20 bg-red-500/10">
+                                <FiAlertTriangle className="text-3xl text-red-500" />
                             </div>
                         </div>
 
                         {/* Warning Text */}
                         <div className="text-center">
-                            <Description className="text-lg font-semibold text-onSurface mb-3">
+                            <Description className="mb-3 text-lg font-semibold text-onSurface">
                                 Are you sure you want to delete your account?
                             </Description>
 
-                            <p className="text-onSurface/70 mb-4">
+                            <p className="mb-4 text-onSurface/70">
                                 This action cannot be undone. All data
                                 associated with this account will be permanently
                                 removed.
@@ -97,9 +100,9 @@ export default function ProfileDeleteModal({
                         </div>
 
                         {/* Additional Warning */}
-                        <div className="p-4 bg-red-500/5 rounded-xl border border-red-500/20">
+                        <div className="rounded-xl border border-red-500/20 bg-red-500/5 p-4">
                             <div className="flex items-start">
-                                <FiAlertCircle className="text-red-500 mr-3 mt-0.5 shrink-0" />
+                                <FiAlertCircle className="mt-0.5 mr-3 shrink-0 text-red-500" />
                                 <p className="text-sm text-onSurface/80">
                                     <strong>Warning:</strong> once your account
                                     is deleted, all of its resources and data
@@ -116,14 +119,14 @@ export default function ProfileDeleteModal({
                                 <InputLabel
                                     htmlFor="password"
                                     value="Password"
-                                    className="text-onSurface/70 mb-2"
+                                    className="mb-2 text-onSurface/70"
                                 />
                                 <TextInput
                                     type="password"
                                     name="password"
                                     value={data.password}
                                     onChange={(e) =>
-                                        setData("password", e.target.value)
+                                        setData('password', e.target.value)
                                     }
                                     className="w-full"
                                     placeholder="Enter your password to confirm"
@@ -150,8 +153,8 @@ export default function ProfileDeleteModal({
                                     className="px-6 py-2"
                                 >
                                     {processing
-                                        ? "Deleting..."
-                                        : "Delete Account"}
+                                        ? 'Deleting...'
+                                        : 'Delete Account'}
                                 </DangerButton>
                             </div>
                         </form>

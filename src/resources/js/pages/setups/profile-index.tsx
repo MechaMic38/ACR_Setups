@@ -1,34 +1,42 @@
-import * as webProfileSetupRoutes from "@/routes/profile/setups";
-import * as webSetupRevisionRoutes from "@/routes/setups/revise";
-import * as webSetupWizardRoutes from "@/routes/setups/create";
-import * as apiLocationRoutes from "@/routes/api/locations";
-import * as apiProfileSetupRoutes from "@/routes/api/profile/setups";
-import * as apiVehicleRoutes from "@/routes/api/vehicles";
-import { Head, Link, router, usePage } from "@inertiajs/react";
-import UserLayout from "@/layouts/user-layout";
-import useAxiosForm from "@/hooks/use-axios-form";
-import { useEffect, useRef, useState } from "react";
-import {
-    FiFilter,
-    FiX,
-    FiSearch,
-    FiPlus,
-    FiAlertTriangle,
-} from "react-icons/fi";
-import { BsWrenchAdjustable } from "react-icons/bs";
-import { PaginatedData, Setup, Vehicle, Location } from "@/types";
-import { SURFACE_CONDITIONS_MAP } from "@/constants";
-import TextInput from "@/components/form/text-input";
-import { Field, Label } from "@headlessui/react";
-import VehicleListbox from "@/components/form/vehicle-list-box";
-import LocationListbox from "@/components/form/location-list-box";
-import SurfaceConditionListbox from "@/components/form/surface-condition-list-box";
-import SetupCard from "@/components/cards/setup-card";
-import SetupCardSkeleton from "@/components/skeletons/setup-card-skeleton";
-import FilteredEmptyState from "@/components/filtered-empty-state";
-import Pagination from "@/components/pagination";
+import { useEffect, useRef, useState } from 'react';
 
-type SetupView = "visible" | "revision";
+import { Field, Label } from '@headlessui/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import { BsWrenchAdjustable } from 'react-icons/bs';
+import {
+    FiAlertTriangle,
+    FiFilter,
+    FiPlus,
+    FiSearch,
+    FiX,
+} from 'react-icons/fi';
+
+import { Location, PaginatedData, Setup, Vehicle } from '@/types';
+
+import { SURFACE_CONDITIONS_MAP } from '@/constants';
+
+import * as webProfileSetupRoutes from '@/routes/profile/setups';
+import * as webSetupWizardRoutes from '@/routes/setups/create';
+import * as webSetupRevisionRoutes from '@/routes/setups/revise';
+
+import * as apiLocationRoutes from '@/routes/api/locations';
+import * as apiProfileSetupRoutes from '@/routes/api/profile/setups';
+import * as apiVehicleRoutes from '@/routes/api/vehicles';
+
+import useAxiosForm from '@/hooks/use-axios-form';
+
+import UserLayout from '@/layouts/user-layout';
+
+import SetupCard from '@/components/cards/setup-card';
+import FilteredEmptyState from '@/components/filtered-empty-state';
+import LocationListbox from '@/components/form/location-list-box';
+import SurfaceConditionListbox from '@/components/form/surface-condition-list-box';
+import TextInput from '@/components/form/text-input';
+import VehicleListbox from '@/components/form/vehicle-list-box';
+import Pagination from '@/components/pagination';
+import SetupCardSkeleton from '@/components/skeletons/setup-card-skeleton';
+
+type SetupView = 'visible' | 'revision';
 
 interface ProfileSetupIndexProps {
     page?: number;
@@ -61,7 +69,7 @@ export default function ProfileSetupIndex({
             from: 0,
             last_page: 1,
             links: [],
-            path: "",
+            path: '',
             per_page: 15,
             to: 0,
             total: 0,
@@ -77,7 +85,7 @@ export default function ProfileSetupIndex({
             from: 0,
             last_page: 1,
             links: [],
-            path: "",
+            path: '',
             per_page: 15,
             to: 0,
             total: 0,
@@ -85,7 +93,7 @@ export default function ProfileSetupIndex({
     });
 
     // Active view
-    const [activeView, setActiveView] = useState<SetupView>("visible");
+    const [activeView, setActiveView] = useState<SetupView>('visible');
 
     // Revision view
     const [revisionPage, setRevisionPage] = useState(1);
@@ -96,12 +104,12 @@ export default function ProfileSetupIndex({
     const [locations, setLocations] = useState<Location[]>([]);
 
     // Filter states
-    const [searchQuery, setSearchQuery] = useState("");
+    const [searchQuery, setSearchQuery] = useState('');
     const [filters, setFilters] = useState({
         page: page || 1,
-        vehicle_id: vehicle_id || "",
-        location_id: location_id || "",
-        surface_condition: "",
+        vehicle_id: vehicle_id || '',
+        location_id: location_id || '',
+        surface_condition: '',
     });
 
     const [isFiltersOpen, setIsFiltersOpen] = useState(false);
@@ -154,13 +162,13 @@ export default function ProfileSetupIndex({
     const updateUrlWithFilters = (newFilters: typeof filters) => {
         const params: any = {};
 
-        if (newFilters.vehicle_id) params["vehicle_id"] = newFilters.vehicle_id;
+        if (newFilters.vehicle_id) params['vehicle_id'] = newFilters.vehicle_id;
         if (newFilters.location_id)
-            params["location_id"] = newFilters.location_id;
+            params['location_id'] = newFilters.location_id;
         if (newFilters.surface_condition) {
-            params["surface_condition"] = newFilters.surface_condition;
+            params['surface_condition'] = newFilters.surface_condition;
         }
-        if (newFilters.page) params["page"] = newFilters.page;
+        if (newFilters.page) params['page'] = newFilters.page;
 
         // Use Inertia's router to update URL without full page reload
         router.get(webProfileSetupRoutes.index(), params, {
@@ -175,11 +183,11 @@ export default function ProfileSetupIndex({
      */
     const fetchSetups = () => {
         const params: any = { needs_revision: false };
-        if (filters.page) params["page"] = filters.page;
-        if (filters.vehicle_id) params["vehicle_id"] = filters.vehicle_id;
-        if (filters.location_id) params["location_id"] = filters.location_id;
+        if (filters.page) params['page'] = filters.page;
+        if (filters.vehicle_id) params['vehicle_id'] = filters.vehicle_id;
+        if (filters.location_id) params['location_id'] = filters.location_id;
         if (filters.surface_condition)
-            params["surface_condition"] = filters.surface_condition;
+            params['surface_condition'] = filters.surface_condition;
 
         getSetups(apiProfileSetupRoutes.index.url({ query: params }), {
             onSuccess: (response) => {
@@ -215,20 +223,20 @@ export default function ProfileSetupIndex({
      */
     const onFilterChange = (key: string, value: string) => {
         switch (key) {
-            case "page":
+            case 'page':
                 setFilters((prev) => ({ ...prev, page: parseInt(value) }));
                 break;
-            case "vehicle_id":
+            case 'vehicle_id':
                 setFilters((prev) => ({ ...prev, vehicle_id: value, page: 1 }));
                 break;
-            case "location_id":
+            case 'location_id':
                 setFilters((prev) => ({
                     ...prev,
                     location_id: value,
                     page: 1,
                 }));
                 break;
-            case "surface_condition":
+            case 'surface_condition':
                 setFilters((prev) => ({ ...prev, surface_condition: value }));
                 break;
             default:
@@ -239,11 +247,11 @@ export default function ProfileSetupIndex({
     const clearFilters = () => {
         setFilters({
             page: 1,
-            vehicle_id: "",
-            location_id: "",
-            surface_condition: "",
+            vehicle_id: '',
+            location_id: '',
+            surface_condition: '',
         });
-        setSearchQuery("");
+        setSearchQuery('');
     };
 
     const hasActiveFilters =
@@ -258,7 +266,7 @@ export default function ProfileSetupIndex({
      */
     const onPageChange = (url: string) => {
         const urlObj = new URL(url);
-        const page = urlObj.searchParams.get("page");
+        const page = urlObj.searchParams.get('page');
         if (page) {
             setFilters((prev) => ({
                 ...prev,
@@ -273,7 +281,7 @@ export default function ProfileSetupIndex({
      */
     const onRevisionPageChange = (url: string) => {
         const urlObj = new URL(url);
-        const page = urlObj.searchParams.get("page");
+        const page = urlObj.searchParams.get('page');
 
         if (!page) return;
 
@@ -290,11 +298,11 @@ export default function ProfileSetupIndex({
             <Head title="My Setups" />
 
             {/* Header Section */}
-            <div className="bg-surfaceContainer py-8 border-b border-surfaceContainerHigh">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="border-b border-surfaceContainerHigh bg-surfaceContainer py-8">
+                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                    <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
                         <div>
-                            <h1 className="text-3xl font-bold text-onSurface mb-2">
+                            <h1 className="mb-2 text-3xl font-bold text-onSurface">
                                 My Setups
                             </h1>
                             <p className="text-onSurface/70">
@@ -303,7 +311,7 @@ export default function ProfileSetupIndex({
                         </div>
                         <Link
                             href={webSetupWizardRoutes.location()}
-                            className="px-6 py-3 bg-primary text-surfaceContainer rounded-xl hover:bg-primary-600 transition-colors duration-200 flex items-center font-medium"
+                            className="hover:bg-primary-600 flex items-center rounded-xl bg-primary px-6 py-3 font-medium text-surfaceContainer transition-colors duration-200"
                         >
                             <FiPlus className="mr-2" /> Create New Setup
                         </Link>
@@ -313,12 +321,12 @@ export default function ProfileSetupIndex({
 
             {/* Content Section */}
             <div className="bg-surface py-8">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     {/* Revision Warning */}
                     {hasSetupsNeedingRevision && (
                         <div className="mb-6 rounded-xl border border-amber-500/30 bg-amber-500/5 p-5">
                             <div className="flex items-start gap-3">
-                                <div className="p-2 rounded-lg bg-amber-500/10 text-amber-500">
+                                <div className="rounded-lg bg-amber-500/10 p-2 text-amber-500">
                                     <FiAlertTriangle size={22} />
                                 </div>
 
@@ -336,12 +344,12 @@ export default function ProfileSetupIndex({
                                     </p>
 
                                     <p className="mt-2 text-sm font-medium text-amber-500">
-                                        {setupsNeedingRevisionData.meta.total}{" "}
+                                        {setupsNeedingRevisionData.meta.total}{' '}
                                         setup
                                         {setupsNeedingRevisionData.meta
                                             .total !== 1
-                                            ? "s"
-                                            : ""}{" "}
+                                            ? 's'
+                                            : ''}{' '}
                                         requiring revision
                                     </p>
                                 </div>
@@ -351,36 +359,28 @@ export default function ProfileSetupIndex({
 
                     {/* Setup Collection Selector */}
                     <div
-                        className="flex w-full p-1.5 mb-6 rounded-xl border border-surfaceContainerHigh bg-surfaceContainer"
+                        className="mb-6 flex w-full rounded-xl border border-surfaceContainerHigh bg-surfaceContainer p-1.5"
                         role="group"
                         aria-label="Setup collection"
                     >
                         <button
                             type="button"
-                            onClick={() => setActiveView("visible")}
-                            aria-pressed={activeView === "visible"}
-                            className={`
-                                flex-1 flex items-center justify-center gap-2
-                                px-4 py-3 rounded-lg text-sm font-medium
-                                transition-all duration-200
-                                ${
-                                    activeView === "visible"
-                                        ? "bg-primary text-surfaceContainer shadow-sm"
-                                        : "text-onSurface/70 hover:text-onSurface hover:bg-surfaceContainerHigh"
-                                }
-                            `}
+                            onClick={() => setActiveView('visible')}
+                            aria-pressed={activeView === 'visible'}
+                            className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-3 text-sm font-medium transition-all duration-200 ${
+                                activeView === 'visible'
+                                    ? 'bg-primary text-surfaceContainer shadow-sm'
+                                    : 'text-onSurface/70 hover:bg-surfaceContainerHigh hover:text-onSurface'
+                            } `}
                         >
                             <span>Visible setups</span>
 
                             <span
-                                className={`
-                                    px-2 py-0.5 rounded-full text-xs
-                                    ${
-                                        activeView === "visible"
-                                            ? "bg-surfaceContainer/20"
-                                            : "bg-surfaceContainerHigh"
-                                    }
-                                `}
+                                className={`rounded-full px-2 py-0.5 text-xs ${
+                                    activeView === 'visible'
+                                        ? 'bg-surfaceContainer/20'
+                                        : 'bg-surfaceContainerHigh'
+                                } `}
                             >
                                 {setupsData.meta.total}
                             </span>
@@ -388,43 +388,35 @@ export default function ProfileSetupIndex({
 
                         <button
                             type="button"
-                            onClick={() => setActiveView("revision")}
-                            aria-pressed={activeView === "revision"}
-                            className={`
-                                flex-1 flex items-center justify-center gap-2
-                                px-4 py-3 rounded-lg text-sm font-medium
-                                transition-all duration-200
-                                ${
-                                    activeView === "revision"
-                                        ? "bg-primary text-surfaceContainer shadow-sm"
-                                        : "text-onSurface/70 hover:text-onSurface hover:bg-surfaceContainerHigh"
-                                }
-                            `}
+                            onClick={() => setActiveView('revision')}
+                            aria-pressed={activeView === 'revision'}
+                            className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-3 text-sm font-medium transition-all duration-200 ${
+                                activeView === 'revision'
+                                    ? 'bg-primary text-surfaceContainer shadow-sm'
+                                    : 'text-onSurface/70 hover:bg-surfaceContainerHigh hover:text-onSurface'
+                            } `}
                         >
                             <span>Requiring revision</span>
 
                             <span
-                                className={`
-                                    px-2 py-0.5 rounded-full text-xs
-                                    ${
-                                        activeView === "revision"
-                                            ? "bg-surfaceContainer/20"
-                                            : hasSetupsNeedingRevision
-                                              ? "bg-amber-500/10 text-amber-500"
-                                              : "bg-surfaceContainerHigh"
-                                    }
-                                `}
+                                className={`rounded-full px-2 py-0.5 text-xs ${
+                                    activeView === 'revision'
+                                        ? 'bg-surfaceContainer/20'
+                                        : hasSetupsNeedingRevision
+                                          ? 'bg-amber-500/10 text-amber-500'
+                                          : 'bg-surfaceContainerHigh'
+                                } `}
                             >
                                 {setupsNeedingRevisionData.meta.total}
                             </span>
                         </button>
                     </div>
 
-                    {activeView === "visible" && (
+                    {activeView === 'visible' && (
                         <>
                             {/* Search and Filter Bar */}
-                            <div className="bg-surfaceContainer rounded-xl p-4 mb-6 border border-surfaceContainerHigh">
-                                <div className="flex flex-col sm:flex-row gap-4">
+                            <div className="mb-6 rounded-xl border border-surfaceContainerHigh bg-surfaceContainer p-4">
+                                <div className="flex flex-col gap-4 sm:flex-row">
                                     <div className="relative flex-1">
                                         <TextInput
                                             type="text"
@@ -442,12 +434,12 @@ export default function ProfileSetupIndex({
                                         onClick={() =>
                                             setIsFiltersOpen(!isFiltersOpen)
                                         }
-                                        className="flex items-center px-4 py-3 bg-surface rounded-lg border border-surfaceContainerHigh hover:border-primary/30 transition-colors duration-200"
+                                        className="flex items-center rounded-lg border border-surfaceContainerHigh bg-surface px-4 py-3 transition-colors duration-200 hover:border-primary/30"
                                     >
                                         <FiFilter className="mr-2 text-onSurface/70" />
                                         Filters
                                         {hasActiveFilters && (
-                                            <span className="ml-2 bg-primary text-surfaceContainer text-xs px-2 py-1 rounded-full">
+                                            <span className="ml-2 rounded-full bg-primary px-2 py-1 text-xs text-surfaceContainer">
                                                 Active
                                             </span>
                                         )}
@@ -456,28 +448,26 @@ export default function ProfileSetupIndex({
 
                                 {/* Advanced Filters Dropdown */}
                                 {isFiltersOpen && (
-                                    <div className="mt-4 p-4 bg-surface rounded-lg border border-surfaceContainerHigh">
-                                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                    <div className="mt-4 rounded-lg border border-surfaceContainerHigh bg-surface p-4">
+                                        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                                             {/* Vehicle Filter */}
                                             <Field>
-                                                <Label className="block text-sm font-medium text-onSurface/70 mb-2">
+                                                <Label className="mb-2 block text-sm font-medium text-onSurface/70">
                                                     Vehicle
                                                 </Label>
                                                 <VehicleListbox
                                                     options={vehicles}
-                                                    selectedOption={
-                                                        vehicles.find(
-                                                            (vehicle) =>
-                                                                vehicle.id ===
-                                                                filters.vehicle_id,
-                                                        )!!
-                                                    }
+                                                    selectedOption={vehicles.find(
+                                                        (vehicle) =>
+                                                            vehicle.id ===
+                                                            filters.vehicle_id,
+                                                    )!!}
                                                     onChange={(vehicle) =>
                                                         onFilterChange(
-                                                            "vehicle_id",
+                                                            'vehicle_id',
                                                             vehicle
                                                                 ? vehicle.id
-                                                                : "",
+                                                                : '',
                                                         )
                                                     }
                                                 />
@@ -485,24 +475,22 @@ export default function ProfileSetupIndex({
 
                                             {/* Location Filter */}
                                             <Field>
-                                                <Label className="block text-sm font-medium text-onSurface/70 mb-2">
+                                                <Label className="mb-2 block text-sm font-medium text-onSurface/70">
                                                     Location
                                                 </Label>
                                                 <LocationListbox
                                                     options={locations}
-                                                    selectedOption={
-                                                        locations.find(
-                                                            (location) =>
-                                                                location.id ===
-                                                                filters.location_id,
-                                                        )!!
-                                                    }
+                                                    selectedOption={locations.find(
+                                                        (location) =>
+                                                            location.id ===
+                                                            filters.location_id,
+                                                    )!!}
                                                     onChange={(location) =>
                                                         onFilterChange(
-                                                            "location_id",
+                                                            'location_id',
                                                             location
                                                                 ? location.id
-                                                                : "",
+                                                                : '',
                                                         )
                                                     }
                                                 />
@@ -510,7 +498,7 @@ export default function ProfileSetupIndex({
 
                                             {/* Surface Condition Filter */}
                                             <Field>
-                                                <Label className="block text-sm font-medium text-onSurface/70 mb-2">
+                                                <Label className="mb-2 block text-sm font-medium text-onSurface/70">
                                                     Surface Condition
                                                 </Label>
                                                 <SurfaceConditionListbox
@@ -522,8 +510,8 @@ export default function ProfileSetupIndex({
                                                     }
                                                     onChange={(option) =>
                                                         onFilterChange(
-                                                            "surface_condition",
-                                                            option || "",
+                                                            'surface_condition',
+                                                            option || '',
                                                         )
                                                     }
                                                 />
@@ -535,7 +523,7 @@ export default function ProfileSetupIndex({
                                             <div className="mt-4 flex justify-end">
                                                 <button
                                                     onClick={clearFilters}
-                                                    className="flex items-center px-4 py-2 text-onSurface/70 hover:text-onSurface transition-colors duration-200"
+                                                    className="flex items-center px-4 py-2 text-onSurface/70 transition-colors duration-200 hover:text-onSurface"
                                                 >
                                                     <FiX className="mr-1" />
                                                     Clear all filters
@@ -548,35 +536,35 @@ export default function ProfileSetupIndex({
 
                             {/* Active Filters Display */}
                             {hasActiveFilters && (
-                                <div className="bg-surfaceContainer rounded-xl p-4 mb-6 border border-surfaceContainerHigh">
+                                <div className="mb-6 rounded-xl border border-surfaceContainerHigh bg-surfaceContainer p-4">
                                     <div className="flex items-center justify-between">
                                         <span className="text-sm font-medium text-onSurface/70">
                                             Active filters:
                                         </span>
                                         <button
                                             onClick={clearFilters}
-                                            className="text-sm text-primary hover:text-primary-600 transition-colors duration-200"
+                                            className="hover:text-primary-600 text-sm text-primary transition-colors duration-200"
                                         >
                                             Clear all
                                         </button>
                                     </div>
-                                    <div className="flex flex-wrap gap-2 mt-2">
+                                    <div className="mt-2 flex flex-wrap gap-2">
                                         {searchQuery && (
-                                            <span className="inline-flex items-center px-3 py-1 rounded-full bg-primary/10 text-primary text-sm">
+                                            <span className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-sm text-primary">
                                                 Search: {searchQuery}
                                                 <button
                                                     onClick={() =>
-                                                        setSearchQuery("")
+                                                        setSearchQuery('')
                                                     }
-                                                    className="ml-2 hover:text-primary-800"
+                                                    className="hover:text-primary-800 ml-2"
                                                 >
                                                     <FiX size={14} />
                                                 </button>
                                             </span>
                                         )}
                                         {filters.vehicle_id && (
-                                            <span className="inline-flex items-center px-3 py-1 rounded-full bg-secondary/10 text-secondary text-sm">
-                                                Vehicle:{" "}
+                                            <span className="inline-flex items-center rounded-full bg-secondary/10 px-3 py-1 text-sm text-secondary">
+                                                Vehicle:{' '}
                                                 {
                                                     vehicles.find(
                                                         (v) =>
@@ -587,19 +575,19 @@ export default function ProfileSetupIndex({
                                                 <button
                                                     onClick={() =>
                                                         onFilterChange(
-                                                            "vehicle_id",
-                                                            "",
+                                                            'vehicle_id',
+                                                            '',
                                                         )
                                                     }
-                                                    className="ml-2 hover:text-secondary-800"
+                                                    className="hover:text-secondary-800 ml-2"
                                                 >
                                                     <FiX size={14} />
                                                 </button>
                                             </span>
                                         )}
                                         {filters.location_id && (
-                                            <span className="inline-flex items-center px-3 py-1 rounded-full bg-tertiary/10 text-tertiary text-sm">
-                                                Location:{" "}
+                                            <span className="inline-flex items-center rounded-full bg-tertiary/10 px-3 py-1 text-sm text-tertiary">
+                                                Location:{' '}
                                                 {
                                                     locations.find(
                                                         (l) =>
@@ -610,19 +598,19 @@ export default function ProfileSetupIndex({
                                                 <button
                                                     onClick={() =>
                                                         onFilterChange(
-                                                            "location_id",
-                                                            "",
+                                                            'location_id',
+                                                            '',
                                                         )
                                                     }
-                                                    className="ml-2 hover:text-tertiary-800"
+                                                    className="hover:text-tertiary-800 ml-2"
                                                 >
                                                     <FiX size={14} />
                                                 </button>
                                             </span>
                                         )}
                                         {filters.surface_condition && (
-                                            <span className="inline-flex items-center px-3 py-1 rounded-full bg-secondary/10 text-secondary text-sm">
-                                                Surface:{" "}
+                                            <span className="inline-flex items-center rounded-full bg-secondary/10 px-3 py-1 text-sm text-secondary">
+                                                Surface:{' '}
                                                 {
                                                     SURFACE_CONDITIONS_MAP[
                                                         filters.surface_condition as keyof typeof SURFACE_CONDITIONS_MAP
@@ -631,11 +619,11 @@ export default function ProfileSetupIndex({
                                                 <button
                                                     onClick={() =>
                                                         onFilterChange(
-                                                            "surface_condition",
-                                                            "",
+                                                            'surface_condition',
+                                                            '',
                                                         )
                                                     }
-                                                    className="ml-2 hover:text-secondary-800"
+                                                    className="hover:text-secondary-800 ml-2"
                                                 >
                                                     <FiX size={14} />
                                                 </button>
@@ -651,9 +639,9 @@ export default function ProfileSetupIndex({
                                     <p className="text-onSurface/70">
                                         Showing {setupsData.data.length} setup
                                         {setupsData.data.length !== 1
-                                            ? "s"
-                                            : ""}
-                                        {hasActiveFilters && " (filtered)"}
+                                            ? 's'
+                                            : ''}
+                                        {hasActiveFilters && ' (filtered)'}
                                         {setupsData.meta.total > 0 &&
                                             ` of ${setupsData.meta.total} total`}
                                     </p>
@@ -662,7 +650,7 @@ export default function ProfileSetupIndex({
 
                             {/* Setups Grid */}
                             {isInitialLoading || isProcessingSetups ? (
-                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
                                     {[...Array(6)].map((_, i) => (
                                         <SetupCardSkeleton key={i} />
                                     ))}
@@ -672,20 +660,20 @@ export default function ProfileSetupIndex({
                                     entityName="setups"
                                     title={
                                         hasActiveFilters
-                                            ? "No setups found"
+                                            ? 'No setups found'
                                             : "You haven't created any setups yet"
                                     }
                                     description={
                                         hasActiveFilters
                                             ? "Try adjusting your filters to find what you're looking for."
-                                            : "Get started by creating your first setup"
+                                            : 'Get started by creating your first setup'
                                     }
                                     icon={<BsWrenchAdjustable />}
                                     hasActiveFilters={hasActiveFilters}
                                     onClearFilters={clearFilters}
                                 />
                             ) : (
-                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
                                     {setupsData.data.map((setup) => (
                                         <SetupCard
                                             key={setup.id}
@@ -706,18 +694,18 @@ export default function ProfileSetupIndex({
                         </>
                     )}
 
-                    {activeView === "revision" && (
+                    {activeView === 'revision' && (
                         <section>
                             {isProcessingRevisionSetups &&
                             setupsNeedingRevisionData.data.length === 0 ? (
-                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
                                     {[...Array(3)].map((_, i) => (
                                         <SetupCardSkeleton key={i} />
                                     ))}
                                 </div>
                             ) : setupsNeedingRevisionData.data.length === 0 ? (
                                 <div className="flex flex-col items-center justify-center py-16 text-center">
-                                    <div className="p-4 mb-4 rounded-full bg-surfaceContainer text-onSurface/50">
+                                    <div className="mb-4 rounded-full bg-surfaceContainer p-4 text-onSurface/50">
                                         <BsWrenchAdjustable size={28} />
                                     </div>
 
@@ -735,16 +723,16 @@ export default function ProfileSetupIndex({
                                 <>
                                     <div className="mb-6">
                                         <p className="text-onSurface/70">
-                                            Showing{" "}
+                                            Showing{' '}
                                             {
                                                 setupsNeedingRevisionData.data
                                                     .length
-                                            }{" "}
+                                            }{' '}
                                             setup
                                             {setupsNeedingRevisionData.data
                                                 .length !== 1
-                                                ? "s"
-                                                : ""}{" "}
+                                                ? 's'
+                                                : ''}{' '}
                                             requiring revision
                                             {setupsNeedingRevisionData.meta
                                                 .total > 0 &&
@@ -752,16 +740,18 @@ export default function ProfileSetupIndex({
                                         </p>
                                     </div>
 
-                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                    <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
                                         {setupsNeedingRevisionData.data.map(
                                             (setup) => (
                                                 <SetupCard
                                                     key={setup.id}
                                                     setup={setup}
                                                     primaryAction={{
-                                                        label: "Revise Setup",
-                                                        href: webSetupRevisionRoutes.configuration.url(setup.id),
-                                                        tone: "warning",
+                                                        label: 'Revise Setup',
+                                                        href: webSetupRevisionRoutes.configuration.url(
+                                                            setup.id,
+                                                        ),
+                                                        tone: 'warning',
                                                     }}
                                                 />
                                             ),

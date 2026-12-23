@@ -1,5 +1,6 @@
-import { SURFACE_CONDITIONS_MAP } from "@/constants";
-import { FiCloud, FiSettings } from "react-icons/fi";
+import { FiCloud, FiSettings } from 'react-icons/fi';
+
+import { SURFACE_CONDITIONS_MAP } from '@/constants';
 
 interface ConditionsCardProps {
     surfaceCondition: string;
@@ -9,19 +10,19 @@ export default function ConditionsCard({
     surfaceCondition,
 }: ConditionsCardProps) {
     return (
-        <div className="bg-surfaceContainer rounded-xl p-6 border border-surfaceContainerHigh">
-            <h3 className="text-lg font-bold text-onSurface mb-4 flex items-center">
+        <div className="rounded-xl border border-surfaceContainerHigh bg-surfaceContainer p-6">
+            <h3 className="mb-4 flex items-center text-lg font-bold text-onSurface">
                 <FiSettings className="mr-2 text-primary" />
                 Conditions
             </h3>
             <div className="space-y-4">
                 <div className="flex items-center">
-                    <div className="w-8 h-8 bg-tertiary/10 rounded-full flex items-center justify-center mr-3">
+                    <div className="mr-3 flex h-8 w-8 items-center justify-center rounded-full bg-tertiary/10">
                         <FiCloud className="text-tertiary" />
                     </div>
                     <div>
                         <p className="text-sm text-onSurface/70">Surface</p>
-                        <p className="text-onSurface font-medium capitalize">
+                        <p className="font-medium text-onSurface capitalize">
                             {
                                 SURFACE_CONDITIONS_MAP[
                                     surfaceCondition as keyof typeof SURFACE_CONDITIONS_MAP

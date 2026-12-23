@@ -3,11 +3,7 @@
     "settings": {
         "Gearbox.GearboxMain.GearsSet": {
             "type": "database_reference_set",
-            "options": [
-                "1",
-                "2",
-                "3"
-            ]
+            "options": ["1", "2", "3"]
         },
         "Wheels.FrontLeft.Camber": {
             "type": "float",
