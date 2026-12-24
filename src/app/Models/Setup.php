@@ -15,12 +15,15 @@ use MongoDB\Laravel\Eloquent\Model;
 /**
  * Eloquent model for setups.
  *
- * @property int $id The unique identifier for the setup.
+ * @property string $id The unique identifier for the setup.
  * @property string $surface_condition The condition of the surface.
- * @property int $location_id The ID of the location associated with the setup.
- * @property int $vehicle_id The ID of the vehicle associated with the setup.
- * @property int $config_id The ID of the configuration associated with the setup.
- * @property int $user_id The ID of the user that created the setup.
+ * @property string $location_id The ID of the location associated with the setup.
+ * @property string $vehicle_id The ID of the vehicle associated with the setup.
+ * @property string $config_id The ID of the configuration associated with the setup.
+ * @property string $user_id The ID of the user that created the setup.
+ * @property string $game_version_id The game version against which the setup was originally created or last revised.
+ * @property string $blueprint_id The blueprint against which the configuration was created or last revised.
+ * @property bool $needs_revision Whether the setup is currently valid, or needs to be revised due to a blueprint change.
  */
 #[Table(name: 'setups')]
 #[Fillable([

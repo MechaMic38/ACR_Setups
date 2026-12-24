@@ -10,7 +10,7 @@ use MongoDB\Laravel\Eloquent\Model;
 /**
  * Eloquent model for setup definitions.
  *
- * @property int $id The unique identifier for the setup definition.
+ * @property string $id The unique identifier for the setup definition.
  * @property array $groups The groups of the setup definition.
  * @property array $settings The settings of the setup definition.
  * @property array $symmetrical_settings The symmetrical settings of the setup definition.

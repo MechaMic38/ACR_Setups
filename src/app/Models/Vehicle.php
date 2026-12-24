@@ -11,10 +11,10 @@ use MongoDB\Laravel\Eloquent\Model;
 /**
  * Eloquent model for vehicles.
  *
- * @property int $id The unique identifier for the vehicle.
+ * @property string $id The unique identifier for the vehicle.
  * @property string $name The name of the vehicle.
- * @property int $category_id The ID of the category to which the vehicle belongs.
- * @property int $manufacturer_id The ID of the manufacturer to which the vehicle belongs.
+ * @property string $category_id The ID of the category to which the vehicle belongs.
+ * @property string $manufacturer_id The ID of the manufacturer to which the vehicle belongs.
  * @property string $img_path The path to the image for the vehicle.
  */
 #[Table(name: 'vehicles')]

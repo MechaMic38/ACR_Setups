@@ -11,7 +11,7 @@ use MongoDB\Laravel\Eloquent\Model;
 /**
  * Eloquent model for manufacturers.
  *
- * @property int $id The unique identifier for the manufacturer.
+ * @property string $id The unique identifier for the manufacturer.
  * @property string $name The name of the manufacturer.
  * @property string $img_path The path to the manufacturer image in the storage.
  */

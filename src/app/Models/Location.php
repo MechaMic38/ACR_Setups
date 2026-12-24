@@ -11,7 +11,7 @@ use MongoDB\Laravel\Eloquent\Model;
 /**
  * Eloquent model for locations.
  *
- * @property int $id The unique identifier for the location.
+ * @property string $id The unique identifier for the location.
  * @property string $name The name of the location.
  * @property string $country The country where the location is situated.
  * @property string $surface_type The type of surface at the location (e.g., asphalt, gravel).

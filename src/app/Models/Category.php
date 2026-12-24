@@ -11,7 +11,7 @@ use MongoDB\Laravel\Eloquent\Model;
 /**
  * Eloquent model for categories.
  *
- * @property int $id The unique identifier for the category.
+ * @property string $id The unique identifier for the category.
  * @property string $name The name of the category.
  */
 #[Table(name: 'categories')]
