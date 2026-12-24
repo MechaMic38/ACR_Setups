@@ -68,14 +68,14 @@ function getStatusLabel(status: SetupRevisionStatus): string {
 function getStatusClassName(status: SetupRevisionStatus): string {
     switch (status) {
         case 'new':
-            return 'bg-sky-500/10 text-sky-700';
+            return 'bg-new/10 text-new';
         case 'incompatible':
         case 'missing':
-            return 'bg-red-500/10 text-red-700';
+            return 'bg-tertiary/10 text-tertiary';
         case 'removed':
-            return 'bg-amber-500/10 text-amber-700';
+            return 'bg-warning/10 text-warning';
         default:
-            return 'bg-emerald-500/10 text-emerald-700';
+            return 'bg-success/10 text-success';
     }
 }
 
@@ -104,12 +104,12 @@ function SettingShell({
 
         switch (revisionField.status) {
             case 'new':
-                return 'border-sky-500/55 bg-sky-500/[0.045] shadow-sm';
+                return 'border-new/55 bg-new/[0.045] shadow-sm';
             case 'incompatible':
             case 'missing':
-                return 'border-red-500/55 bg-red-500/[0.045] shadow-sm';
+                return 'border-tertiary/55 bg-tertiary/[0.045] shadow-sm';
             case 'removed':
-                return 'border-amber-500/55 bg-amber-500/[0.045] shadow-sm';
+                return 'border-warning/55 bg-warning/[0.045] shadow-sm';
             default:
                 return '';
         }
@@ -159,7 +159,7 @@ function SettingShell({
             {children}
 
             {revisionField?.status === 'new' && (
-                <p className="mt-3 rounded-lg bg-sky-500/5 px-2.5 py-2 text-xs leading-5 text-sky-800">
+                <p className="mt-3 rounded-lg bg-new/5 px-2.5 py-2 text-xs leading-5 text-new">
                     This setting was introduced in the current version. Review
                     its initial value.
                 </p>
@@ -167,7 +167,7 @@ function SettingShell({
 
             {revisionField?.status === 'incompatible' &&
                 revisionField.errors.length > 0 && (
-                    <div className="mt-3 rounded-lg bg-red-500/5 px-2.5 py-2 text-xs leading-5 text-red-700">
+                    <div className="mt-3 rounded-lg bg-tertiary/5 px-2.5 py-2 text-xs leading-5 text-tertiary">
                         {revisionField.errors.map((error, index) => (
                             <p key={`${path}-error-${index}`}>{error}</p>
                         ))}
@@ -175,7 +175,7 @@ function SettingShell({
                 )}
 
             {revisionField?.status === 'missing' && (
-                <p className="mt-3 rounded-lg bg-red-500/5 px-2.5 py-2 text-xs leading-5 text-red-700">
+                <p className="mt-3 rounded-lg bg-tertiary/5 px-2.5 py-2 text-xs leading-5 text-tertiary">
                     This setting has no configured value.
                 </p>
             )}
@@ -361,7 +361,7 @@ export default function SettingControl({
                     </div>
                     {storedValueUnavailable &&
                         revisionField?.status === 'incompatible' && (
-                            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs leading-5 text-red-700">
+                            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs leading-5 text-tertiary">
                                 <span>
                                     Stored value “{String(value)}” is no longer
                                     available.

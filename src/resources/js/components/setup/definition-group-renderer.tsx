@@ -305,7 +305,7 @@ export default function DefinitionGroupRenderer({
             </div>
 
             {removedSettings.length > 0 && (
-                <section className="rounded-2xl border border-amber-500/25 bg-amber-500/5 p-4">
+                <section className="rounded-2xl border border-warning/25 bg-warning/5 p-4">
                     <div className="mb-3">
                         <h3 className="text-sm font-bold text-onSurface">
                             Settings removed in the current version
@@ -327,7 +327,7 @@ export default function DefinitionGroupRenderer({
                             return (
                                 <div
                                     key={path}
-                                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/15 bg-surface px-3 py-2.5"
+                                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-warning/15 bg-surface px-3 py-2.5"
                                 >
                                     <div className="min-w-0">
                                         <p className="text-sm font-semibold text-onSurface">
@@ -341,7 +341,7 @@ export default function DefinitionGroupRenderer({
                                         <span className="text-xs font-medium text-onSurface/65">
                                             {formatRevisionValue(field.value)}
                                         </span>
-                                        <span className="rounded-full bg-amber-500/10 px-2 py-1 text-[10px] font-semibold text-amber-700">
+                                        <span className="rounded-full bg-warning/10 px-2 py-1 text-[10px] font-semibold text-warning">
                                             Removed
                                         </span>
                                     </div>

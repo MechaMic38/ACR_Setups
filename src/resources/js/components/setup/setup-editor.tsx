@@ -396,7 +396,7 @@ export default function SetupEditor({
                     />
 
                     {mode === 'revision' && revisionSummary && (
-                        <section className="rounded-xl border border-amber-500/25 bg-amber-500/5 px-4 py-3">
+                        <section className="rounded-xl border border-warning/25 bg-warning/5 px-4 py-3">
                             <div className="flex flex-wrap items-center justify-between gap-2">
                                 <div>
                                     <h2 className="text-sm font-bold text-onSurface">
@@ -411,28 +411,28 @@ export default function SetupEditor({
                                 </div>
                                 <div className="flex flex-wrap gap-2 text-[11px] font-semibold">
                                     {revisionSummary.new > 0 && (
-                                        <span className="rounded-full bg-sky-500/10 px-2.5 py-1 text-sky-700">
+                                        <span className="rounded-full bg-new/10 px-2.5 py-1 text-new">
                                             {revisionSummary.new} new
                                         </span>
                                     )}
                                     {revisionSummary.incompatible > 0 && (
-                                        <span className="rounded-full bg-red-500/10 px-2.5 py-1 text-red-700">
+                                        <span className="rounded-full bg-tertiary/10 px-2.5 py-1 text-tertiary">
                                             {revisionSummary.incompatible}{' '}
                                             incompatible
                                         </span>
                                     )}
                                     {revisionSummary.removed > 0 && (
-                                        <span className="rounded-full bg-amber-500/10 px-2.5 py-1 text-amber-700">
+                                        <span className="rounded-full bg-error/10 px-2.5 py-1 text-error">
                                             {revisionSummary.removed} removed
                                         </span>
                                     )}
                                     {revisionSummary.missing > 0 && (
-                                        <span className="rounded-full bg-red-500/10 px-2.5 py-1 text-red-700">
+                                        <span className="rounded-full bg-error/10 px-2.5 py-1 text-error">
                                             {revisionSummary.missing} missing
                                         </span>
                                     )}
                                     {revisionSummary.tireIssues > 0 && (
-                                        <span className="rounded-full bg-red-500/10 px-2.5 py-1 text-red-700">
+                                        <span className="rounded-full bg-tertiary/10 px-2.5 py-1 text-tertiary">
                                             {revisionSummary.tireIssues} tire
                                             issues
                                         </span>
@@ -445,7 +445,7 @@ export default function SetupEditor({
                     {actionError && (
                         <div
                             role="alert"
-                            className="rounded-xl border border-red-500/30 bg-red-500/5 p-4 text-sm text-red-700"
+                            className="rounded-xl border border-errorContainer/30 bg-errorContainer/5 p-4 text-sm text-onErrorContainer"
                         >
                             {actionError}
                         </div>
@@ -454,7 +454,7 @@ export default function SetupEditor({
                     {!readOnly && formErrorMessages.length > 0 && (
                         <div
                             role="alert"
-                            className="rounded-xl border border-red-500/30 bg-red-500/5 p-4 text-sm text-red-700"
+                            className="rounded-xl border border-errorContainer/30 bg-errorContainer/5 p-4 text-sm text-onErrorContainer"
                         >
                             {formErrorMessages.map((message, index) => (
                                 <p key={index}>{String(message)}</p>
@@ -521,7 +521,7 @@ export default function SetupEditor({
                                                             <span
                                                                 aria-hidden="true"
                                                                 title="Contains settings to review"
-                                                                className="ml-2 h-2 w-2 shrink-0 rounded-full bg-amber-500 ring-2 ring-current/10"
+                                                                className="ml-2 h-2 w-2 shrink-0 rounded-full bg-warning ring-2 ring-current/10"
                                                             />
                                                         )}
                                                 </button>

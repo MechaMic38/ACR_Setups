@@ -22,7 +22,7 @@ export default function UserRow({
     const getRoleColor = (role: string) => {
         switch (role) {
             case 'admin':
-                return 'bg-errorContainer text-onErrorContainer';
+                return 'bg-tertiaryContainer text-onTertiaryContainer';
             default:
                 return 'bg-surfaceContainer text-onSurfaceContainer';
         }
@@ -78,7 +78,7 @@ export default function UserRow({
                     </button>
                     <button
                         onClick={() => onDeleteUser(user)}
-                        className="rounded-lg bg-surfaceContainer p-2 text-red-500 transition-colors duration-200 hover:bg-red-500/10"
+                        className="rounded-lg bg-surfaceContainer p-2 text-error transition-colors duration-200 hover:bg-error/20"
                         title="Delete user"
                     >
                         <FiTrash2 />

@@ -137,12 +137,12 @@ export default function UserEditModal({
 
                         {/* Error Message */}
                         {showError && (
-                            <div className="flex items-start rounded-lg border border-red-400 bg-red-100 px-4 py-3 text-red-700">
-                                <FiAlertCircle className="mt-0.5 mr-2 shrink-0 text-red-600" />
+                            <div className="flex items-start rounded-lg border border-errorContainer bg-errorContainer/10 px-4 py-3 text-onErrorContainer">
+                                <FiAlertCircle className="mt-0.5 mr-2 shrink-0 text-onErrorContainer" />
                                 <span>{errorMessage}</span>
                                 <button
                                     onClick={() => setShowError(false)}
-                                    className="ml-auto text-red-700 hover:text-red-900"
+                                    className="ml-auto text-onErrorContainer hover:text-onErrorContainer"
                                 >
                                     <FiX size={18} />
                                 </button>
@@ -166,11 +166,10 @@ export default function UserEditModal({
                                         <span
                                             className={`rounded-full px-3 py-1 text-xs font-medium ${
                                                 user.role === 'admin'
-                                                    ? 'border border-red-200 bg-red-100 text-red-800'
-                                                    : 'border border-surfaceContainerHigh bg-surfaceContainer text-onSurface'
+                                                    ? 'bg-tertiaryContainer text-onTertiaryContainer'
+                                                    : 'bg-surfaceContainer text-onSurfaceContainer'
                                             }`}
                                         >
-                                            Current:{' '}
                                             {user.role === 'admin'
                                                 ? 'Administrator'
                                                 : 'Regular User'}
@@ -266,7 +265,7 @@ export default function UserEditModal({
                             </p>
 
                             {errors.role && (
-                                <p className="mt-3 flex items-center text-sm text-red-500">
+                                <p className="mt-3 flex items-center text-sm text-onErrorContainer">
                                     <FiAlertCircle className="mr-1" />
                                     {errors.role}
                                 </p>

@@ -23,11 +23,9 @@ export default function UserShowModal({
     const getRoleColor = (role: string) => {
         switch (role) {
             case 'admin':
-                return 'bg-red-100 text-red-800 border-red-200';
-            case 'moderator':
-                return 'bg-blue-100 text-blue-800 border-blue-200';
+                return 'bg-tertiaryContainer text-onTertiaryContainer';
             default:
-                return 'bg-surfaceContainer text-onSurface border-surfaceContainerHigh';
+                return 'bg-surfaceContainer text-onSurfaceContainer';
         }
     };
 
@@ -105,7 +103,7 @@ export default function UserShowModal({
                                         User Role
                                     </p>
                                     <span
-                                        className={`rounded-full border px-4 py-2 text-sm font-medium ${getRoleColor(
+                                        className={`rounded-full px-3 py-1 text-sm font-medium ${getRoleColor(
                                             user.role,
                                         )}`}
                                     >

@@ -208,7 +208,7 @@ export default function AdminLayout({ children }: PropsWithChildren) {
                                             href={webMainRoutes.logout()}
                                             method="post"
                                             as="button"
-                                            className="flex w-full items-center rounded-lg px-3 py-2 text-left text-sm text-red-500 transition-all duration-200 hover:bg-surfaceContainerHigh"
+                                            className="flex w-full items-center rounded-lg px-3 py-2 text-left text-sm text-error transition-all duration-200 hover:bg-surfaceContainerHigh"
                                         >
                                             <FiLogOut className="mr-2 h-4 w-4" />
                                             Sign Out

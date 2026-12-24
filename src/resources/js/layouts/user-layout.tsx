@@ -194,7 +194,7 @@ export default function UserLayout({
                                                     href={webMainRoutes.logout()}
                                                     method="post"
                                                     as="button"
-                                                    className="flex w-full items-center rounded-lg px-3 py-2 text-left text-sm text-red-500 transition-all duration-200 hover:bg-surfaceContainerHigh"
+                                                    className="flex w-full items-center rounded-lg px-3 py-2 text-left text-sm text-error transition-all duration-200 hover:bg-surfaceContainerHigh"
                                                 >
                                                     <FiLogIn className="mr-2 h-4 w-4" />
                                                     Log Out
@@ -315,7 +315,7 @@ export default function UserLayout({
                                         href={webMainRoutes.logout()}
                                         method="post"
                                         as="button"
-                                        className="flex w-full items-center rounded-xl px-4 py-2 text-left text-sm text-red-500 transition-all duration-200 hover:bg-surfaceContainerHigh"
+                                        className="flex w-full items-center rounded-xl px-4 py-2 text-left text-sm text-onSurface transition-all duration-200 hover:bg-surfaceContainerHigh"
                                         onClick={() => setMobileMenuOpen(false)}
                                     >
                                         <FiLogIn className="mr-2 h-4 w-4" />

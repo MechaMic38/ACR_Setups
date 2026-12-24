@@ -165,12 +165,12 @@ export default function UserCreateModal({
 
                         {/* Error Message */}
                         {showError && (
-                            <div className="flex items-start rounded-lg border border-red-400 bg-red-100 px-4 py-3 text-red-700">
-                                <FiAlertCircle className="mt-0.5 mr-2 shrink-0 text-red-600" />
+                            <div className="flex items-start rounded-lg border border-errorContainer bg-errorContainer/10 px-4 py-3 text-onErrorContainer">
+                                <FiAlertCircle className="mt-0.5 mr-2 shrink-0 text-onErrorContainer" />
                                 <span>{errorMessage}</span>
                                 <button
                                     onClick={() => setShowError(false)}
-                                    className="ml-auto text-red-700 hover:text-red-900"
+                                    className="ml-auto text-onErrorContainer hover:text-onErrorContainer"
                                 >
                                     <FiX size={18} />
                                 </button>

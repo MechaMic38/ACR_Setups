@@ -47,7 +47,7 @@ export default function TireConfiguration({
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
                     {issueCount > 0 && (
-                        <span className="rounded-full bg-amber-500/10 px-2.5 py-1 text-[10px] font-semibold text-amber-700">
+                        <span className="rounded-full bg-warning/10 px-2.5 py-1 text-[10px] font-semibold text-warning">
                             {issueCount} to review
                         </span>
                     )}
@@ -72,7 +72,7 @@ export default function TireConfiguration({
                                 {label}
                                 {needsReview && (
                                     <span
-                                        className="h-1.5 w-1.5 rounded-full bg-amber-500"
+                                        className="h-1.5 w-1.5 rounded-full bg-warning"
                                         title="Tire selection needs review"
                                     />
                                 )}
@@ -85,7 +85,7 @@ export default function TireConfiguration({
                                 onChange={(value) => onChange(key, value?.id)}
                             />
                             {needsReview && (
-                                <div className="mt-2 text-[11px] leading-5 text-red-700">
+                                <div className="mt-2 text-[11px] leading-5 text-error">
                                     {field.errors.length > 0 ? (
                                         field.errors.map((error, index) => (
                                             <p key={`${key}-error-${index}`}>

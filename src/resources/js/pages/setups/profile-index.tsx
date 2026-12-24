@@ -324,9 +324,9 @@ export default function ProfileSetupIndex({
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     {/* Revision Warning */}
                     {hasSetupsNeedingRevision && (
-                        <div className="mb-6 rounded-xl border border-amber-500/30 bg-amber-500/5 p-5">
+                        <div className="mb-6 rounded-xl border border-warning/30 bg-warning/5 p-5">
                             <div className="flex items-start gap-3">
-                                <div className="rounded-lg bg-amber-500/10 p-2 text-amber-500">
+                                <div className="rounded-lg bg-warning/10 p-2 text-warning">
                                     <FiAlertTriangle size={22} />
                                 </div>
 
@@ -343,7 +343,7 @@ export default function ProfileSetupIndex({
                                         visible again.
                                     </p>
 
-                                    <p className="mt-2 text-sm font-medium text-amber-500">
+                                    <p className="mt-2 text-sm font-medium text-warning">
                                         {setupsNeedingRevisionData.meta.total}{' '}
                                         setup
                                         {setupsNeedingRevisionData.meta
@@ -403,7 +403,7 @@ export default function ProfileSetupIndex({
                                     activeView === 'revision'
                                         ? 'bg-surfaceContainer/20'
                                         : hasSetupsNeedingRevision
-                                          ? 'bg-amber-500/10 text-amber-500'
+                                          ? 'bg-warning/10 text-warning'
                                           : 'bg-surfaceContainerHigh'
                                 } `}
                             >

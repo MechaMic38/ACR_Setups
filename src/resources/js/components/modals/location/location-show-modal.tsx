@@ -112,7 +112,7 @@ export default function LocationShowModal({
                                             Surface Type
                                         </p>
                                         <div className="flex flex-wrap gap-3">
-                                            <div className="flex items-center rounded-lg bg-surfaceContainerHigh px-3 py-2">
+                                            <div className="flex items-center rounded-lg bg-surfaceContainerHigh px-3 py-1">
                                                 {SURFACE_TYPES_MAP[
                                                     location.surfaceType as keyof typeof SURFACE_TYPES_MAP
                                                 ]?.icon || <FiMap />}
