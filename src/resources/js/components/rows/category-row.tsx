@@ -1,10 +1,10 @@
-import { Category } from "@/types";
-import React from "react";
-import { FiEdit, FiEye, FiTrash2 } from "react-icons/fi";
+import { FiEye } from 'react-icons/fi';
+
+import { Category } from '@/types';
 
 interface CategoryRowProps {
     category: Category;
-    onShowCategory: (category: CategoryRowProps["category"]) => void;
+    onShowCategory: (category: CategoryRowProps['category']) => void;
 }
 
 export default function CategoryRow({
@@ -12,19 +12,14 @@ export default function CategoryRow({
     onShowCategory,
 }: CategoryRowProps) {
     return (
-        <div className="bg-surface rounded-xl border border-surfaceContainerHigh p-4 hover:border-primary/30 transition-all duration-200">
+        <div className="rounded-xl border border-surfaceContainerHigh bg-surface p-4 transition-all duration-200 hover:border-primary/30">
             <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-4">
-                    <img
-                        className="h-16 w-16 rounded-lg object-contain bg-surfaceContainerHigh p-2"
-                        src={category.imgPath}
-                        alt={category.name}
-                    />
                     <div>
                         <h3 className="text-lg font-semibold text-onSurface">
                             {category.name}
                         </h3>
-                        <p className="text-sm text-onSurface/70 mt-1">
+                        <p className="mt-1 text-sm text-onSurface/70">
                             ID: {category.id}
                         </p>
                     </div>
@@ -32,7 +27,7 @@ export default function CategoryRow({
                 <div className="flex space-x-2">
                     <button
                         onClick={() => onShowCategory(category)}
-                        className="p-2 bg-surfaceContainer rounded-lg text-onSurface hover:bg-surfaceContainerHigh transition-colors duration-200"
+                        className="rounded-lg bg-surfaceContainer p-2 text-onSurface transition-colors duration-200 hover:bg-surfaceContainerHigh"
                         title="View details"
                     >
                         <FiEye />

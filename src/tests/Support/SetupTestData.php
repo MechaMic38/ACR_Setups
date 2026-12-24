@@ -16,24 +16,46 @@ final class SetupTestData
         ?User $user = null,
         ?Location $location = null,
         ?Vehicle $vehicle = null,
+        ?GameVersion $gameVersion = null,
+        ?array $configuration = null,
         array $attributes = [],
     ): Setup {
         $user ??= User::factory()->create();
         $location ??= Location::factory()->create();
         $vehicle ??= Vehicle::factory()->create();
 
-        if ($vehicle->setupBlueprint == null) {
-            $blueprint = SetupBlueprint::factory()->create();
+        // Retrieve or create the vehicle's blueprint.
+        $blueprint = $vehicle->setupBlueprint()->first();
+
+        if (! $blueprint) {
+            $blueprint = SetupBlueprint::factory()->create([
+                'vehicle_id' => $vehicle->id,
+            ]);
+
             $vehicle->setupBlueprint()->associate($blueprint);
+            $vehicle->save();
         }
 
-        return Setup::factory()
+        // Associate the setup with the current game version by default.
+        $gameVersion ??= GameVersion::where('is_current', true)->first()
+            ?? GameVersion::factory()->current()->create();
+
+        $setup = Setup::factory()
             ->for($user)
             ->for($location)
             ->for($vehicle)
-            ->for($vehicle->setupBlueprint, 'blueprint')
+            ->for($blueprint, 'blueprint')
             ->withConfiguration()
-            ->create($attributes);
+            ->create(array_merge([
+                'game_version_id' => $gameVersion->id,
+            ], $attributes));
+
+        // Optionally replace the factory-generated configuration.
+        if ($configuration !== null) {
+            $setup->configuration()->firstOrFail()->update($configuration);
+        }
+
+        return $setup;
     }
 
     public static function createStoreContext(): array

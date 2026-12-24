@@ -1,22 +1,26 @@
-import * as webPasswordConfirmRoutes from "@/routes/password/confirm";
-import InputError from "@/components/form/input-error";
-import TextInput from "@/components/form/text-input";
-import InputLabel from "@/components/form/input-label";
-import PrimaryButton from "@/components/form/primary-button";
-import AuthLayout from "@/layouts/auth-layout";
-import { Head, useForm } from "@inertiajs/react";
-import { FormEventHandler } from "react";
+import { FormEventHandler } from 'react';
+
+import { Head, useForm } from '@inertiajs/react';
+
+import * as webPasswordConfirmRoutes from '@/routes/password/confirm';
+
+import AuthLayout from '@/layouts/auth-layout';
+
+import InputError from '@/components/form/input-error';
+import InputLabel from '@/components/form/input-label';
+import PrimaryButton from '@/components/form/primary-button';
+import TextInput from '@/components/form/text-input';
 
 export default function ConfirmPassword() {
     const { data, setData, post, processing, errors, reset } = useForm({
-        password: "",
+        password: '',
     });
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
 
         post(webPasswordConfirmRoutes.store.url(), {
-            onFinish: () => reset("password"),
+            onFinish: () => reset('password'),
         });
     };
 
@@ -38,7 +42,7 @@ export default function ConfirmPassword() {
                         name="password"
                         value={data.password}
                         className="mt-1 block w-full"
-                        onChange={(e) => setData("password", e.target.value)}
+                        onChange={(e) => setData('password', e.target.value)}
                         error={errors.password}
                     />
 

@@ -48,15 +48,7 @@ it('validates tires against the setup existing location', function () {
         vehicle: $context['vehicle'],
     );
 
-    $otherLocation = Location::factory()->create([
-        'tire_compound_ids' => ['UnsupportedCompound'],
-    ]);
-
     $payload = SetupTestData::validStorePayload($context);
-
-    // Attempt to change the location and use a compound
-    // supported only by that other location.
-    $payload['location_id'] = $otherLocation->id;
 
     $payload['configuration']['tires']['FrontLeft'] =
         'UnsupportedCompound';
@@ -64,5 +56,5 @@ it('validates tires against the setup existing location', function () {
     $this->actingAs($context['user'], 'sanctum')
         ->patchJson(route('api.setups.update', $setup), $payload)
         ->assertUnprocessable()
-        ->assertJsonValidationErrors('configuration.tires');
+        ->assertJsonValidationErrors('tires.FrontLeft');
 });

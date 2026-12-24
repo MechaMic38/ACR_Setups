@@ -1,10 +1,11 @@
+import React, { Fragment } from 'react';
+
 import {
     Dialog,
     DialogBackdrop,
     Transition,
     TransitionChild,
-} from "@headlessui/react";
-import React, { Fragment } from "react";
+} from '@headlessui/react';
 
 interface BaseModalProps {
     isOpen: boolean;
@@ -29,7 +30,7 @@ export default function BaseModal({
                     leaveFrom="opacity-100"
                     leaveTo="opacity-0"
                 >
-                    <DialogBackdrop className="fixed inset-0 bg-black bg-opacity-50" />
+                    <DialogBackdrop className="bg-opacity-50 fixed inset-0 bg-black" />
                 </TransitionChild>
 
                 <div className="fixed inset-0 overflow-y-auto">

@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\SetupConfigurationController;
 use App\Http\Controllers\Api\SetupController;
 use App\Http\Controllers\Api\SetupDefinitionController;
 use App\Http\Controllers\Api\SetupPresetsController;
+use App\Http\Controllers\Api\SetupRevisionController;
 use App\Http\Controllers\Api\TireController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\VehicleController;
@@ -85,16 +86,21 @@ Route::get('/vehicles/{vehicle}/presets', [SetupPresetsController::class, 'vehic
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/logout', [AuthTokenController::class, 'logout'])->name('api.auth.logout');
 
-    // User profile
+    // User's own profile
     Route::get('/profile', [ProfileController::class, 'show'])->name('api.profile.show');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('api.profile.update');
-    Route::patch('/profile/password', [PasswordController::class, 'update'])->name('api.profile.password.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('api.profile.destroy');
+    Route::patch('/profile/password', [PasswordController::class, 'update'])->name('api.profile.password.update');
+    Route::get('/profile/setups', [SetupController::class, 'profileIndex'])->name('api.profile.setups.index');
 
     // Setups
     Route::post('/setups', [SetupController::class, 'store'])->name('api.setups.store');
     Route::patch('/setups/{setup}', [SetupController::class, 'update'])->name('api.setups.update');
     Route::delete('/setups/{setup}', [SetupController::class, 'destroy'])->name('api.setups.destroy');
+
+    // Setup revisions
+    Route::get('/setups/{setup}/revision', [SetupRevisionController::class, 'show'])->name('api.setups.revision.show');
+    Route::patch('/setups/{setup}/revision', [SetupRevisionController::class, 'revise'])->name('api.setups.revision.revise');
 });
 
 /*

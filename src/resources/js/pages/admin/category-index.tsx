@@ -1,25 +1,32 @@
-import * as webAdminCategoryRoutes from "@/routes/admin/categories";
-import * as apiCategoryRoutes from "@/routes/api/categories";
-import FilteredEmptyState from "@/components/filtered-empty-state";
-import TextInput from "@/components/form/text-input";
-import CategoryShowModal from "@/components/modals/category/category-show-modal";
-import Pagination from "@/components/pagination";
-import CategoryRow from "@/components/rows/category-row";
-import CategoryRowSkeleton from "@/components/skeletons/category-row-skeleton";
-import useAxiosForm from "@/hooks/use-axios-form";
-import AdminLayout from "@/layouts/admin-layout";
-import { Category, PaginatedData } from "@/types";
-import { Head, router } from "@inertiajs/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from 'react';
+
+import { Head, router } from '@inertiajs/react';
 import {
-    FiPlus,
-    FiSearch,
-    FiRefreshCw,
-    FiX,
-    FiPackage,
-    FiTag,
     FiGlobe,
-} from "react-icons/fi";
+    FiPackage,
+    FiPlus,
+    FiRefreshCw,
+    FiSearch,
+    FiTag,
+    FiX,
+} from 'react-icons/fi';
+
+import { Category, PaginatedData } from '@/types';
+
+import * as webAdminCategoryRoutes from '@/routes/admin/categories';
+
+import * as apiCategoryRoutes from '@/routes/api/categories';
+
+import useAxiosForm from '@/hooks/use-axios-form';
+
+import AdminLayout from '@/layouts/admin-layout';
+
+import FilteredEmptyState from '@/components/filtered-empty-state';
+import TextInput from '@/components/form/text-input';
+import CategoryShowModal from '@/components/modals/category/category-show-modal';
+import Pagination from '@/components/pagination';
+import CategoryRow from '@/components/rows/category-row';
+import CategoryRowSkeleton from '@/components/skeletons/category-row-skeleton';
 
 interface CategoryIndexProps {
     page?: number;
@@ -37,7 +44,7 @@ const CategoryIndex = ({ page }: CategoryIndexProps) => {
             from: 0,
             last_page: 1,
             links: [],
-            path: "",
+            path: '',
             per_page: 15,
             to: 0,
             total: 0,
@@ -45,7 +52,7 @@ const CategoryIndex = ({ page }: CategoryIndexProps) => {
     });
 
     const [selectedCategory, setSelectedCategory] = useState<Category | null>(
-        null
+        null,
     );
     const [isShowOpen, setIsShowOpen] = useState(false);
 
@@ -55,7 +62,7 @@ const CategoryIndex = ({ page }: CategoryIndexProps) => {
     // Filter state - initialize from URL parameters
     const [filters, setFilters] = useState({
         page: page || 1,
-        name: "",
+        name: '',
     });
 
     // Initial data fetch
@@ -85,8 +92,8 @@ const CategoryIndex = ({ page }: CategoryIndexProps) => {
     const updateUrlWithFilters = (newFilters: typeof filters) => {
         const params: any = {};
 
-        if (newFilters.name) params["name"] = newFilters.name;
-        if (newFilters.page) params["page"] = newFilters.page;
+        if (newFilters.name) params['name'] = newFilters.name;
+        if (newFilters.page) params['page'] = newFilters.page;
 
         router.get(webAdminCategoryRoutes.index.url(), params, {
             preserveState: true,
@@ -102,8 +109,8 @@ const CategoryIndex = ({ page }: CategoryIndexProps) => {
         const params = new URLSearchParams();
 
         // Add current filters to the request
-        if (filters.page) params.append("page", filters.page.toString());
-        if (filters.name) params.append("name", filters.name);
+        if (filters.page) params.append('page', filters.page.toString());
+        if (filters.name) params.append('name', filters.name);
 
         // Add pagination parameters if it's a new URL
         if (url) {
@@ -114,7 +121,7 @@ const CategoryIndex = ({ page }: CategoryIndexProps) => {
         }
 
         const finalUrl = url
-            ? `${url.split("?")[0]}?${params.toString()}`
+            ? `${url.split('?')[0]}?${params.toString()}`
             : `${apiCategoryRoutes.index.url()}?${params.toString()}`;
 
         get(finalUrl, {
@@ -123,7 +130,7 @@ const CategoryIndex = ({ page }: CategoryIndexProps) => {
                 setIsInitialLoading(false);
             },
             onError: (error) => {
-                console.error("Error fetching categories:", error);
+                console.error('Error fetching categories:', error);
             },
         });
     };
@@ -144,7 +151,7 @@ const CategoryIndex = ({ page }: CategoryIndexProps) => {
      */
     const onFilterChange = (key: string, value: string) => {
         switch (key) {
-            case "name":
+            case 'name':
                 setFilters((prev) => ({
                     ...prev,
                     name: value,
@@ -161,7 +168,7 @@ const CategoryIndex = ({ page }: CategoryIndexProps) => {
     const clearFilters = () => {
         const newFilters = {
             page: 1,
-            name: "",
+            name: '',
         };
         setFilters(newFilters);
     };
@@ -172,7 +179,7 @@ const CategoryIndex = ({ page }: CategoryIndexProps) => {
      */
     const onPageChange = (url: string) => {
         const urlObj = new URL(url);
-        const page = urlObj.searchParams.get("page");
+        const page = urlObj.searchParams.get('page');
         if (page) {
             setFilters((prev) => ({
                 ...prev,
@@ -190,20 +197,20 @@ const CategoryIndex = ({ page }: CategoryIndexProps) => {
             <div className="py-6">
                 <div className="mx-auto px-4 sm:px-6 lg:px-8">
                     {/* Header Section */}
-                    <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
+                    <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                         <div>
                             <h1 className="text-3xl font-bold text-onSurface">
                                 Category Management
                             </h1>
-                            <p className="text-onSurface/70 mt-1">
+                            <p className="mt-1 text-onSurface/70">
                                 Manage all vehicle categories
                             </p>
                         </div>
                     </div>
 
                     {/* Search and Filter Bar */}
-                    <div className="bg-surfaceContainer rounded-xl p-4 mb-6 border border-surfaceContainerHigh">
-                        <div className="flex flex-col sm:flex-row gap-4">
+                    <div className="mb-6 rounded-xl border border-surfaceContainerHigh bg-surfaceContainer p-4">
+                        <div className="flex flex-col gap-4 sm:flex-row">
                             <div className="relative flex-1">
                                 <TextInput
                                     type="text"
@@ -211,7 +218,7 @@ const CategoryIndex = ({ page }: CategoryIndexProps) => {
                                     placeholder="Search categories by name..."
                                     value={filters.name}
                                     onChange={(e) =>
-                                        onFilterChange("name", e.target.value)
+                                        onFilterChange('name', e.target.value)
                                     }
                                     icon={
                                         <FiSearch className="text-onSurface/50" />
@@ -220,7 +227,7 @@ const CategoryIndex = ({ page }: CategoryIndexProps) => {
                             </div>
                             <button
                                 onClick={() => fetchCategories()}
-                                className="flex items-center px-4 py-3 bg-surface rounded-lg border border-surfaceContainerHigh hover:border-primary/30 transition-colors duration-200"
+                                className="flex items-center rounded-lg border border-surfaceContainerHigh bg-surface px-4 py-3 transition-colors duration-200 hover:border-primary/30"
                             >
                                 <FiRefreshCw className="text-onSurface/70" />
                             </button>
@@ -229,27 +236,27 @@ const CategoryIndex = ({ page }: CategoryIndexProps) => {
 
                     {/* Active Filters Display */}
                     {hasActiveFilters && (
-                        <div className="bg-surfaceContainer rounded-xl p-4 mb-6 border border-surfaceContainerHigh">
+                        <div className="mb-6 rounded-xl border border-surfaceContainerHigh bg-surfaceContainer p-4">
                             <div className="flex items-center justify-between">
                                 <span className="text-sm font-medium text-onSurface/70">
                                     Active filters:
                                 </span>
                                 <button
                                     onClick={clearFilters}
-                                    className="text-sm text-primary hover:text-primary-600 transition-colors duration-200"
+                                    className="hover:text-primary-600 text-sm text-primary transition-colors duration-200"
                                 >
                                     Clear all
                                 </button>
                             </div>
-                            <div className="flex flex-wrap gap-2 mt-2">
+                            <div className="mt-2 flex flex-wrap gap-2">
                                 {filters.name && (
-                                    <span className="inline-flex items-center px-3 py-1 rounded-full bg-primary/10 text-primary text-sm">
+                                    <span className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-sm text-primary">
                                         Name: {filters.name}
                                         <button
                                             onClick={() =>
-                                                onFilterChange("name", "")
+                                                onFilterChange('name', '')
                                             }
-                                            className="ml-2 hover:text-primary-800"
+                                            className="hover:text-primary-800 ml-2"
                                         >
                                             <FiX size={14} />
                                         </button>
@@ -260,11 +267,11 @@ const CategoryIndex = ({ page }: CategoryIndexProps) => {
                     )}
 
                     {/* Stats Cards */}
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-                        <div className="bg-surfaceContainer rounded-xl p-6 border border-surfaceContainerHigh">
+                    <div className="mb-6 grid grid-cols-1 gap-6 md:grid-cols-3">
+                        <div className="rounded-xl border border-surfaceContainerHigh bg-surfaceContainer p-6">
                             <div className="flex items-center">
-                                <div className="bg-primary/10 p-3 rounded-lg mr-4">
-                                    <FiTag className="text-primary text-xl" />
+                                <div className="mr-4 rounded-lg bg-primary/10 p-3">
+                                    <FiTag className="text-xl text-primary" />
                                 </div>
                                 <div>
                                     <p className="text-sm text-onSurface/70">
@@ -276,10 +283,10 @@ const CategoryIndex = ({ page }: CategoryIndexProps) => {
                                 </div>
                             </div>
                         </div>
-                        <div className="bg-surfaceContainer rounded-xl p-6 border border-surfaceContainerHigh">
+                        <div className="rounded-xl border border-surfaceContainerHigh bg-surfaceContainer p-6">
                             <div className="flex items-center">
-                                <div className="bg-secondary/10 p-3 rounded-lg mr-4">
-                                    <FiGlobe className="text-secondary text-xl" />
+                                <div className="mr-4 rounded-lg bg-secondary/10 p-3">
+                                    <FiGlobe className="text-xl text-secondary" />
                                 </div>
                                 <div>
                                     <p className="text-sm text-onSurface/70">
@@ -291,10 +298,10 @@ const CategoryIndex = ({ page }: CategoryIndexProps) => {
                                 </div>
                             </div>
                         </div>
-                        <div className="bg-surfaceContainer rounded-xl p-6 border border-surfaceContainerHigh">
+                        <div className="rounded-xl border border-surfaceContainerHigh bg-surfaceContainer p-6">
                             <div className="flex items-center">
-                                <div className="bg-tertiary/10 p-3 rounded-lg mr-4">
-                                    <FiPackage className="text-tertiary text-xl" />
+                                <div className="mr-4 rounded-lg bg-tertiary/10 p-3">
+                                    <FiPackage className="text-xl text-tertiary" />
                                 </div>
                                 <div>
                                     <p className="text-sm text-onSurface/70">

@@ -1,25 +1,30 @@
-import * as apiLocationRoutes from "@/routes/api/locations";
-import { Head } from "@inertiajs/react";
-import UserLayout from "@/layouts/user-layout";
-import useAxiosForm from "@/hooks/use-axios-form";
-import { useEffect, useState } from "react";
-import { FiMapPin, FiSearch, FiFilter, FiX } from "react-icons/fi";
-import { Location, PaginatedData } from "@/types";
-import { SURFACE_TYPES_MAP } from "@/constants";
-import SurfaceTypeListbox from "@/components/form/surface-type-list-box";
-import { Field, Label } from "@headlessui/react";
-import TextInput from "@/components/form/text-input";
-import LocationSetupCard from "@/components/cards/location-setup-card";
-import LocationSetupCardSkeleton from "@/components/skeletons/location-setup-card-skeleton";
-import FilteredEmptyState from "@/components/filtered-empty-state";
+import { useEffect, useState } from 'react';
+
+import { Field, Label } from '@headlessui/react';
+import { Head } from '@inertiajs/react';
+import { FiFilter, FiMapPin, FiSearch, FiX } from 'react-icons/fi';
+
+import { Location, PaginatedData } from '@/types';
+
+import { SURFACE_TYPES_MAP } from '@/constants';
+
+import * as apiLocationRoutes from '@/routes/api/locations';
+
+import useAxiosForm from '@/hooks/use-axios-form';
+
+import UserLayout from '@/layouts/user-layout';
+
+import LocationSetupCard from '@/components/cards/location-setup-card';
+import FilteredEmptyState from '@/components/filtered-empty-state';
+import SurfaceTypeListbox from '@/components/form/surface-type-list-box';
+import TextInput from '@/components/form/text-input';
+import LocationSetupCardSkeleton from '@/components/skeletons/location-setup-card-skeleton';
 
 export default function LocationIndex() {
-    const { get, isProcessing } = useAxiosForm<PaginatedData<Location>>(
-        []
-    );
+    const { get, isProcessing } = useAxiosForm<PaginatedData<Location>>([]);
     const [locations, setLocations] = useState<Location[]>([]);
-    const [searchQuery, setSearchQuery] = useState("");
-    const [surfaceFilter, setSurfaceFilter] = useState("");
+    const [searchQuery, setSearchQuery] = useState('');
+    const [surfaceFilter, setSurfaceFilter] = useState('');
     const [isFiltersOpen, setIsFiltersOpen] = useState(false);
 
     useEffect(() => {
@@ -31,20 +36,11 @@ export default function LocationIndex() {
         if (searchQuery) params.name = searchQuery;
         if (surfaceFilter) params.surface_type = surfaceFilter;
 
-        // get(route("api.locations.index", params), {
-        //     onSuccess: (response) => {
-        //         setLocations(response.data.data);
-        //     },
-        // });
-
-        get(
-            apiLocationRoutes.index.url({ query: {...params} }),
-            {
-                onSuccess: (response) => {
-                    setLocations(response.data.data);
-                },
-            }
-        );
+        get(apiLocationRoutes.index.url({ query: { ...params } }), {
+            onSuccess: (response) => {
+                setLocations(response.data.data);
+            },
+        });
     };
 
     const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -52,12 +48,12 @@ export default function LocationIndex() {
     };
 
     const onSurfaceFilterChange = (surfaceType: string | null) => {
-        setSurfaceFilter(surfaceType || "");
+        setSurfaceFilter(surfaceType || '');
     };
 
     const clearFilters = () => {
-        setSearchQuery("");
-        setSurfaceFilter("");
+        setSearchQuery('');
+        setSurfaceFilter('');
     };
 
     const hasActiveFilters = searchQuery || surfaceFilter;
@@ -81,22 +77,23 @@ export default function LocationIndex() {
             <Head title="Rally Locations" />
 
             {/* Hero Section */}
-            <div className="relative bg-surfaceContainer py-16 border-b border-surfaceContainerHigh">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-                    <h1 className="text-4xl font-bold tracking-tight sm:text-5xl text-onSurface">
+            <div className="relative border-b border-surfaceContainerHigh bg-surfaceContainer py-16">
+                <div className="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
+                    <h1 className="text-4xl font-bold tracking-tight text-onSurface sm:text-5xl">
                         Rally Locations
                     </h1>
-                    <p className="mt-4 max-w-3xl mx-auto text-lg text-onSurface/70">
-                        Discover all the challenging stages in EA Sports WRC
+                    <p className="mx-auto mt-4 max-w-3xl text-lg text-onSurface/70">
+                        Discover all the challenging stages in Assetto Corsa
+                        Rally
                     </p>
                 </div>
             </div>
 
             {/* Search and Filter Section */}
             <div className="bg-surface py-8">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="bg-surfaceContainer rounded-xl p-4 mb-6 border border-surfaceContainerHigh">
-                        <div className="flex flex-col sm:flex-row gap-4">
+                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                    <div className="mb-6 rounded-xl border border-surfaceContainerHigh bg-surfaceContainer p-4">
+                        <div className="flex flex-col gap-4 sm:flex-row">
                             <div className="relative flex-1">
                                 <TextInput
                                     type="text"
@@ -112,12 +109,12 @@ export default function LocationIndex() {
                             </div>
                             <button
                                 onClick={() => setIsFiltersOpen(!isFiltersOpen)}
-                                className="flex items-center px-4 py-3 bg-surface rounded-lg border border-surfaceContainerHigh hover:border-primary/30 transition-colors duration-200"
+                                className="flex items-center rounded-lg border border-surfaceContainerHigh bg-surface px-4 py-3 transition-colors duration-200 hover:border-primary/30"
                             >
                                 <FiFilter className="mr-2 text-onSurface/70" />
                                 Filters
                                 {hasActiveFilters && (
-                                    <span className="ml-2 bg-primary text-surfaceContainer text-xs px-2 py-1 rounded-full">
+                                    <span className="ml-2 rounded-full bg-primary px-2 py-1 text-xs text-surfaceContainer">
                                         Active
                                     </span>
                                 )}
@@ -126,16 +123,16 @@ export default function LocationIndex() {
 
                         {/* Advanced Filters Dropdown */}
                         {isFiltersOpen && (
-                            <div className="mt-4 p-4 bg-surface rounded-lg border border-surfaceContainerHigh">
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="mt-4 rounded-lg border border-surfaceContainerHigh bg-surface p-4">
+                                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                                     {/* Surface Type Filter */}
                                     <Field>
-                                        <Label className="block text-sm font-medium text-onSurface/70 mb-2">
+                                        <Label className="mb-2 block text-sm font-medium text-onSurface/70">
                                             Surface Type
                                         </Label>
                                         <SurfaceTypeListbox
                                             options={Object.keys(
-                                                SURFACE_TYPES_MAP
+                                                SURFACE_TYPES_MAP,
                                             )}
                                             selectedOption={surfaceFilter}
                                             onChange={onSurfaceFilterChange}
@@ -148,7 +145,7 @@ export default function LocationIndex() {
                                     <div className="mt-4 flex justify-end">
                                         <button
                                             onClick={clearFilters}
-                                            className="flex items-center px-4 py-2 text-onSurface/70 hover:text-onSurface transition-colors duration-200"
+                                            className="flex items-center px-4 py-2 text-onSurface/70 transition-colors duration-200 hover:text-onSurface"
                                         >
                                             <FiX className="mr-1" />
                                             Clear all filters
@@ -161,39 +158,39 @@ export default function LocationIndex() {
 
                     {/* Active Filters Display */}
                     {hasActiveFilters && (
-                        <div className="bg-surfaceContainer rounded-xl p-4 mb-6 border border-surfaceContainerHigh">
+                        <div className="mb-6 rounded-xl border border-surfaceContainerHigh bg-surfaceContainer p-4">
                             <div className="flex items-center justify-between">
                                 <span className="text-sm font-medium text-onSurface/70">
                                     Active filters:
                                 </span>
                                 <button
                                     onClick={clearFilters}
-                                    className="text-sm text-primary hover:text-primary-600 transition-colors duration-200"
+                                    className="hover:text-primary-600 text-sm text-primary transition-colors duration-200"
                                 >
                                     Clear all
                                 </button>
                             </div>
-                            <div className="flex flex-wrap gap-2 mt-2">
+                            <div className="mt-2 flex flex-wrap gap-2">
                                 {searchQuery && (
-                                    <span className="inline-flex items-center px-3 py-1 rounded-full bg-primary/10 text-primary text-sm">
+                                    <span className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-sm text-primary">
                                         Search: {searchQuery}
                                         <button
-                                            onClick={() => setSearchQuery("")}
-                                            className="ml-2 hover:text-primary-800"
+                                            onClick={() => setSearchQuery('')}
+                                            className="hover:text-primary-800 ml-2"
                                         >
                                             <FiX size={14} />
                                         </button>
                                     </span>
                                 )}
                                 {surfaceFilter && (
-                                    <span className="inline-flex items-center px-3 py-1 rounded-full bg-secondary/10 text-secondary text-sm">
-                                        Surface:{" "}
+                                    <span className="inline-flex items-center rounded-full bg-secondary/10 px-3 py-1 text-sm text-secondary">
+                                        Surface:{' '}
                                         {SURFACE_TYPES_MAP[
                                             surfaceFilter as keyof typeof SURFACE_TYPES_MAP
                                         ]?.text || surfaceFilter}
                                         <button
-                                            onClick={() => setSurfaceFilter("")}
-                                            className="ml-2 hover:text-secondary-800"
+                                            onClick={() => setSurfaceFilter('')}
+                                            className="hover:text-secondary-800 ml-2"
                                         >
                                             <FiX size={14} />
                                         </button>
@@ -208,8 +205,8 @@ export default function LocationIndex() {
                         <div className="mb-6">
                             <p className="text-onSurface/70">
                                 Showing {filteredLocations.length} location
-                                {filteredLocations.length !== 1 ? "s" : ""}
-                                {hasActiveFilters && " (filtered)"}
+                                {filteredLocations.length !== 1 ? 's' : ''}
+                                {hasActiveFilters && ' (filtered)'}
                             </p>
                         </div>
                     )}
@@ -218,9 +215,9 @@ export default function LocationIndex() {
 
             {/* Locations Grid */}
             <div className="bg-surface py-8">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     {isProcessing ? (
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
                             {[...Array(6)].map((_, i) => (
                                 <LocationSetupCardSkeleton key={i} />
                             ))}
@@ -235,7 +232,7 @@ export default function LocationIndex() {
                             onClearFilters={clearFilters}
                         />
                     ) : (
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
                             {filteredLocations.map((location) => (
                                 <LocationSetupCard
                                     key={location.id}

@@ -1,0 +1,13 @@
+{
+    "vehicle_id": "VehicleA",
+    "presets": {
+        "Tarmac": {
+            "Gearbox.GearboxMain.GearsSet": "1",
+            "Wheels.FrontLeft.Camber": -0.5
+        },
+        "Gravel": {
+            "Gearbox.GearboxMain.GearsSet": "5",
+            "Wheels.FrontLeft.Camber": -1.9
+        }
+    }
+}

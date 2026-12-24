@@ -1,5 +1,6 @@
-import AdminLayout from "@/layouts/admin-layout";
-import { Head } from "@inertiajs/react";
+import { Head } from '@inertiajs/react';
+
+import AdminLayout from '@/layouts/admin-layout';
 
 export default function Dashboard() {
     return (

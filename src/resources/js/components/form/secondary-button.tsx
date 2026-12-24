@@ -1,8 +1,8 @@
-import { ButtonHTMLAttributes } from "react";
+import { ButtonHTMLAttributes } from 'react';
 
 export default function SecondaryButton({
-    type = "button",
-    className = "",
+    type = 'button',
+    className = '',
     disabled,
     children,
     ...props
@@ -12,8 +12,8 @@ export default function SecondaryButton({
             {...props}
             type={type}
             className={
-                `px-6 py-3 text-onSurface bg-surfaceContainer rounded-xl hover:bg-surfaceContainerHigh transition-colors duration-200 font-medium ${
-                    disabled && "opacity-25"
+                `rounded-xl bg-surfaceContainer px-6 py-3 font-medium text-onSurface transition-colors duration-200 hover:bg-surfaceContainerHigh ${
+                    disabled && 'opacity-25'
                 } ` + className
             }
             disabled={disabled}

@@ -75,6 +75,47 @@ class SetupService extends Service
     }
 
     /**
+     * Revises an existing setup and its associated configuration.
+     *
+     * The revision operation also updated the setup to the latest game version and
+     * its associated blueprint to the current vehicle blueprint.
+     *
+     * @param \App\Models\Setup $setup The setup instance to be updated.
+     * @param array $data The new data for the setup.
+     * @param array $configuration The new configuration data for the setup.
+     *
+     * @return \App\Models\Setup The updated setup instance.
+     */
+    public function reviseSetup(
+        Setup $setup,
+        array $data,
+        array $configuration
+    ): Setup
+    {
+        // Get current game version
+        $gameVersion = $this->gameVersionService->getCurrent();
+        $data['game_version_id'] = $gameVersion->id;
+
+        // Get the setup blueprint associated with the vehicle
+        $vehicle = $setup->vehicle;
+        $blueprint = $vehicle->setupBlueprint;
+        $data['blueprint_id'] = $blueprint ? $blueprint->id : null;
+
+        // Set needing revision to false
+        $data['needs_revision'] = false;
+
+        return DB::transaction(function () use ($setup, $data, $configuration) {
+            // Update the setup record
+            $setup->update($data);
+
+            // Update the setup configuration record
+            $setup->configuration->update($configuration);
+
+            return $setup;
+        });
+    }
+
+    /**
      * Deletes a setup and its associated configuration.
      *
      * @param \App\Models\Setup $setup The setup instance to be deleted.

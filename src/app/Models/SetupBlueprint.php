@@ -11,7 +11,7 @@ use MongoDB\Laravel\Eloquent\Model;
 /**
  * Eloquent model for setup blueprints.
  *
- * @property int $id The unique identifier for the setup blueprint.
+ * @property string $id The unique identifier for the setup blueprint.
  * @property array $settings The settings of the setup blueprint.
  * @property int $valid_from The number of the game version from which it is valid.
  * @property int $valid_until The number of the game version from which it's not valid anymore.

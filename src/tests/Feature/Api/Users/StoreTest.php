@@ -19,6 +19,7 @@ it('creates a user successfully', function () {
         'username' => 'created-user',
         'email' => 'created-user@example.test',
         'password' => 'A-strong-Password-123!',
+        'password_confirmation' => 'A-strong-Password-123!',
     ];
 
     $response = $this->postJson(
@@ -52,6 +53,7 @@ it('allows administrators to assign a role when creating a user', function () {
         'username' => 'new-admin',
         'email' => 'new-admin@example.test',
         'password' => 'A-strong-Password-123!',
+        'password_confirmation' => 'A-strong-Password-123!',
         'role' => UserRole::ADMIN->value,
     ];
 

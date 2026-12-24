@@ -15,13 +15,14 @@ use Illuminate\Support\Facades\Gate;
 class SetupController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Retrieves all public setups, allowing to filter by user, location and vehicle.
      */
     public function index(Request $request): ResourceCollection
     {
         $perPage = $request->input('per_page', 15);
 
         $setups = Setup::query()
+            ->publiclyVisible()
             ->with(['user', 'location', 'vehicle', 'vehicle.category', 'vehicle.manufacturer'])
             // Filter by user_id (exact match)
             ->when($request->user_id, function ($query, $userId) {
@@ -35,6 +36,43 @@ class SetupController extends Controller
             ->when($request->vehicle_id, function ($query, $vehicleId) {
                 $query->where('vehicle_id', $vehicleId);
             })
+            ->paginate($perPage);
+
+        return SetupResource::collection($setups);
+    }
+
+    /**
+     * Retrieves all setups belonging to the currently authenticated user.
+     */
+    public function profileIndex(Request $request): ResourceCollection
+    {
+        $perPage = $request->integer('per_page', 15);
+
+        $setups = $request->user()
+            ->setups()
+            ->with([
+                'user',
+                'location',
+                'vehicle',
+                'vehicle.category',
+                'vehicle.manufacturer',
+            ])
+            ->when($request->has('needs_revision'), function ($query) use ($request) {
+                $query->where(
+                    'needs_revision',
+                    $request->boolean('needs_revision')
+                );
+            })
+            ->when($request->location_id, function ($query, $locationId) {
+                $query->where('location_id', $locationId);
+            })
+            ->when($request->vehicle_id, function ($query, $vehicleId) {
+                $query->where('vehicle_id', $vehicleId);
+            })
+            ->when($request->surface_condition, function ($query, $surfaceCondition) {
+                $query->where('surface_condition', $surfaceCondition);
+            })
+            ->latest()
             ->paginate($perPage);
 
         return SetupResource::collection($setups);

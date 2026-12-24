@@ -1,31 +1,38 @@
-import * as webAdminVehicleRoutes from "@/routes/admin/vehicles";
-import * as apiCategoryRoutes from "@/routes/api/categories";
-import * as apiManufacturerRoutes from "@/routes/api/manufacturers";
-import * as apiVehicleRoutes from "@/routes/api/vehicles";
-import useAxiosForm from "@/hooks/use-axios-form";
-import AdminLayout from "@/layouts/admin-layout";
-import { PaginatedData, Vehicle, Category, Manufacturer } from "@/types";
-import { Head, router } from "@inertiajs/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from 'react';
+
+import { Field, Label, Select } from '@headlessui/react';
+import { Head, router } from '@inertiajs/react';
+import { BsTools } from 'react-icons/bs';
 import {
-    FiPlus,
-    FiSearch,
     FiFilter,
+    FiPlus,
     FiRefreshCw,
-    FiX,
+    FiSearch,
     FiTag,
-} from "react-icons/fi";
-import VehicleShowModal from "@/components/modals/vehicle/vehicle-show-modal";
-import { Field, Label, Select } from "@headlessui/react";
-import { LiaCarSideSolid } from "react-icons/lia";
-import { BsTools } from "react-icons/bs";
-import CategoryListbox from "@/components/form/category-list-box";
-import ManufacturerListbox from "@/components/form/manufacturer-list-box";
-import TextInput from "@/components/form/text-input";
-import VehicleRowSkeleton from "@/components/skeletons/vehicle-row-skeleton";
-import Pagination from "@/components/pagination";
-import VehicleRow from "@/components/rows/vehicle-row";
-import FilteredEmptyState from "@/components/filtered-empty-state";
+    FiX,
+} from 'react-icons/fi';
+import { LiaCarSideSolid } from 'react-icons/lia';
+
+import { Category, Manufacturer, PaginatedData, Vehicle } from '@/types';
+
+import * as webAdminVehicleRoutes from '@/routes/admin/vehicles';
+
+import * as apiCategoryRoutes from '@/routes/api/categories';
+import * as apiManufacturerRoutes from '@/routes/api/manufacturers';
+import * as apiVehicleRoutes from '@/routes/api/vehicles';
+
+import useAxiosForm from '@/hooks/use-axios-form';
+
+import AdminLayout from '@/layouts/admin-layout';
+
+import FilteredEmptyState from '@/components/filtered-empty-state';
+import CategoryListbox from '@/components/form/category-list-box';
+import ManufacturerListbox from '@/components/form/manufacturer-list-box';
+import TextInput from '@/components/form/text-input';
+import VehicleShowModal from '@/components/modals/vehicle/vehicle-show-modal';
+import Pagination from '@/components/pagination';
+import VehicleRow from '@/components/rows/vehicle-row';
+import VehicleRowSkeleton from '@/components/skeletons/vehicle-row-skeleton';
 
 interface VehicleIndexProps {
     page?: number;
@@ -52,7 +59,7 @@ const VehicleIndex = ({
             from: 0,
             last_page: 1,
             links: [],
-            path: "",
+            path: '',
             per_page: 15,
             to: 0,
             total: 0,
@@ -70,9 +77,9 @@ const VehicleIndex = ({
     // Filter states
     const [filters, setFilters] = useState({
         page: page || 1,
-        name: "",
-        category_id: category_id || "",
-        manufacturer_id: manufacturer_id || "",
+        name: '',
+        category_id: category_id || '',
+        manufacturer_id: manufacturer_id || '',
     });
 
     const [isInitialLoading, setIsInitialLoading] = useState(true);
@@ -108,10 +115,10 @@ const VehicleIndex = ({
         const params: any = {};
 
         if (newFilters.category_id)
-            params["category_id"] = newFilters.category_id;
+            params['category_id'] = newFilters.category_id;
         if (newFilters.manufacturer_id)
-            params["manufacturer_id"] = newFilters.manufacturer_id;
-        if (newFilters.page) params["page"] = newFilters.page;
+            params['manufacturer_id'] = newFilters.manufacturer_id;
+        if (newFilters.page) params['page'] = newFilters.page;
 
         // Use Inertia's router to update URL without full page reload
         router.get(webAdminVehicleRoutes.index.url(), params, {
@@ -129,12 +136,12 @@ const VehicleIndex = ({
         const params = new URLSearchParams();
 
         // Add current filters to the request
-        if (filters.page) params.append("page", filters.page.toString());
-        if (filters.name) params.append("name", filters.name);
+        if (filters.page) params.append('page', filters.page.toString());
+        if (filters.name) params.append('name', filters.name);
         if (filters.category_id)
-            params.append("category_id", filters.category_id);
+            params.append('category_id', filters.category_id);
         if (filters.manufacturer_id)
-            params.append("manufacturer_id", filters.manufacturer_id);
+            params.append('manufacturer_id', filters.manufacturer_id);
 
         // Add pagination parameters if it's a new URL
         if (url) {
@@ -145,7 +152,7 @@ const VehicleIndex = ({
         }
 
         const finalUrl = url
-            ? `${url.split("?")[0]}?${params.toString()}`
+            ? `${url.split('?')[0]}?${params.toString()}`
             : `${apiVehicleRoutes.index.url()}?${params.toString()}`;
 
         get(finalUrl, {
@@ -154,7 +161,7 @@ const VehicleIndex = ({
                 setIsInitialLoading(false);
             },
             onError: (error) => {
-                console.error("Error fetching vehicles:", error);
+                console.error('Error fetching vehicles:', error);
             },
         });
     };
@@ -163,11 +170,14 @@ const VehicleIndex = ({
      * Fetch categories from the API.
      */
     const fetchCategories = async () => {
-        getCategories(apiCategoryRoutes.index.url({ query: { paginate: false } }), {
-            onSuccess: (response) => {
-                setCategories(response.data.data);
+        getCategories(
+            apiCategoryRoutes.index.url({ query: { paginate: false } }),
+            {
+                onSuccess: (response) => {
+                    setCategories(response.data.data);
+                },
             },
-        });
+        );
     };
 
     /**
@@ -200,17 +210,17 @@ const VehicleIndex = ({
      */
     const onFilterChange = (key: string, value: string) => {
         switch (key) {
-            case "name":
+            case 'name':
                 setFilters((prev) => ({ ...prev, name: value }));
                 break;
-            case "category_id":
+            case 'category_id':
                 setFilters((prev) => ({
                     ...prev,
                     category_id: value,
                     page: 1,
                 }));
                 break;
-            case "manufacturer_id":
+            case 'manufacturer_id':
                 setFilters((prev) => ({
                     ...prev,
                     manufacturer_id: value,
@@ -228,9 +238,9 @@ const VehicleIndex = ({
     const clearFilters = () => {
         const newFilters = {
             page: 1,
-            name: "",
-            category_id: "",
-            manufacturer_id: "",
+            name: '',
+            category_id: '',
+            manufacturer_id: '',
         };
         setFilters(newFilters);
     };
@@ -241,7 +251,7 @@ const VehicleIndex = ({
      */
     const onPageChange = (url: string) => {
         const urlObj = new URL(url);
-        const page = urlObj.searchParams.get("page");
+        const page = urlObj.searchParams.get('page');
         if (page) {
             setFilters((prev) => ({
                 ...prev,
@@ -260,20 +270,20 @@ const VehicleIndex = ({
             <div className="py-6">
                 <div className="mx-auto px-4 sm:px-6 lg:px-8">
                     {/* Header Section */}
-                    <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
+                    <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                         <div>
                             <h1 className="text-3xl font-bold text-onSurface">
                                 Vehicle Management
                             </h1>
-                            <p className="text-onSurface/70 mt-1">
+                            <p className="mt-1 text-onSurface/70">
                                 Manage all vehicles of the game
                             </p>
                         </div>
                     </div>
 
                     {/* Search and Filter Bar */}
-                    <div className="bg-surfaceContainer rounded-xl p-4 mb-6 border border-surfaceContainerHigh">
-                        <div className="flex flex-col sm:flex-row gap-4">
+                    <div className="mb-6 rounded-xl border border-surfaceContainerHigh bg-surfaceContainer p-4">
+                        <div className="flex flex-col gap-4 sm:flex-row">
                             <div className="relative flex-1">
                                 <TextInput
                                     type="text"
@@ -281,7 +291,7 @@ const VehicleIndex = ({
                                     placeholder="Search vehicles by name..."
                                     value={filters.name}
                                     onChange={(e) =>
-                                        onFilterChange("name", e.target.value)
+                                        onFilterChange('name', e.target.value)
                                     }
                                     icon={
                                         <FiSearch className="text-onSurface/50" />
@@ -290,12 +300,12 @@ const VehicleIndex = ({
                             </div>
                             <button
                                 onClick={() => setIsFiltersOpen(!isFiltersOpen)}
-                                className="flex items-center px-4 py-3 bg-surface rounded-lg border border-surfaceContainerHigh hover:border-primary/30 transition-colors duration-200"
+                                className="flex items-center rounded-lg border border-surfaceContainerHigh bg-surface px-4 py-3 transition-colors duration-200 hover:border-primary/30"
                             >
                                 <FiFilter className="mr-2 text-onSurface/70" />
                                 Filters
                                 {hasActiveFilters && (
-                                    <span className="ml-2 bg-primary text-surfaceContainer text-xs px-2 py-1 rounded-full">
+                                    <span className="ml-2 rounded-full bg-primary px-2 py-1 text-xs text-surfaceContainer">
                                         Active
                                     </span>
                                 )}
@@ -305,7 +315,7 @@ const VehicleIndex = ({
                                     fetchVehicles();
                                     updateUrlWithFilters(filters);
                                 }}
-                                className="flex items-center px-4 py-3 bg-surface rounded-lg border border-surfaceContainerHigh hover:border-primary/30 transition-colors duration-200"
+                                className="flex items-center rounded-lg border border-surfaceContainerHigh bg-surface px-4 py-3 transition-colors duration-200 hover:border-primary/30"
                             >
                                 <FiRefreshCw className="text-onSurface/70" />
                             </button>
@@ -313,26 +323,24 @@ const VehicleIndex = ({
 
                         {/* Advanced Filters Dropdown */}
                         {isFiltersOpen && (
-                            <div className="mt-4 p-4 bg-surface rounded-lg border border-surfaceContainerHigh">
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="mt-4 rounded-lg border border-surfaceContainerHigh bg-surface p-4">
+                                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                                     {/* Category Filter */}
                                     <Field>
-                                        <Label className="block text-sm font-medium text-onSurface/70 mb-2">
+                                        <Label className="mb-2 block text-sm font-medium text-onSurface/70">
                                             Category
                                         </Label>
                                         <CategoryListbox
                                             options={categories}
-                                            selectedOption={
-                                                categories.find(
-                                                    (category) =>
-                                                        category.id ===
-                                                        filters.category_id,
-                                                )!!
-                                            }
+                                            selectedOption={categories.find(
+                                                (category) =>
+                                                    category.id ===
+                                                    filters.category_id,
+                                            )!}
                                             onChange={(value) =>
                                                 onFilterChange(
-                                                    "category_id",
-                                                    value?.id || "",
+                                                    'category_id',
+                                                    value?.id || '',
                                                 )
                                             }
                                         />
@@ -340,22 +348,20 @@ const VehicleIndex = ({
 
                                     {/* Manufacturer Filter */}
                                     <Field>
-                                        <Label className="block text-sm font-medium text-onSurface/70 mb-2">
+                                        <Label className="mb-2 block text-sm font-medium text-onSurface/70">
                                             Manufacturer
                                         </Label>
                                         <ManufacturerListbox
                                             options={manufacturers}
-                                            selectedOption={
-                                                manufacturers.find(
-                                                    (manufacturer) =>
-                                                        manufacturer.id ===
-                                                        filters.manufacturer_id,
-                                                )!!
-                                            }
+                                            selectedOption={manufacturers.find(
+                                                (manufacturer) =>
+                                                    manufacturer.id ===
+                                                    filters.manufacturer_id,
+                                            )!}
                                             onChange={(value) =>
                                                 onFilterChange(
-                                                    "manufacturer_id",
-                                                    value?.id || "",
+                                                    'manufacturer_id',
+                                                    value?.id || '',
                                                 )
                                             }
                                         />
@@ -367,7 +373,7 @@ const VehicleIndex = ({
                                     <div className="mt-4 flex justify-end">
                                         <button
                                             onClick={clearFilters}
-                                            className="flex items-center px-4 py-2 text-onSurface/70 hover:text-onSurface transition-colors duration-200"
+                                            className="flex items-center px-4 py-2 text-onSurface/70 transition-colors duration-200 hover:text-onSurface"
                                         >
                                             <FiX className="mr-1" />
                                             Clear all filters
@@ -380,35 +386,35 @@ const VehicleIndex = ({
 
                     {/* Active Filters Display */}
                     {hasActiveFilters && (
-                        <div className="bg-surfaceContainer rounded-xl p-4 mb-6 border border-surfaceContainerHigh">
+                        <div className="mb-6 rounded-xl border border-surfaceContainerHigh bg-surfaceContainer p-4">
                             <div className="flex items-center justify-between">
                                 <span className="text-sm font-medium text-onSurface/70">
                                     Active filters:
                                 </span>
                                 <button
                                     onClick={clearFilters}
-                                    className="text-sm text-primary hover:text-primary-600 transition-colors duration-200"
+                                    className="hover:text-primary-600 text-sm text-primary transition-colors duration-200"
                                 >
                                     Clear all
                                 </button>
                             </div>
-                            <div className="flex flex-wrap gap-2 mt-2">
+                            <div className="mt-2 flex flex-wrap gap-2">
                                 {filters.name && (
-                                    <span className="inline-flex items-center px-3 py-1 rounded-full bg-primary/10 text-primary text-sm">
+                                    <span className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-sm text-primary">
                                         Name: {filters.name}
                                         <button
                                             onClick={() =>
-                                                onFilterChange("name", "")
+                                                onFilterChange('name', '')
                                             }
-                                            className="ml-2 hover:text-primary-800"
+                                            className="hover:text-primary-800 ml-2"
                                         >
                                             <FiX size={14} />
                                         </button>
                                     </span>
                                 )}
                                 {filters.category_id && (
-                                    <span className="inline-flex items-center px-3 py-1 rounded-full bg-secondary/10 text-secondary text-sm">
-                                        Category:{" "}
+                                    <span className="inline-flex items-center rounded-full bg-secondary/10 px-3 py-1 text-sm text-secondary">
+                                        Category:{' '}
                                         {
                                             categories.find(
                                                 (c) =>
@@ -419,19 +425,19 @@ const VehicleIndex = ({
                                         <button
                                             onClick={() =>
                                                 onFilterChange(
-                                                    "category_id",
-                                                    "",
+                                                    'category_id',
+                                                    '',
                                                 )
                                             }
-                                            className="ml-2 hover:text-secondary-800"
+                                            className="hover:text-secondary-800 ml-2"
                                         >
                                             <FiX size={14} />
                                         </button>
                                     </span>
                                 )}
                                 {filters.manufacturer_id && (
-                                    <span className="inline-flex items-center px-3 py-1 rounded-full bg-tertiary/10 text-tertiary text-sm">
-                                        Manufacturer:{" "}
+                                    <span className="inline-flex items-center rounded-full bg-tertiary/10 px-3 py-1 text-sm text-tertiary">
+                                        Manufacturer:{' '}
                                         {
                                             manufacturers.find(
                                                 (m) =>
@@ -442,11 +448,11 @@ const VehicleIndex = ({
                                         <button
                                             onClick={() =>
                                                 onFilterChange(
-                                                    "manufacturer_id",
-                                                    "",
+                                                    'manufacturer_id',
+                                                    '',
                                                 )
                                             }
-                                            className="ml-2 hover:text-tertiary-800"
+                                            className="hover:text-tertiary-800 ml-2"
                                         >
                                             <FiX size={14} />
                                         </button>
@@ -457,11 +463,11 @@ const VehicleIndex = ({
                     )}
 
                     {/* Stats Cards */}
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-                        <div className="bg-surfaceContainer rounded-xl p-6 border border-surfaceContainerHigh">
+                    <div className="mb-6 grid grid-cols-1 gap-6 md:grid-cols-3">
+                        <div className="rounded-xl border border-surfaceContainerHigh bg-surfaceContainer p-6">
                             <div className="flex items-center">
-                                <div className="bg-primary/10 p-3 rounded-lg mr-4">
-                                    <LiaCarSideSolid className="text-primary text-xl" />
+                                <div className="mr-4 rounded-lg bg-primary/10 p-3">
+                                    <LiaCarSideSolid className="text-xl text-primary" />
                                 </div>
                                 <div>
                                     <p className="text-sm text-onSurface/70">
@@ -473,10 +479,10 @@ const VehicleIndex = ({
                                 </div>
                             </div>
                         </div>
-                        <div className="bg-surfaceContainer rounded-xl p-6 border border-surfaceContainerHigh">
+                        <div className="rounded-xl border border-surfaceContainerHigh bg-surfaceContainer p-6">
                             <div className="flex items-center">
-                                <div className="bg-secondary/10 p-3 rounded-lg mr-4">
-                                    <FiTag className="text-secondary text-xl" />
+                                <div className="mr-4 rounded-lg bg-secondary/10 p-3">
+                                    <FiTag className="text-xl text-secondary" />
                                 </div>
                                 <div>
                                     <p className="text-sm text-onSurface/70">
@@ -494,10 +500,10 @@ const VehicleIndex = ({
                                 </div>
                             </div>
                         </div>
-                        <div className="bg-surfaceContainer rounded-xl p-6 border border-surfaceContainerHigh">
+                        <div className="rounded-xl border border-surfaceContainerHigh bg-surfaceContainer p-6">
                             <div className="flex items-center">
-                                <div className="bg-tertiary/10 p-3 rounded-lg mr-4">
-                                    <BsTools className="text-tertiary text-xl" />
+                                <div className="mr-4 rounded-lg bg-tertiary/10 p-3">
+                                    <BsTools className="text-xl text-tertiary" />
                                 </div>
                                 <div>
                                     <p className="text-sm text-onSurface/70">

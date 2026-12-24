@@ -1,29 +1,37 @@
-import * as webAdminLocationRoutes from "@/routes/admin/locations";
-import * as apiLocationRoutes from "@/routes/api/locations";
-import FilteredEmptyState from "@/components/filtered-empty-state";
-import SurfaceTypeListbox from "@/components/form/surface-type-list-box";
-import TextInput from "@/components/form/text-input";
-import LocationShowModal from "@/components/modals/location/location-show-modal";
-import Pagination from "@/components/pagination";
-import LocationRow from "@/components/rows/location-row";
-import LocationRowSkeleton from "@/components/skeletons/location-row-skeleton";
-import { SURFACE_TYPES_MAP } from "@/constants";
-import useAxiosForm from "@/hooks/use-axios-form";
-import AdminLayout from "@/layouts/admin-layout";
-import { Location, PaginatedData } from "@/types";
-import { Field, Label } from "@headlessui/react";
-import { Head, router } from "@inertiajs/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from 'react';
+
+import { Field, Label } from '@headlessui/react';
+import { Head, router } from '@inertiajs/react';
 import {
-    FiPlus,
-    FiSearch,
     FiFilter,
-    FiRefreshCw,
-    FiX,
-    FiMapPin,
     FiGlobe,
+    FiMapPin,
     FiPackage,
-} from "react-icons/fi";
+    FiPlus,
+    FiRefreshCw,
+    FiSearch,
+    FiX,
+} from 'react-icons/fi';
+
+import { Location, PaginatedData } from '@/types';
+
+import { SURFACE_TYPES_MAP } from '@/constants';
+
+import * as webAdminLocationRoutes from '@/routes/admin/locations';
+
+import * as apiLocationRoutes from '@/routes/api/locations';
+
+import useAxiosForm from '@/hooks/use-axios-form';
+
+import AdminLayout from '@/layouts/admin-layout';
+
+import FilteredEmptyState from '@/components/filtered-empty-state';
+import SurfaceTypeListbox from '@/components/form/surface-type-list-box';
+import TextInput from '@/components/form/text-input';
+import LocationShowModal from '@/components/modals/location/location-show-modal';
+import Pagination from '@/components/pagination';
+import LocationRow from '@/components/rows/location-row';
+import LocationRowSkeleton from '@/components/skeletons/location-row-skeleton';
 
 interface LocationIndexProps {
     page?: number;
@@ -31,28 +39,27 @@ interface LocationIndexProps {
 }
 
 const LocationIndex = ({ page, surface_type }: LocationIndexProps) => {
-    const { get, isProcessing } = useAxiosForm<PaginatedData<Location>>(
-        []
-    );
-    const [locationsData, setLocationsData] = useState<
-        PaginatedData<Location>
-    >({
-        data: [],
-        links: {},
-        meta: {
-            current_page: 1,
-            from: 0,
-            last_page: 1,
-            links: [],
-            path: "",
-            per_page: 15,
-            to: 0,
-            total: 0,
+    const { get, isProcessing } = useAxiosForm<PaginatedData<Location>>([]);
+    const [locationsData, setLocationsData] = useState<PaginatedData<Location>>(
+        {
+            data: [],
+            links: {},
+            meta: {
+                current_page: 1,
+                from: 0,
+                last_page: 1,
+                links: [],
+                path: '',
+                per_page: 15,
+                to: 0,
+                total: 0,
+            },
         },
-    });
+    );
 
-    const [selectedLocation, setSelectedLocation] =
-        useState<Location | null>(null);
+    const [selectedLocation, setSelectedLocation] = useState<Location | null>(
+        null,
+    );
     const [isShowOpen, setIsShowOpen] = useState(false);
     const [isFiltersOpen, setIsFiltersOpen] = useState(false);
 
@@ -62,8 +69,8 @@ const LocationIndex = ({ page, surface_type }: LocationIndexProps) => {
     // Filter states - initialize from URL parameters
     const [filters, setFilters] = useState({
         page: page || 1,
-        name: "",
-        surface_type: surface_type || "",
+        name: '',
+        surface_type: surface_type || '',
     });
 
     // Initial data fetch
@@ -93,10 +100,10 @@ const LocationIndex = ({ page, surface_type }: LocationIndexProps) => {
     const updateUrlWithFilters = (newFilters: typeof filters) => {
         const params: any = {};
 
-        if (newFilters.name) params["name"] = newFilters.name;
+        if (newFilters.name) params['name'] = newFilters.name;
         if (newFilters.surface_type)
-            params["surface_type"] = newFilters.surface_type;
-        if (newFilters.page) params["page"] = newFilters.page;
+            params['surface_type'] = newFilters.surface_type;
+        if (newFilters.page) params['page'] = newFilters.page;
 
         router.get(webAdminLocationRoutes.index.url(), params, {
             preserveState: true,
@@ -112,10 +119,10 @@ const LocationIndex = ({ page, surface_type }: LocationIndexProps) => {
         const params = new URLSearchParams();
 
         // Add current filters to the request
-        if (filters.page) params.append("page", filters.page.toString());
-        if (filters.name) params.append("name", filters.name);
+        if (filters.page) params.append('page', filters.page.toString());
+        if (filters.name) params.append('name', filters.name);
         if (filters.surface_type)
-            params.append("surface_type", filters.surface_type);
+            params.append('surface_type', filters.surface_type);
 
         // Add pagination parameters if it's a new URL
         if (url) {
@@ -126,7 +133,7 @@ const LocationIndex = ({ page, surface_type }: LocationIndexProps) => {
         }
 
         const finalUrl = url
-            ? `${url.split("?")[0]}?${params.toString()}`
+            ? `${url.split('?')[0]}?${params.toString()}`
             : `${apiLocationRoutes.index.url()}?${params.toString()}`;
 
         get(finalUrl, {
@@ -135,7 +142,7 @@ const LocationIndex = ({ page, surface_type }: LocationIndexProps) => {
                 setIsInitialLoading(false);
             },
             onError: (error) => {
-                console.error("Error fetching locations:", error);
+                console.error('Error fetching locations:', error);
             },
         });
     };
@@ -156,13 +163,13 @@ const LocationIndex = ({ page, surface_type }: LocationIndexProps) => {
      */
     const onFilterChange = (key: string, value: string) => {
         switch (key) {
-            case "name":
+            case 'name':
                 setFilters((prev) => ({
                     ...prev,
                     name: value,
                 }));
                 break;
-            case "surface_type":
+            case 'surface_type':
                 setFilters((prev) => ({
                     ...prev,
                     surface_type: value,
@@ -179,8 +186,8 @@ const LocationIndex = ({ page, surface_type }: LocationIndexProps) => {
     const clearFilters = () => {
         const newFilters = {
             page: 1,
-            name: "",
-            surface_type: "",
+            name: '',
+            surface_type: '',
         };
         setFilters(newFilters);
     };
@@ -191,7 +198,7 @@ const LocationIndex = ({ page, surface_type }: LocationIndexProps) => {
      */
     const onPageChange = (url: string) => {
         const urlObj = new URL(url);
-        const page = urlObj.searchParams.get("page");
+        const page = urlObj.searchParams.get('page');
         if (page) {
             setFilters((prev) => ({
                 ...prev,
@@ -209,20 +216,20 @@ const LocationIndex = ({ page, surface_type }: LocationIndexProps) => {
             <div className="py-6">
                 <div className="mx-auto px-4 sm:px-6 lg:px-8">
                     {/* Header Section */}
-                    <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
+                    <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                         <div>
                             <h1 className="text-3xl font-bold text-onSurface">
                                 Location Management
                             </h1>
-                            <p className="text-onSurface/70 mt-1">
+                            <p className="mt-1 text-onSurface/70">
                                 Manage all racing locations.
                             </p>
                         </div>
                     </div>
 
                     {/* Search and Filter Bar */}
-                    <div className="bg-surfaceContainer rounded-xl p-4 mb-6 border border-surfaceContainerHigh">
-                        <div className="flex flex-col sm:flex-row gap-4">
+                    <div className="mb-6 rounded-xl border border-surfaceContainerHigh bg-surfaceContainer p-4">
+                        <div className="flex flex-col gap-4 sm:flex-row">
                             <div className="relative flex-1">
                                 <TextInput
                                     type="text"
@@ -230,7 +237,7 @@ const LocationIndex = ({ page, surface_type }: LocationIndexProps) => {
                                     placeholder="Search locations by name..."
                                     value={filters.name}
                                     onChange={(e) =>
-                                        onFilterChange("name", e.target.value)
+                                        onFilterChange('name', e.target.value)
                                     }
                                     icon={
                                         <FiSearch className="text-onSurface/50" />
@@ -239,19 +246,19 @@ const LocationIndex = ({ page, surface_type }: LocationIndexProps) => {
                             </div>
                             <button
                                 onClick={() => setIsFiltersOpen(!isFiltersOpen)}
-                                className="flex items-center px-4 py-3 bg-surface rounded-lg border border-surfaceContainerHigh hover:border-primary/30 transition-colors duration-200"
+                                className="flex items-center rounded-lg border border-surfaceContainerHigh bg-surface px-4 py-3 transition-colors duration-200 hover:border-primary/30"
                             >
                                 <FiFilter className="mr-2 text-onSurface/70" />
                                 Filters
                                 {hasActiveFilters && (
-                                    <span className="ml-2 bg-primary text-surfaceContainer text-xs px-2 py-1 rounded-full">
+                                    <span className="ml-2 rounded-full bg-primary px-2 py-1 text-xs text-surfaceContainer">
                                         Active
                                     </span>
                                 )}
                             </button>
                             <button
                                 onClick={() => fetchLocations()}
-                                className="flex items-center px-4 py-3 bg-surface rounded-lg border border-surfaceContainerHigh hover:border-primary/30 transition-colors duration-200"
+                                className="flex items-center rounded-lg border border-surfaceContainerHigh bg-surface px-4 py-3 transition-colors duration-200 hover:border-primary/30"
                             >
                                 <FiRefreshCw className="text-onSurface/70" />
                             </button>
@@ -259,24 +266,24 @@ const LocationIndex = ({ page, surface_type }: LocationIndexProps) => {
 
                         {/* Advanced Filters Dropdown */}
                         {isFiltersOpen && (
-                            <div className="mt-4 p-4 bg-surface rounded-lg border border-surfaceContainerHigh">
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="mt-4 rounded-lg border border-surfaceContainerHigh bg-surface p-4">
+                                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                                     {/* Surface Type Filter */}
                                     <Field>
-                                        <Label className="block text-sm font-medium text-onSurface/70 mb-2">
+                                        <Label className="mb-2 block text-sm font-medium text-onSurface/70">
                                             Surface Type
                                         </Label>
                                         <SurfaceTypeListbox
                                             options={Object.keys(
-                                                SURFACE_TYPES_MAP
+                                                SURFACE_TYPES_MAP,
                                             )}
                                             selectedOption={
                                                 filters.surface_type
                                             }
                                             onChange={(value) =>
                                                 onFilterChange(
-                                                    "surface_type",
-                                                    value || ""
+                                                    'surface_type',
+                                                    value || '',
                                                 )
                                             }
                                         />
@@ -288,7 +295,7 @@ const LocationIndex = ({ page, surface_type }: LocationIndexProps) => {
                                     <div className="mt-4 flex justify-end">
                                         <button
                                             onClick={clearFilters}
-                                            className="flex items-center px-4 py-2 text-onSurface/70 hover:text-onSurface transition-colors duration-200"
+                                            className="flex items-center px-4 py-2 text-onSurface/70 transition-colors duration-200 hover:text-onSurface"
                                         >
                                             <FiX className="mr-1" />
                                             Clear all filters
@@ -301,46 +308,46 @@ const LocationIndex = ({ page, surface_type }: LocationIndexProps) => {
 
                     {/* Active Filters Display */}
                     {hasActiveFilters && (
-                        <div className="bg-surfaceContainer rounded-xl p-4 mb-6 border border-surfaceContainerHigh">
+                        <div className="mb-6 rounded-xl border border-surfaceContainerHigh bg-surfaceContainer p-4">
                             <div className="flex items-center justify-between">
                                 <span className="text-sm font-medium text-onSurface/70">
                                     Active filters:
                                 </span>
                                 <button
                                     onClick={clearFilters}
-                                    className="text-sm text-primary hover:text-primary-600 transition-colors duration-200"
+                                    className="hover:text-primary-600 text-sm text-primary transition-colors duration-200"
                                 >
                                     Clear all
                                 </button>
                             </div>
-                            <div className="flex flex-wrap gap-2 mt-2">
+                            <div className="mt-2 flex flex-wrap gap-2">
                                 {filters.name && (
-                                    <span className="inline-flex items-center px-3 py-1 rounded-full bg-primary/10 text-primary text-sm">
+                                    <span className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-sm text-primary">
                                         Name: {filters.name}
                                         <button
                                             onClick={() =>
-                                                onFilterChange("name", "")
+                                                onFilterChange('name', '')
                                             }
-                                            className="ml-2 hover:text-primary-800"
+                                            className="hover:text-primary-800 ml-2"
                                         >
                                             <FiX size={14} />
                                         </button>
                                     </span>
                                 )}
                                 {filters.surface_type && (
-                                    <span className="inline-flex items-center px-3 py-1 rounded-full bg-secondary/10 text-secondary text-sm">
-                                        Surface:{" "}
+                                    <span className="inline-flex items-center rounded-full bg-secondary/10 px-3 py-1 text-sm text-secondary">
+                                        Surface:{' '}
                                         {SURFACE_TYPES_MAP[
                                             filters.surface_type as keyof typeof SURFACE_TYPES_MAP
                                         ]?.text || filters.surface_type}
                                         <button
                                             onClick={() =>
                                                 onFilterChange(
-                                                    "surface_type",
-                                                    ""
+                                                    'surface_type',
+                                                    '',
                                                 )
                                             }
-                                            className="ml-2 hover:text-secondary-800"
+                                            className="hover:text-secondary-800 ml-2"
                                         >
                                             <FiX size={14} />
                                         </button>
@@ -351,11 +358,11 @@ const LocationIndex = ({ page, surface_type }: LocationIndexProps) => {
                     )}
 
                     {/* Stats Cards */}
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-                        <div className="bg-surfaceContainer rounded-xl p-6 border border-surfaceContainerHigh">
+                    <div className="mb-6 grid grid-cols-1 gap-6 md:grid-cols-3">
+                        <div className="rounded-xl border border-surfaceContainerHigh bg-surfaceContainer p-6">
                             <div className="flex items-center">
-                                <div className="bg-primary/10 p-3 rounded-lg mr-4">
-                                    <FiMapPin className="text-primary text-xl" />
+                                <div className="mr-4 rounded-lg bg-primary/10 p-3">
+                                    <FiMapPin className="text-xl text-primary" />
                                 </div>
                                 <div>
                                     <p className="text-sm text-onSurface/70">
@@ -367,10 +374,10 @@ const LocationIndex = ({ page, surface_type }: LocationIndexProps) => {
                                 </div>
                             </div>
                         </div>
-                        <div className="bg-surfaceContainer rounded-xl p-6 border border-surfaceContainerHigh">
+                        <div className="rounded-xl border border-surfaceContainerHigh bg-surfaceContainer p-6">
                             <div className="flex items-center">
-                                <div className="bg-secondary/10 p-3 rounded-lg mr-4">
-                                    <FiGlobe className="text-secondary text-xl" />
+                                <div className="mr-4 rounded-lg bg-secondary/10 p-3">
+                                    <FiGlobe className="text-xl text-secondary" />
                                 </div>
                                 <div>
                                     <p className="text-sm text-onSurface/70">
@@ -382,10 +389,10 @@ const LocationIndex = ({ page, surface_type }: LocationIndexProps) => {
                                 </div>
                             </div>
                         </div>
-                        <div className="bg-surfaceContainer rounded-xl p-6 border border-surfaceContainerHigh">
+                        <div className="rounded-xl border border-surfaceContainerHigh bg-surfaceContainer p-6">
                             <div className="flex items-center">
-                                <div className="bg-tertiary/10 p-3 rounded-lg mr-4">
-                                    <FiPackage className="text-tertiary text-xl" />
+                                <div className="mr-4 rounded-lg bg-tertiary/10 p-3">
+                                    <FiPackage className="text-xl text-tertiary" />
                                 </div>
                                 <div>
                                     <p className="text-sm text-onSurface/70">

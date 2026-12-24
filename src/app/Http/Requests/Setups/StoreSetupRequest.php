@@ -2,10 +2,12 @@
 
 namespace App\Http\Requests\Setups;
 
+use App\Concerns\SetupValidationRules;
 use App\Enums\SurfaceConditionEnum;
 use App\Models\Location;
 use App\Models\Setup;
 use App\Models\Vehicle;
+use App\Validation\SetupConfigurationValidator;
 use App\Validation\ValidateSetupConfiguration;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -14,6 +16,8 @@ use Illuminate\Validation\Rules\Enum;
 
 class StoreSetupRequest extends FormRequest
 {
+    use SetupValidationRules;
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -35,9 +39,7 @@ class StoreSetupRequest extends FormRequest
             'location_id' => ['required', 'string', 'exists:locations,id'],
             'vehicle_id' => ['required', 'string', 'exists:vehicles,id'],
             // Configuration
-            'configuration' => ['required', 'array'],
-            'configuration.tires' => ['required', 'array'],
-            'configuration.settings' => ['required', 'array'],
+            ...$this->configurationRules(),
         ];
     }
 
@@ -55,7 +57,11 @@ class StoreSetupRequest extends FormRequest
         }
 
         return [
-            new ValidateSetupConfiguration($location, $vehicle),
+            new ValidateSetupConfiguration(
+                $location,
+                $vehicle,
+                new SetupConfigurationValidator()
+            ),
         ];
     }
 }

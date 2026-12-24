@@ -30,6 +30,8 @@ Route::get('/locations/{location}/setups', [LocationController::class, 'show'])-
 
 Route::get('/setups/{setup}', [SetupController::class, 'show'])->name('setups.show');
 
+Route::get('/users/{user}/setups', [SetupController::class, 'userIndex'])->name('users.setups.index');
+
 Route::get('/vehicles', [VehicleController::class, 'index'])->name('vehicles.index');
 Route::get('/vehicles/{vehicle}/setups', [VehicleController::class, 'show'])->name('vehicles.show');
 
@@ -44,7 +46,7 @@ Route::get('/vehicles/{vehicle}/setups', [VehicleController::class, 'show'])->na
 
 Route::middleware(['auth'])->group(function () {
     // Profile
-    Route::get('/profile/setups', [SetupController::class, 'userIndex'])->name('profile.setups.index');
+    Route::get('/profile/setups', [SetupController::class, 'profileIndex'])->name('profile.setups.index');
 
     // Settings
     Route::get('/settings/profile', [ProfileController::class, 'edit'])->name('settings.profile.edit');
@@ -58,6 +60,9 @@ Route::middleware(['auth'])->group(function () {
 
     // Setup editing
     Route::get('/setups/{setup}/edit/configuration', [SetupController::class, 'editConfiguration'])->name('setups.edit.configuration');
+
+    // Setup revisioning
+    Route::get('/setups/{setup}/revision/configuration', [SetupController::class, 'reviseConfiguration'])->name('setups.revise.configuration');
 });
 
 /*
@@ -84,4 +89,4 @@ Route::prefix('admin')
         Route::get('/vehicles', [VehicleController::class, 'adminIndex'])->name('admin.vehicles.index');
     });
 
-require __DIR__.'/settings.php';
+// require __DIR__.'/settings.php';

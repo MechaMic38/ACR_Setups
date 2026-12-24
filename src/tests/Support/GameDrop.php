@@ -12,6 +12,8 @@ class GameDrop
 {
     private static array $dirs = [];
 
+    private const FIXTURE_PATH = 'tests/Fixtures/GameVersion/valid/json';
+
     public array $version = [];
     public array $definition = [];
     public array $manufacturers = [];
@@ -28,57 +30,40 @@ class GameDrop
     {
         $d = new static();
 
-        $d->version = ['name' => $versionName, 'setup_definition_path' => 'setup_definition.json'];
+        $d->version = self::readJson('game_version.json');
+        $d->version['name'] = $versionName;
 
-        $d->definition = [
-            'settings' => [
-                'Gearbox.GearsSet'        => ['type' => 'database_reference_set', 'label' => 'Gear set'],
-                'Suspension.Front.Camber' => ['type' => 'float', 'label' => 'Front camber'],
-            ],
-            'groups' => [
-                ['kind' => 'group', 'name' => 'Gearbox', 'children' => [
-                    ['kind' => 'setting', 'path' => 'Gearbox.GearsSet'],
-                ]],
-                ['kind' => 'group', 'name' => 'Suspension', 'children' => [
-                    ['kind' => 'setting', 'path' => 'Suspension.Front.Camber'],
-                ]],
-            ],
-            'symmetrical_settings' => [],
-        ];
+        $d->definition = self::readJson('setup_definition.json');
+        $d->manufacturers = self::readJson('manufacturers.json');
+        $d->categories = self::readJson('categories.json');
+        $d->tires = self::readJson('tires.json');
+        $d->locations = self::readJson('locations.json');
+        $d->vehicles = self::readJson('vehicles.json');
 
-        $d->manufacturers = [['_id' => 'MakerX', 'name' => 'Maker X', 'img_path' => 'images/manufacturers/MakerX.png']];
-        $d->categories    = [['_id' => 'CatY', 'name' => 'Category Y']];
-        $d->tires         = [['_id' => 'TarmacSoft', 'name' => 'Soft', 'description' => '', 'type' => 'Tarmac', 'surface_conditions' => ['Dry']]];
-        $d->locations     = [[
-            '_id' => 'Alsace', 'name' => 'Alsace', 'description' => '', 'country' => 'France',
-            'surface_type' => 'Tarmac', 'tire_compound_ids' => ['TarmacSoft'],
-            'img_banner_path' => 'images/locations/Alsace_banner.png',
-            'img_bg_path' => 'images/locations/Alsace_bg.png',
-        ]];
+        foreach ($d->vehicles as $vehicle) {
+            $id = $vehicle['_id'];
 
-        foreach (['VehicleA', 'VehicleB'] as $id) {
-            $d->vehicles[] = [
-                '_id' => $id, 'name' => $id,
-                'manufacturer_id' => 'MakerX', 'category_id' => 'CatY',
-                'setup_blueprint_path' => "vehicle_blueprints/{$id}.json",
-                'setup_presets_path'   => "vehicle_presets/{$id}.json",
-                'img_path' => "images/vehicles/{$id}.png",
-            ];
-            $d->blueprints[$id] = [
-                'vehicle_id' => $id,
-                'settings' => [
-                    'Gearbox.GearsSet'        => ['type' => 'database_reference_set', 'options' => ['1', '2', '3']],
-                    'Suspension.Front.Camber' => ['type' => 'float', 'range' => ['min' => -3.0, 'max' => 0.0, 'step' => 0.1]],
-                ],
-                'warnings' => [],
-            ];
-            $d->presets[$id] = [
-                'vehicle_id' => $id,
-                'presets' => ['Tarmac' => ['Gearbox.GearsSet' => '1', 'Suspension.Front.Camber' => -1.5]],
-            ];
+            $d->blueprints[$id] = self::readJson(
+                $vehicle['setup_blueprint_path']
+            );
+
+            $d->presets[$id] = self::readJson(
+                $vehicle['setup_presets_path']
+            );
         }
 
         return $d;
+    }
+
+    private static function readJson(string $path): array
+    {
+        $file = base_path(self::FIXTURE_PATH . '/' . $path);
+
+        return json_decode(
+            File::get($file),
+            associative: true,
+            flags: JSON_THROW_ON_ERROR,
+        );
     }
 
     /** Also write the (fake) image files referenced by the JSON. */
@@ -88,10 +73,29 @@ class GameDrop
         return $this;
     }
 
-    /** A real change: narrows the camber range of one vehicle. */
-    public function changeBlueprint(string $vehicleId): static
-    {
-        $this->blueprints[$vehicleId]['settings']['Suspension.Front.Camber']['range']['max'] = -0.5;
+    public function setBlueprintRange(
+        string $vehicleId,
+        string $setting,
+        string $bound,
+        int|float $value,
+    ): static {
+        if (! in_array($bound, ['min', 'max'], true)) {
+            throw new \InvalidArgumentException(
+                "Invalid range bound: {$bound}."
+            );
+        }
+
+        if (
+            ! isset($this->blueprints[$vehicleId])
+            || ! isset($this->blueprints[$vehicleId]['settings'][$setting]['range'])
+        ) {
+            throw new \InvalidArgumentException(
+                "Setting '{$setting}' does not have a range in blueprint '{$vehicleId}'."
+            );
+        }
+
+        $this->blueprints[$vehicleId]['settings'][$setting]['range'][$bound] = $value;
+
         return $this;
     }
 
@@ -119,10 +123,19 @@ class GameDrop
             mkdir("{$dir}/{$sub}", 0777, true);
         }
 
-        $put = fn (string $rel, array $data) => file_put_contents(
-            "{$dir}/json/{$rel}",
-            json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)
-        );
+        $put = function (string $rel, array $data) use ($dir) {
+            $file = "{$dir}/json/{$rel}";
+
+            File::ensureDirectoryExists(dirname($file));
+
+            file_put_contents(
+                $file,
+                json_encode(
+                    $data,
+                    JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES,
+                ),
+            );
+        };
 
         $put('game_version.json', $this->version);
         $put('setup_definition.json', $this->definition);
@@ -132,11 +145,18 @@ class GameDrop
         $put('locations.json', $this->locations);
         $put('vehicles.json', $this->vehicles);
 
-        foreach ($this->blueprints as $id => $blueprint) {
-            $put("vehicle_blueprints/{$id}.json", $blueprint);
-        }
-        foreach ($this->presets as $id => $preset) {
-            $put("vehicle_presets/{$id}.json", $preset);
+        foreach ($this->vehicles as $vehicle) {
+            $id = $vehicle['_id'];
+
+            $put(
+                $vehicle['setup_blueprint_path'],
+                $this->blueprints[$id],
+            );
+
+            $put(
+                $vehicle['setup_presets_path'],
+                $this->presets[$id],
+            );
         }
 
         if ($this->withImages) {

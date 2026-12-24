@@ -20,7 +20,7 @@ use Laravel\Sanctum\HasApiTokens;
 /**
  * Eloquent model for users.
  *
- * @property int $id The unique identifier for the user.
+ * @property string $id The unique identifier for the user.
  * @property string $username The username of the user.
  * @property string $email The email address of the user.
  * @property string $role The role of the user (e.g., admin, user).

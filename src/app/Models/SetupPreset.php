@@ -10,7 +10,7 @@ use MongoDB\Laravel\Eloquent\Model;
 /**
  * Eloquent model for setup preset.
  *
- * @property int $id The unique identifier for the setup preset.
+ * @property string $id The unique identifier for the setup preset.
  * @property string $setup_blueprint_id The identifier of the setup blueprint to which the preset is tied to.
  * @property array $presets The preset variants of the setup preset.
  */

@@ -1,11 +1,15 @@
-import * as webPasswordRoutes from "@/routes/password";
-import InputError from "@/components/form/input-error";
-import TextInput from "@/components/form/text-input";
-import InputLabel from "@/components/form/input-label";
-import PrimaryButton from "@/components/form/primary-button";
-import AuthLayout from "@/layouts/auth-layout";
-import { Head, useForm } from "@inertiajs/react";
-import { FormEventHandler } from "react";
+import { FormEventHandler } from 'react';
+
+import { Head, useForm } from '@inertiajs/react';
+
+import * as webPasswordRoutes from '@/routes/password';
+
+import AuthLayout from '@/layouts/auth-layout';
+
+import InputError from '@/components/form/input-error';
+import InputLabel from '@/components/form/input-label';
+import PrimaryButton from '@/components/form/primary-button';
+import TextInput from '@/components/form/text-input';
 
 export default function ResetPassword({
     token,
@@ -17,15 +21,15 @@ export default function ResetPassword({
     const { data, setData, post, processing, errors, reset } = useForm({
         token: token,
         email: email,
-        password: "",
-        password_confirmation: "",
+        password: '',
+        password_confirmation: '',
     });
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
 
         post(webPasswordRoutes.update.url(), {
-            onFinish: () => reset("password", "password_confirmation"),
+            onFinish: () => reset('password', 'password_confirmation'),
         });
     };
 
@@ -42,7 +46,7 @@ export default function ResetPassword({
                         name="email"
                         value={data.email}
                         className="mt-1 block w-full"
-                        onChange={(e) => setData("email", e.target.value)}
+                        onChange={(e) => setData('email', e.target.value)}
                         error={errors.email}
                     />
 
@@ -57,7 +61,7 @@ export default function ResetPassword({
                         name="password"
                         value={data.password}
                         className="mt-1 block w-full"
-                        onChange={(e) => setData("password", e.target.value)}
+                        onChange={(e) => setData('password', e.target.value)}
                         error={errors.password}
                     />
 
@@ -76,7 +80,7 @@ export default function ResetPassword({
                         value={data.password_confirmation}
                         className="mt-1 block w-full"
                         onChange={(e) =>
-                            setData("password_confirmation", e.target.value)
+                            setData('password_confirmation', e.target.value)
                         }
                         error={errors.password_confirmation}
                     />

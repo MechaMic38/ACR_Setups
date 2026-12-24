@@ -6,8 +6,11 @@
         "build": "vp build",
         "build:ssr": "vp build && vp build --ssr",
         "dev": "vp dev --host",
+        "lint": "vp lint",
+        "lint:fix": "vp lint --fix",
         "check": "vp check",
         "check:fix": "vp check --fix",
+        "prettify": "prettier . --write",
         "types:check": "tsc --noEmit"
     },
     "dependencies": {
@@ -52,8 +55,11 @@
     "devDependencies": {
         "@laravel/vite-plugin-wayfinder": "^0.1.3",
         "@rolldown/plugin-babel": "^0.2.3",
+        "@trivago/prettier-plugin-sort-imports": "^7.0.0",
         "@types/node": "^22.13.5",
         "babel-plugin-react-compiler": "^1.0.0",
+        "prettier": "^3.10.3",
+        "prettier-plugin-tailwindcss": "^0.8.1",
         "vite-plus": "1.4.0"
     },
     "optionalDependencies": {

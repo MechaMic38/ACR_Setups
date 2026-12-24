@@ -1,16 +1,20 @@
-import * as webMainRoutes from "@/routes";
-import * as webLoginRoutes from "@/routes/login";
-import * as webPasswordRoutes from "@/routes/password";
-import Checkbox from "@/components/form/checkbox";
-import TextInput from "@/components/form/text-input";
-import InputError from "@/components/form/input-error";
-import InputLabel from "@/components/form/input-label";
-import PrimaryButton from "@/components/form/primary-button";
-import AuthLayout from "@/layouts/auth-layout";
-import { Field } from "@headlessui/react";
-import { Head, Link, useForm } from "@inertiajs/react";
-import { FormEventHandler } from "react";
-import { FiMail, FiLock, FiAlertCircle } from "react-icons/fi";
+import { FormEventHandler } from 'react';
+
+import * as webMainRoutes from '@/routes';
+import { Field } from '@headlessui/react';
+import { Head, Link, useForm } from '@inertiajs/react';
+import { FiAlertCircle, FiLock, FiMail } from 'react-icons/fi';
+
+import * as webLoginRoutes from '@/routes/login';
+import * as webPasswordRoutes from '@/routes/password';
+
+import AuthLayout from '@/layouts/auth-layout';
+
+import Checkbox from '@/components/form/checkbox';
+import InputError from '@/components/form/input-error';
+import InputLabel from '@/components/form/input-label';
+import PrimaryButton from '@/components/form/primary-button';
+import TextInput from '@/components/form/text-input';
 
 export default function Login({
     status,
@@ -20,15 +24,15 @@ export default function Login({
     canResetPassword: boolean;
 }) {
     const { data, setData, post, processing, errors, reset } = useForm({
-        email: "",
-        password: "",
+        email: '',
+        password: '',
         remember: false,
     });
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
         post(webLoginRoutes.store.url(), {
-            onFinish: () => reset("password"),
+            onFinish: () => reset('password'),
         });
     };
 
@@ -36,10 +40,10 @@ export default function Login({
         <AuthLayout
             header={
                 <>
-                    <h1 className="text-2xl font-bold text-onSurface mt-4">
+                    <h1 className="mt-4 text-2xl font-bold text-onSurface">
                         Welcome Back
                     </h1>
-                    <p className="text-onSurface/70 mt-2">
+                    <p className="mt-2 text-onSurface/70">
                         Sign in to your account
                     </p>
                 </>
@@ -49,7 +53,7 @@ export default function Login({
 
             {/* Status Message */}
             {status && (
-                <div className="mb-6 bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-xl flex items-center">
+                <div className="mb-6 flex items-center rounded-xl border border-green-400 bg-green-100 px-4 py-3 text-green-700">
                     <FiAlertCircle className="mr-2" />
                     <span className="text-sm">{status}</span>
                 </div>
@@ -61,7 +65,7 @@ export default function Login({
                     <InputLabel
                         htmlFor="email"
                         value="Email Address"
-                        className="block text-sm font-medium text-onSurface/70 mb-2"
+                        className="mb-2 block text-sm font-medium text-onSurface/70"
                     />
                     <TextInput
                         type="email"
@@ -69,7 +73,7 @@ export default function Login({
                         placeholder="Enter your email address"
                         required
                         value={data.email}
-                        onChange={(e) => setData("email", e.target.value)}
+                        onChange={(e) => setData('email', e.target.value)}
                         error={errors.email}
                         icon={<FiMail className="h-5 w-5 text-onSurface/50" />}
                     />
@@ -81,7 +85,7 @@ export default function Login({
                     <InputLabel
                         htmlFor="password"
                         value="Password"
-                        className="block text-sm font-medium text-onSurface/70 mb-2"
+                        className="mb-2 block text-sm font-medium text-onSurface/70"
                     />
                     <TextInput
                         type="password"
@@ -89,7 +93,7 @@ export default function Login({
                         placeholder="Enter your password"
                         required
                         value={data.password}
-                        onChange={(e) => setData("password", e.target.value)}
+                        onChange={(e) => setData('password', e.target.value)}
                         error={errors.password}
                         icon={<FiLock className="h-5 w-5 text-onSurface/50" />}
                     />
@@ -103,7 +107,7 @@ export default function Login({
                             name="remember"
                             checked={data.remember}
                             onChange={(e) =>
-                                setData("remember", e.target.checked)
+                                setData('remember', e.target.checked)
                             }
                         />
                         <span className="ms-2 text-sm text-onSurface/80">
@@ -114,7 +118,7 @@ export default function Login({
                     {canResetPassword && (
                         <Link
                             href={webPasswordRoutes.request()}
-                            className="text-sm text-primary hover:text-primary-600 transition-colors duration-200"
+                            className="hover:text-primary-600 text-sm text-primary transition-colors duration-200"
                         >
                             Forgot password?
                         </Link>
@@ -124,23 +128,23 @@ export default function Login({
                 {/* Submit Button */}
                 <div className="mt-6">
                     <PrimaryButton
-                        className="w-full justify-center py-3 px-4 border border-transparent rounded-xl shadow-sm text-sm font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 transition-all duration-200 transform hover:scale-105"
+                        className="w-full transform justify-center rounded-xl border border-transparent px-4 py-3 text-sm font-medium shadow-sm transition-all duration-200 hover:scale-105 focus:ring-2 focus:ring-offset-2 focus:outline-none"
                         disabled={processing}
                     >
                         {processing ? (
                             <div className="flex items-center">
-                                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current mr-2"></div>
+                                <div className="mr-2 h-4 w-4 animate-spin rounded-full border-b-2 border-current"></div>
                                 Signing in...
                             </div>
                         ) : (
-                            "Sign in"
+                            'Sign in'
                         )}
                     </PrimaryButton>
                 </div>
 
                 {/* Error Summary */}
                 {(errors.email || errors.password) && (
-                    <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-xl">
+                    <div className="rounded-xl border border-red-400 bg-red-100 px-4 py-3 text-red-700">
                         <div className="flex items-center">
                             <FiAlertCircle className="mr-2" />
                             <span className="text-sm">
@@ -153,11 +157,11 @@ export default function Login({
 
             {/* Sign Up Link */}
             <div className="mt-8 text-center">
-                <p className="text-onSurface/70 text-sm">
-                    Don't have an account?{" "}
+                <p className="text-sm text-onSurface/70">
+                    Don't have an account?{' '}
                     <Link
                         href={webMainRoutes.register()}
-                        className="text-primary hover:text-primary-600 font-medium transition-colors duration-200"
+                        className="hover:text-primary-600 font-medium text-primary transition-colors duration-200"
                     >
                         Sign up
                     </Link>

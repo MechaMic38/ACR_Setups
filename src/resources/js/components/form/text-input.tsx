@@ -1,6 +1,7 @@
-import { Input } from "@headlessui/react";
-import React, { useState } from "react";
-import { FiEye, FiEyeOff } from "react-icons/fi";
+import React, { useState } from 'react';
+
+import { Input } from '@headlessui/react';
+import { FiEye, FiEyeOff } from 'react-icons/fi';
 
 interface TextInputProps {
     value: string;
@@ -19,9 +20,9 @@ interface TextInputProps {
 export default function TextInput({
     value,
     onChange,
-    type = "text",
+    type = 'text',
     name,
-    placeholder = "",
+    placeholder = '',
     required,
     icon,
     error,
@@ -39,35 +40,35 @@ export default function TextInput({
         <div className={`relative flex-1 ${className}`}>
             {icon && (
                 <div
-                    className={`absolute left-3 top-1/2 transform -translate-y-1/2 ${iconClassName}`}
+                    className={`absolute top-1/2 left-3 -translate-y-1/2 transform ${iconClassName}`}
                 >
                     {icon}
                 </div>
             )}
             <input
                 type={
-                    type === "password" && !showPassword
-                        ? "password"
-                        : type === "password"
-                        ? "text"
-                        : type
+                    type === 'password' && !showPassword
+                        ? 'password'
+                        : type === 'password'
+                          ? 'text'
+                          : type
                 }
                 name={name}
                 placeholder={placeholder}
                 value={value}
                 onChange={onChange}
-                className={`w-full py-3 bg-surface rounded-lg border focus:border-primary focus:ring-1 focus:ring-primary text-onSurface ${
-                    error ? "border-error" : "border-surfaceContainerHigh"
-                } ${icon ? "pl-10" : "pl-4"} ${
-                    type === "password" ? "pr-10" : "pr-4"
+                className={`w-full rounded-lg border bg-surface py-3 text-onSurface focus:border-primary focus:ring-1 focus:ring-primary ${
+                    error ? 'border-error' : 'border-surfaceContainerHigh'
+                } ${icon ? 'pl-10' : 'pl-4'} ${
+                    type === 'password' ? 'pr-10' : 'pr-4'
                 } ${inputClassName}`}
                 required={required}
             />
-            {type === "password" && (
+            {type === 'password' && (
                 <button
                     type="button"
                     onClick={togglePasswordVisibility}
-                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-onSurface/70 hover:text-onSurface transition-colors duration-200"
+                    className="absolute inset-y-0 right-0 flex items-center pr-3 text-onSurface/70 transition-colors duration-200 hover:text-onSurface"
                 >
                     {showPassword ? (
                         <FiEyeOff className="text-lg" />

@@ -1,43 +1,52 @@
-import * as webSetupRoutes from "@/routes/setups";
-import { SURFACE_CONDITIONS_MAP } from "@/constants";
-import { Setup } from "@/types";
-import { Link } from "@inertiajs/react";
-import React from "react";
-import { FiChevronRight } from "react-icons/fi";
-import { GiCarWheel } from "react-icons/gi";
+import { Link } from '@inertiajs/react';
+import { BsWrenchAdjustable } from 'react-icons/bs';
+import { FiChevronRight } from 'react-icons/fi';
+
+import { Setup } from '@/types';
+
+import { SURFACE_CONDITIONS_MAP } from '@/constants';
+
+import * as webSetupRoutes from '@/routes/setups';
+import * as webUserSetupRoutes from '@/routes/users/setups';
 
 interface SetupCardProps {
     setup: Setup;
-    image?: "vehicle" | "location";
+    image?: 'vehicle' | 'location';
     hideVehicle?: boolean;
     hideLocation?: boolean;
+    primaryAction?: {
+        label: string;
+        href: string;
+        tone?: 'primary' | 'warning';
+    };
 }
 
 export default function SetupCard({
     setup,
-    image = "vehicle",
+    image = 'vehicle',
     hideVehicle = false,
     hideLocation = false,
+    primaryAction,
 }: SetupCardProps) {
     return (
-        <div className="bg-surfaceContainer rounded-xl border border-surfaceContainerHigh overflow-hidden hover:shadow-lg transition-all duration-200 hover:border-primary/30 group">
+        <div className="group overflow-hidden rounded-xl border border-surfaceContainerHigh bg-surfaceContainer transition-all duration-200 hover:border-primary/30 hover:shadow-lg">
             {/* Vehicle Image */}
-            <div className="h-48 relative overflow-hidden bg-surfaceContainerHigh">
+            <div className="relative h-48 overflow-hidden bg-surfaceContainerHigh">
                 <img
                     src={
-                        image === "vehicle"
+                        image === 'vehicle'
                             ? setup.vehicle.imgPath
                             : setup.location.imgBgPath
                     }
                     alt={
-                        image === "vehicle"
+                        image === 'vehicle'
                             ? setup.vehicle.name
                             : setup.location.name
                     }
-                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                 />
                 <div className="absolute top-3 right-3 flex flex-col gap-3">
-                    <span className="inline-flex items-center px-3 py-1 rounded-full bg-surfaceContainer/90 text-xs font-medium text-onSurface backdrop-blur-sm">
+                    <span className="inline-flex items-center rounded-full bg-surfaceContainer/90 px-3 py-1 text-xs font-medium text-onSurface backdrop-blur-sm">
                         {
                             SURFACE_CONDITIONS_MAP[
                                 setup.surfaceCondition as keyof typeof SURFACE_CONDITIONS_MAP
@@ -55,26 +64,29 @@ export default function SetupCard({
 
             {/* Setup Details */}
             <div className="p-4">
-                <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center">
+                <div className="mb-4 flex items-center justify-between">
+                    <Link
+                        href={webUserSetupRoutes.index.url(setup.user.id)}
+                        className="flex items-center"
+                    >
                         <img
                             src={`https://ui-avatars.com/api/?name=${encodeURIComponent(
-                                setup.user.username
+                                setup.user.username,
                             )}&background=CFBDFE&color=211F24`}
                             alt={setup.user.username}
-                            className="h-8 w-8 rounded-full mr-3 border-2 border-surfaceContainerHigh"
+                            className="mr-3 h-8 w-8 rounded-full border-2 border-surfaceContainerHigh"
                         />
                         <span className="text-sm font-medium text-onSurface">
                             {setup.user.username}
                         </span>
-                    </div>
+                    </Link>
                     <span className="text-xs text-onSurface/70">
                         {new Date(setup.createdAt).toLocaleDateString()}
                     </span>
                 </div>
 
                 {!hideVehicle && (
-                    <div className="flex items-center mb-4">
+                    <div className="mb-4 flex items-center">
                         {/* Manufacturer Logo */}
                         <div className="shrink-0">
                             <img
@@ -84,13 +96,13 @@ export default function SetupCard({
                             />
                         </div>
                         {/* Vertical divider */}
-                        <div className="w-px h-12 border border-tertiaryContainer mx-3" />
+                        <div className="mx-3 h-12 w-px border border-tertiaryContainer" />
                         {/* Manufacturer Name and Vehicle Name */}
-                        <div className="flex-1 min-w-0">
-                            <p className="text-sm font-medium text-onSurface/70 truncate">
+                        <div className="min-w-0 flex-1">
+                            <p className="truncate text-sm font-medium text-onSurface/70">
                                 {setup.vehicle.manufacturer.name}
                             </p>
-                            <h3 className="text-lg font-bold text-onSurface truncate">
+                            <h3 className="truncate text-lg font-bold text-onSurface">
                                 {setup.vehicle.name}
                             </h3>
                         </div>
@@ -98,7 +110,7 @@ export default function SetupCard({
                 )}
 
                 {!hideLocation && (
-                    <div className="flex items-center mb-4">
+                    <div className="mb-4 flex items-center">
                         {/* Location Logo */}
                         <div className="shrink-0">
                             <img
@@ -108,23 +120,48 @@ export default function SetupCard({
                             />
                         </div>
                         {/* Vertical divider */}
-                        <div className="w-px h-12 border border-tertiaryContainer mx-3" />
+                        <div className="mx-3 h-12 w-px border border-tertiaryContainer" />
                         {/* Location Name */}
-                        <div className="flex-1 min-w-0">
-                            <h3 className="text-lg font-bold text-onSurface truncate">
+                        <div className="min-w-0 flex-1">
+                            <h3 className="truncate text-lg font-bold text-onSurface">
                                 {setup.location.name}
                             </h3>
                         </div>
                     </div>
                 )}
 
-                <Link
-                    href={webSetupRoutes.show(setup.id)}
-                    className="w-full flex items-center justify-center px-4 py-3 bg-primary text-surfaceContainer rounded-xl hover:bg-primary-600 transition-colors duration-200 font-medium"
-                >
-                    View Setup Details
-                    <FiChevronRight className="ml-2" />
-                </Link>
+                <div className="flex flex-col gap-2">
+                    {primaryAction && (
+                        <Link
+                            href={primaryAction.href}
+                            className={`flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 font-medium transition-colors duration-200 ${
+                                primaryAction.tone === 'warning'
+                                    ? 'border border-amber-500/30 bg-amber-500/10 text-amber-500 hover:bg-amber-500/20'
+                                    : 'hover:bg-primary-600 bg-primary text-surfaceContainer'
+                            } `}
+                        >
+                            {primaryAction.tone === 'warning' && (
+                                <BsWrenchAdjustable size={17} />
+                            )}
+
+                            {primaryAction.label}
+
+                            <FiChevronRight />
+                        </Link>
+                    )}
+
+                    <Link
+                        href={webSetupRoutes.show(setup.id)}
+                        className={`flex w-full items-center justify-center rounded-xl px-4 py-3 font-medium transition-colors duration-200 ${
+                            primaryAction
+                                ? 'border border-surfaceContainerHigh bg-surface text-onSurface/70 hover:border-primary/30 hover:text-onSurface'
+                                : 'hover:bg-primary-600 bg-primary text-surfaceContainer'
+                        } `}
+                    >
+                        View Setup Details
+                        <FiChevronRight className="ml-2" />
+                    </Link>
+                </div>
             </div>
         </div>
     );

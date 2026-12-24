@@ -1,19 +1,22 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState } from 'react';
 
-import useAxiosForm from "@/hooks/use-axios-form";
-import * as apiBlueprintRoutes from "@/routes/api/setup-blueprints";
-import * as apiDefinitionRoutes from "@/routes/api/setup-definitions";
-import * as apiLocationRoutes from "@/routes/api/locations";
-import * as apiSetupRoutes from "@/routes/api/setups";
-import * as apiVehicleRoutes from "@/routes/api/vehicles";
 import type {
     Location,
     SetupBlueprint,
     SetupDefinition,
     Tire,
     Vehicle,
-} from "@/types";
-import type { SetupConfigurationFormData } from "@/lib/setup-configuration";
+} from '@/types';
+
+import * as apiLocationRoutes from '@/routes/api/locations';
+import * as apiBlueprintRoutes from '@/routes/api/setup-blueprints';
+import * as apiDefinitionRoutes from '@/routes/api/setup-definitions';
+import * as apiSetupRoutes from '@/routes/api/setups';
+import * as apiVehicleRoutes from '@/routes/api/vehicles';
+
+import type { SetupConfigurationFormData } from '@/lib/setup-configuration';
+
+import useAxiosForm from '@/hooks/use-axios-form';
 
 export interface SetupPageResponse {
     id: string;

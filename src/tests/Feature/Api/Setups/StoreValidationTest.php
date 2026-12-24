@@ -87,7 +87,9 @@ it('requires all four tire positions', function () {
     $this->actingAs($context['user'], 'sanctum')
         ->postJson(route('api.setups.store'), $payload)
         ->assertUnprocessable()
-        ->assertJsonValidationErrors('configuration.tires');
+        ->assertJsonValidationErrors([
+            'tires.FrontLeft',
+        ]);
 });
 
 it('rejects tires that are unavailable at the selected location', function () {
@@ -99,7 +101,9 @@ it('rejects tires that are unavailable at the selected location', function () {
     $this->actingAs($context['user'], 'sanctum')
         ->postJson(route('api.setups.store'), $payload)
         ->assertUnprocessable()
-        ->assertJsonValidationErrors('configuration.tires');
+        ->assertJsonValidationErrors([
+            'tires.FrontLeft',
+        ]);
 });
 
 /*

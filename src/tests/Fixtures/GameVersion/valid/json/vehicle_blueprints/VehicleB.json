@@ -1,0 +1,17 @@
+{
+    "vehicle_id": "VehicleB",
+    "settings": {
+        "Gearbox.GearboxMain.GearsSet": {
+            "type": "database_reference_set",
+            "options": ["1", "2", "3", "4", "5"]
+        },
+        "Wheels.FrontLeft.Camber": {
+            "type": "float",
+            "range": {
+                "min": -4.5,
+                "max": 0.5,
+                "step": 0.1
+            }
+        }
+    }
+}

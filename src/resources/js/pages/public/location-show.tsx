@@ -1,25 +1,30 @@
-import * as webLocationRoutes from "@/routes/locations";
-import * as apiVehicleRoutes from "@/routes/api/vehicles";
-import * as apiSetupRoutes from "@/routes/api/setups";
-import useAxiosForm from "@/hooks/use-axios-form";
-import { useEffect, useRef, useState } from "react";
-import { FiFilter, FiSearch, FiX } from "react-icons/fi";
-import { Location, PaginatedData, Setup, Vehicle } from "@/types";
-import {
-    SURFACE_CONDITIONS_MAP,
-    SURFACE_TYPES_MAP,
-} from "@/constants";
-import UserLayout from "@/layouts/user-layout";
-import { Head, router } from "@inertiajs/react";
-import VehicleListbox from "@/components/form/vehicle-list-box";
-import { Field, Label } from "@headlessui/react";
-import SurfaceConditionListbox from "@/components/form/surface-condition-list-box";
-import TextInput from "@/components/form/text-input";
-import SetupCard from "@/components/cards/setup-card";
-import SetupCardSkeleton from "@/components/skeletons/setup-card-skeleton";
-import FilteredEmptyState from "@/components/filtered-empty-state";
-import Pagination from "@/components/pagination";
-import { BsWrenchAdjustable } from "react-icons/bs";
+import { useEffect, useRef, useState } from 'react';
+
+import { Field, Label } from '@headlessui/react';
+import { Head, router } from '@inertiajs/react';
+import { BsWrenchAdjustable } from 'react-icons/bs';
+import { FiFilter, FiSearch, FiX } from 'react-icons/fi';
+
+import { Location, PaginatedData, Setup, Vehicle } from '@/types';
+
+import { SURFACE_CONDITIONS_MAP, SURFACE_TYPES_MAP } from '@/constants';
+
+import * as webLocationRoutes from '@/routes/locations';
+
+import * as apiSetupRoutes from '@/routes/api/setups';
+import * as apiVehicleRoutes from '@/routes/api/vehicles';
+
+import useAxiosForm from '@/hooks/use-axios-form';
+
+import UserLayout from '@/layouts/user-layout';
+
+import SetupCard from '@/components/cards/setup-card';
+import FilteredEmptyState from '@/components/filtered-empty-state';
+import SurfaceConditionListbox from '@/components/form/surface-condition-list-box';
+import TextInput from '@/components/form/text-input';
+import VehicleListbox from '@/components/form/vehicle-list-box';
+import Pagination from '@/components/pagination';
+import SetupCardSkeleton from '@/components/skeletons/setup-card-skeleton';
 
 interface LocationShowProps {
     location: Location;
@@ -46,19 +51,19 @@ export default function LocationShow({
             from: 0,
             last_page: 1,
             links: [],
-            path: "",
+            path: '',
             per_page: 15,
             to: 0,
             total: 0,
         },
     });
     const [vehicles, setVehicles] = useState<Vehicle[]>([]);
-    const [searchQuery, setSearchQuery] = useState("");
+    const [searchQuery, setSearchQuery] = useState('');
 
     const [filters, setFilters] = useState({
         page: page || 1,
-        vehicle_id: vehicle_id || "",
-        surface_condition: "",
+        vehicle_id: vehicle_id || '',
+        surface_condition: '',
     });
 
     const [isFiltersOpen, setIsFiltersOpen] = useState(false);
@@ -68,11 +73,14 @@ export default function LocationShow({
 
     // Initial data fetch
     useEffect(() => {
-        getVehicles(apiVehicleRoutes.index.url({ query: { paginate: false } }), {
-            onSuccess: (response) => {
-                setVehicles(response.data.data);
+        getVehicles(
+            apiVehicleRoutes.index.url({ query: { paginate: false } }),
+            {
+                onSuccess: (response) => {
+                    setVehicles(response.data.data);
+                },
             },
-        });
+        );
         fetchSetups();
     }, []);
 
@@ -98,8 +106,8 @@ export default function LocationShow({
     const updateUrlWithFilters = (newFilters: typeof filters) => {
         const params: any = {};
 
-        if (newFilters.vehicle_id) params["vehicle_id"] = newFilters.vehicle_id;
-        if (newFilters.page) params["page"] = newFilters.page;
+        if (newFilters.vehicle_id) params['vehicle_id'] = newFilters.vehicle_id;
+        if (newFilters.page) params['page'] = newFilters.page;
 
         // Use Inertia's router to update URL without full page reload
         router.get(webLocationRoutes.show(location.id), params, {
@@ -115,12 +123,12 @@ export default function LocationShow({
     const fetchSetups = () => {
         const params: any = { location_id: location.id };
 
-        if (filters.page) params["page"] = filters.page;
-        if (filters.vehicle_id) params["vehicle_id"] = filters.vehicle_id;
+        if (filters.page) params['page'] = filters.page;
+        if (filters.vehicle_id) params['vehicle_id'] = filters.vehicle_id;
         if (filters.surface_condition)
-            params["surface_condition"] = filters.surface_condition;
+            params['surface_condition'] = filters.surface_condition;
 
-        getSetup(apiSetupRoutes.index.url({ query: {...params} }), {
+        getSetup(apiSetupRoutes.index.url({ query: { ...params } }), {
             onSuccess: (response) => {
                 setSetupsData(response.data);
                 setIsInitialLoading(false);
@@ -135,17 +143,17 @@ export default function LocationShow({
      */
     const onFilterChange = (key: string, value: string) => {
         switch (key) {
-            case "page":
+            case 'page':
                 setFilters((prev) => ({ ...prev, page: parseInt(value) }));
                 break;
-            case "vehicle_id":
+            case 'vehicle_id':
                 setFilters((prev) => ({
                     ...prev,
                     vehicle_id: value,
                     page: 1,
                 }));
                 break;
-            case "surface_condition":
+            case 'surface_condition':
                 setFilters((prev) => ({ ...prev, surface_condition: value }));
                 break;
             default:
@@ -156,10 +164,10 @@ export default function LocationShow({
     const clearFilters = () => {
         setFilters({
             page: 1,
-            vehicle_id: "",
-            surface_condition: "",
+            vehicle_id: '',
+            surface_condition: '',
         });
-        setSearchQuery("");
+        setSearchQuery('');
     };
 
     /**
@@ -168,7 +176,7 @@ export default function LocationShow({
      */
     const onPageChange = (url: string) => {
         const urlObj = new URL(url);
-        const page = urlObj.searchParams.get("page");
+        const page = urlObj.searchParams.get('page');
         if (page) {
             setFilters((prev) => ({
                 ...prev,
@@ -178,9 +186,7 @@ export default function LocationShow({
     };
 
     const hasActiveFilters =
-        filters.vehicle_id ||
-        filters.surface_condition ||
-        searchQuery;
+        filters.vehicle_id || filters.surface_condition || searchQuery;
 
     return (
         <UserLayout>
@@ -191,30 +197,30 @@ export default function LocationShow({
                 <img
                     src={location.imgBgPath}
                     alt={location.name}
-                    className="w-full h-full object-cover"
+                    className="h-full w-full object-cover"
                 />
                 <div className="absolute inset-0 bg-linear-to-t from-surfaceContainer to-transparent" />
-                <div className="absolute bottom-0 left-0 right-0">
-                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
+                <div className="absolute right-0 bottom-0 left-0">
+                    <div className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
                         <div className="flex items-end justify-between">
                             <div className="flex-1">
-                                <div className="flex items-center mb-4">
+                                <div className="mb-4 flex items-center">
                                     <img
                                         src={location.imgBannerPath}
                                         alt={location.name}
-                                        className="h-16 w-16 object-contain mr-4"
+                                        className="mr-4 h-16 w-16 object-contain"
                                     />
                                     <div>
                                         <h1 className="text-4xl font-bold text-onSurface">
                                             {location.name}
                                         </h1>
-                                        <p className="text-onSurface mt-2 line-clamp-2">
+                                        <p className="mt-2 line-clamp-2 text-onSurface">
                                             {location.description}
                                         </p>
                                     </div>
                                 </div>
                                 <div className="flex items-center gap-4">
-                                    <span className="inline-flex items-center px-4 py-2 bg-surfaceContainer/90 backdrop-blur-sm text-onSurface rounded-xl text-sm font-medium">
+                                    <span className="inline-flex items-center rounded-xl bg-surfaceContainer/90 px-4 py-2 text-sm font-medium text-onSurface backdrop-blur-sm">
                                         {
                                             SURFACE_TYPES_MAP[
                                                 location.surfaceType as keyof typeof SURFACE_TYPES_MAP
@@ -234,10 +240,10 @@ export default function LocationShow({
 
             {/* Content Section */}
             <div className="bg-surface py-8">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     {/* Search and Filter Bar */}
-                    <div className="bg-surfaceContainer rounded-xl p-4 mb-6 border border-surfaceContainerHigh">
-                        <div className="flex flex-col sm:flex-row gap-4">
+                    <div className="mb-6 rounded-xl border border-surfaceContainerHigh bg-surfaceContainer p-4">
+                        <div className="flex flex-col gap-4 sm:flex-row">
                             <div className="relative flex-1">
                                 <TextInput
                                     type="text"
@@ -254,12 +260,12 @@ export default function LocationShow({
                             </div>
                             <button
                                 onClick={() => setIsFiltersOpen(!isFiltersOpen)}
-                                className="flex items-center px-4 py-3 bg-surface rounded-lg border border-surfaceContainerHigh hover:border-primary/30 transition-colors duration-200"
+                                className="flex items-center rounded-lg border border-surfaceContainerHigh bg-surface px-4 py-3 transition-colors duration-200 hover:border-primary/30"
                             >
                                 <FiFilter className="mr-2 text-onSurface/70" />
                                 Filters
                                 {hasActiveFilters && (
-                                    <span className="ml-2 bg-primary text-surfaceContainer text-xs px-2 py-1 rounded-full">
+                                    <span className="ml-2 rounded-full bg-primary px-2 py-1 text-xs text-surfaceContainer">
                                         Active
                                     </span>
                                 )}
@@ -268,26 +274,24 @@ export default function LocationShow({
 
                         {/* Advanced Filters Dropdown */}
                         {isFiltersOpen && (
-                            <div className="mt-4 p-4 bg-surface rounded-lg border border-surfaceContainerHigh">
-                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4">
+                            <div className="mt-4 rounded-lg border border-surfaceContainerHigh bg-surface p-4">
+                                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2">
                                     {/* Vehicle Filter */}
                                     <Field>
-                                        <Label className="block text-sm font-medium text-onSurface/70 mb-2">
+                                        <Label className="mb-2 block text-sm font-medium text-onSurface/70">
                                             Vehicle
                                         </Label>
                                         <VehicleListbox
                                             options={vehicles}
-                                            selectedOption={
-                                                vehicles.find(
-                                                    (vehicle) =>
-                                                        vehicle.id ===
-                                                        filters.vehicle_id
-                                                )!!
-                                            }
+                                            selectedOption={vehicles.find(
+                                                (vehicle) =>
+                                                    vehicle.id ===
+                                                    filters.vehicle_id,
+                                            )!}
                                             onChange={(value) =>
                                                 onFilterChange(
-                                                    "vehicle_id",
-                                                    value?.id || ""
+                                                    'vehicle_id',
+                                                    value?.id || '',
                                                 )
                                             }
                                         />
@@ -295,20 +299,20 @@ export default function LocationShow({
 
                                     {/* Surface Condition Filter */}
                                     <Field>
-                                        <Label className="block text-sm font-medium text-onSurface/70 mb-2">
+                                        <Label className="mb-2 block text-sm font-medium text-onSurface/70">
                                             Surface Condition
                                         </Label>
                                         <SurfaceConditionListbox
                                             options={Object.keys(
-                                                SURFACE_CONDITIONS_MAP
+                                                SURFACE_CONDITIONS_MAP,
                                             )}
                                             selectedOption={
                                                 filters.surface_condition
                                             }
                                             onChange={(value) =>
                                                 onFilterChange(
-                                                    "surface_condition",
-                                                    value || ""
+                                                    'surface_condition',
+                                                    value || '',
                                                 )
                                             }
                                         />
@@ -320,7 +324,7 @@ export default function LocationShow({
                                     <div className="mt-4 flex justify-end">
                                         <button
                                             onClick={clearFilters}
-                                            className="flex items-center px-4 py-2 text-onSurface/70 hover:text-onSurface transition-colors duration-200"
+                                            className="flex items-center px-4 py-2 text-onSurface/70 transition-colors duration-200 hover:text-onSurface"
                                         >
                                             <FiX className="mr-1" />
                                             Clear all filters
@@ -333,52 +337,52 @@ export default function LocationShow({
 
                     {/* Active Filters Display */}
                     {hasActiveFilters && (
-                        <div className="bg-surfaceContainer rounded-xl p-4 mb-6 border border-surfaceContainerHigh">
+                        <div className="mb-6 rounded-xl border border-surfaceContainerHigh bg-surfaceContainer p-4">
                             <div className="flex items-center justify-between">
                                 <span className="text-sm font-medium text-onSurface/70">
                                     Active filters:
                                 </span>
                                 <button
                                     onClick={clearFilters}
-                                    className="text-sm text-primary hover:text-primary-600 transition-colors duration-200"
+                                    className="hover:text-primary-600 text-sm text-primary transition-colors duration-200"
                                 >
                                     Clear all
                                 </button>
                             </div>
-                            <div className="flex flex-wrap gap-2 mt-2">
+                            <div className="mt-2 flex flex-wrap gap-2">
                                 {searchQuery && (
-                                    <span className="inline-flex items-center px-3 py-1 rounded-full bg-primary/10 text-primary text-sm">
+                                    <span className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-sm text-primary">
                                         Search: {searchQuery}
                                         <button
-                                            onClick={() => setSearchQuery("")}
-                                            className="ml-2 hover:text-primary-800"
+                                            onClick={() => setSearchQuery('')}
+                                            className="hover:text-primary-800 ml-2"
                                         >
                                             <FiX size={14} />
                                         </button>
                                     </span>
                                 )}
                                 {filters.vehicle_id && (
-                                    <span className="inline-flex items-center px-3 py-1 rounded-full bg-secondary/10 text-secondary text-sm">
-                                        Vehicle:{" "}
+                                    <span className="inline-flex items-center rounded-full bg-secondary/10 px-3 py-1 text-sm text-secondary">
+                                        Vehicle:{' '}
                                         {
                                             vehicles.find(
                                                 (v) =>
-                                                    v.id === filters.vehicle_id
+                                                    v.id === filters.vehicle_id,
                                             )?.name
                                         }
                                         <button
                                             onClick={() =>
-                                                onFilterChange("vehicle_id", "")
+                                                onFilterChange('vehicle_id', '')
                                             }
-                                            className="ml-2 hover:text-secondary-800"
+                                            className="hover:text-secondary-800 ml-2"
                                         >
                                             <FiX size={14} />
                                         </button>
                                     </span>
                                 )}
                                 {filters.surface_condition && (
-                                    <span className="inline-flex items-center px-3 py-1 rounded-full bg-primary/10 text-primary text-sm">
-                                        Surface:{" "}
+                                    <span className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-sm text-primary">
+                                        Surface:{' '}
                                         {
                                             SURFACE_CONDITIONS_MAP[
                                                 filters.surface_condition as keyof typeof SURFACE_CONDITIONS_MAP
@@ -387,11 +391,11 @@ export default function LocationShow({
                                         <button
                                             onClick={() =>
                                                 onFilterChange(
-                                                    "surface_condition",
-                                                    ""
+                                                    'surface_condition',
+                                                    '',
                                                 )
                                             }
-                                            className="ml-2 hover:text-primary-800"
+                                            className="hover:text-primary-800 ml-2"
                                         >
                                             <FiX size={14} />
                                         </button>
@@ -406,15 +410,15 @@ export default function LocationShow({
                         <div className="mb-6">
                             <p className="text-onSurface/70">
                                 Showing {setupsData.data.length} setup
-                                {setupsData.data.length !== 1 ? "s" : ""}
-                                {hasActiveFilters && " (filtered)"}
+                                {setupsData.data.length !== 1 ? 's' : ''}
+                                {hasActiveFilters && ' (filtered)'}
                             </p>
                         </div>
                     )}
 
                     {/* Setups Grid */}
                     {isInitialLoading || isProcessingSetup ? (
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
                             {[...Array(6)].map((_, i) => (
                                 <SetupCardSkeleton key={i} />
                             ))}
@@ -429,7 +433,7 @@ export default function LocationShow({
                             onClearFilters={clearFilters}
                         />
                     ) : (
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
                             {setupsData.data.map((setup) => (
                                 <SetupCard
                                     key={setup.id}

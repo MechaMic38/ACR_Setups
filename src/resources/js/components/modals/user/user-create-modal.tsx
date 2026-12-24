@@ -1,26 +1,33 @@
-import * as apiUserRoutes from "@/routes/api/users";
-import { DialogPanel, DialogTitle, Field, Label } from "@headlessui/react";
-import { useEffect, useState } from "react";
-import useAxiosForm from "@/hooks/use-axios-form";
+import { useEffect, useState } from 'react';
+
+import { DialogPanel, DialogTitle, Field, Label } from '@headlessui/react';
 import {
-    FiX,
+    FiAlertCircle,
     FiCheck,
-    FiUser,
+    FiLock,
     FiMail,
     FiShield,
-    FiLock,
-    FiAlertCircle,
-} from "react-icons/fi";
-import { User } from "@/types";
-import BaseModal from "../base-modal";
-import TextInput from "@/components/form/text-input";
-import InputError from "@/components/form/input-error";
+    FiUser,
+    FiX,
+} from 'react-icons/fi';
+
+import { User } from '@/types';
+
+import * as apiUserRoutes from '@/routes/api/users';
+
+import useAxiosForm from '@/hooks/use-axios-form';
+
+import InputError from '@/components/form/input-error';
+import TextInput from '@/components/form/text-input';
+
+import BaseModal from '../base-modal';
 
 interface UserFormData {
     username: string;
     email: string;
     password: string;
-    role: "admin" | "user";
+    password_confirmation: string;
+    role: 'admin' | 'user';
 }
 
 interface UserCreateModalProps {
@@ -43,15 +50,16 @@ export default function UserCreateModal({
         reset,
         clearErrors,
     } = useAxiosForm<User, UserFormData>({
-        username: "",
-        email: "",
-        password: "",
-        role: "user",
+        username: '',
+        email: '',
+        password: '',
+        password_confirmation: '',
+        role: 'user',
     });
 
     const [showSuccess, setShowSuccess] = useState(false);
     const [showError, setShowError] = useState(false);
-    const [errorMessage, setErrorMessage] = useState("");
+    const [errorMessage, setErrorMessage] = useState('');
 
     // Reset form when modal opens
     useEffect(() => {
@@ -60,15 +68,24 @@ export default function UserCreateModal({
             clearErrors();
             setShowSuccess(false);
             setShowError(false);
-            setErrorMessage("");
+            setErrorMessage('');
         }
     }, [isOpen]);
 
     const handleInputChange = (
-        e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
+        e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
     ) => {
         const { name, value } = e.target;
-        setData((prev) => ({ ...prev, [name]: value }));
+
+        if (name === 'password') {
+            setData((prev) => ({
+                ...prev,
+                password: value,
+                password_confirmation: value
+            }));
+        } else {
+            setData((prev) => ({ ...prev, [name]: value }));
+        }
 
         // Clear error when user starts typing
         if (errors[name as keyof typeof errors]) {
@@ -81,7 +98,7 @@ export default function UserCreateModal({
         e.preventDefault();
         setShowSuccess(false);
         setShowError(false);
-        setErrorMessage("");
+        setErrorMessage('');
 
         postUser(apiUserRoutes.store.url(), {
             onSuccess: (res) => {
@@ -95,7 +112,7 @@ export default function UserCreateModal({
                 setShowError(true);
                 setErrorMessage(
                     error.response?.data?.message ||
-                        "An error occurred while creating the user. Please try again."
+                        'An error occurred while creating the user. Please try again.',
                 );
             },
         });
@@ -104,43 +121,43 @@ export default function UserCreateModal({
     const handleClose = () => {
         setShowSuccess(false);
         setShowError(false);
-        setErrorMessage("");
+        setErrorMessage('');
         clearErrors();
         onClose();
     };
 
     return (
         <BaseModal isOpen={isOpen} onClose={handleClose}>
-            <DialogPanel className="bg-surfaceContainer rounded-xl shadow-2xl w-full max-w-md transform transition-all overflow-hidden">
+            <DialogPanel className="w-full max-w-md transform overflow-hidden rounded-xl bg-surfaceContainer shadow-2xl transition-all">
                 <div className="flex flex-col">
                     {/* Header Section */}
-                    <div className="p-6 bg-linear-to-r from-surfaceContainerHigh to-surfaceContainer flex justify-between items-center">
+                    <div className="flex items-center justify-between bg-linear-to-r from-surfaceContainerHigh to-surfaceContainer p-6">
                         <div className="flex items-center">
-                            <div className="bg-primaryContainer/20 p-3 rounded-lg mr-4">
-                                <FiUser className="text-primary text-xl" />
+                            <div className="mr-4 rounded-lg bg-primaryContainer/20 p-3">
+                                <FiUser className="text-xl text-primary" />
                             </div>
                             <div>
                                 <DialogTitle className="text-2xl font-bold text-onSurface">
                                     Create User
                                 </DialogTitle>
-                                <p className="text-onSurface/70 text-sm">
+                                <p className="text-sm text-onSurface/70">
                                     Add a new user account
                                 </p>
                             </div>
                         </div>
                         <button
                             onClick={handleClose}
-                            className="text-onSurface hover:text-primary transition-colors duration-200 p-1 rounded-full hover:bg-surfaceContainerHigh"
+                            className="rounded-full p-1 text-onSurface transition-colors duration-200 hover:bg-surfaceContainerHigh hover:text-primary"
                         >
                             <FiX size={24} />
                         </button>
                     </div>
 
                     {/* Content Section */}
-                    <div className="p-6 space-y-6">
+                    <div className="space-y-6 p-6">
                         {/* Success Message */}
                         {showSuccess && (
-                            <div className="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-lg flex items-center">
+                            <div className="flex items-center rounded-lg border border-green-400 bg-green-100 px-4 py-3 text-green-700">
                                 <FiCheck className="mr-2 text-green-600" />
                                 <span>User created successfully!</span>
                             </div>
@@ -148,8 +165,8 @@ export default function UserCreateModal({
 
                         {/* Error Message */}
                         {showError && (
-                            <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg flex items-start">
-                                <FiAlertCircle className="mr-2 text-red-600 mt-0.5 shrink-0" />
+                            <div className="flex items-start rounded-lg border border-red-400 bg-red-100 px-4 py-3 text-red-700">
+                                <FiAlertCircle className="mt-0.5 mr-2 shrink-0 text-red-600" />
                                 <span>{errorMessage}</span>
                                 <button
                                     onClick={() => setShowError(false)}
@@ -161,10 +178,10 @@ export default function UserCreateModal({
                         )}
 
                         {/* Username */}
-                        <Field className="p-4 bg-surface rounded-xl border border-surfaceContainerHigh transition-all duration-300 hover:border-primary/30">
-                            <div className="flex items-center mb-3">
-                                <div className="bg-primaryContainer/20 p-2 rounded-lg mr-3">
-                                    <FiUser className="text-primary text-lg" />
+                        <Field className="rounded-xl border border-surfaceContainerHigh bg-surface p-4 transition-all duration-300 hover:border-primary/30">
+                            <div className="mb-3 flex items-center">
+                                <div className="mr-3 rounded-lg bg-primaryContainer/20 p-2">
+                                    <FiUser className="text-lg text-primary" />
                                 </div>
                                 <Label className="block text-sm font-medium text-onSurface/70">
                                     Username
@@ -184,10 +201,10 @@ export default function UserCreateModal({
                         </Field>
 
                         {/* Email */}
-                        <Field className="p-4 bg-surface rounded-xl border border-surfaceContainerHigh transition-all duration-300 hover:border-primary/30">
-                            <div className="flex items-center mb-3">
-                                <div className="bg-secondaryContainer/20 p-2 rounded-lg mr-3">
-                                    <FiMail className="text-secondary text-lg" />
+                        <Field className="rounded-xl border border-surfaceContainerHigh bg-surface p-4 transition-all duration-300 hover:border-primary/30">
+                            <div className="mb-3 flex items-center">
+                                <div className="mr-3 rounded-lg bg-secondaryContainer/20 p-2">
+                                    <FiMail className="text-lg text-secondary" />
                                 </div>
                                 <Label className="block text-sm font-medium text-onSurface/70">
                                     Email Address
@@ -207,10 +224,10 @@ export default function UserCreateModal({
                         </Field>
 
                         {/* Password */}
-                        <Field className="p-4 bg-surface rounded-xl border border-surfaceContainerHigh transition-all duration-300 hover:border-primary/30">
-                            <div className="flex items-center mb-3">
-                                <div className="bg-tertiaryContainer/20 p-2 rounded-lg mr-3">
-                                    <FiLock className="text-tertiary text-lg" />
+                        <Field className="rounded-xl border border-surfaceContainerHigh bg-surface p-4 transition-all duration-300 hover:border-primary/30">
+                            <div className="mb-3 flex items-center">
+                                <div className="mr-3 rounded-lg bg-tertiaryContainer/20 p-2">
+                                    <FiLock className="text-lg text-tertiary" />
                                 </div>
                                 <Label className="block text-sm font-medium text-onSurface/70">
                                     Password
@@ -235,10 +252,10 @@ export default function UserCreateModal({
                         </Field>
 
                         {/* Role */}
-                        <Field className="p-4 bg-surface rounded-xl border border-surfaceContainerHigh transition-all duration-300 hover:border-primary/30">
-                            <div className="flex items-center mb-3">
-                                <div className="bg-primaryContainer/20 p-2 rounded-lg mr-3">
-                                    <FiShield className="text-primary text-lg" />
+                        <Field className="rounded-xl border border-surfaceContainerHigh bg-surface p-4 transition-all duration-300 hover:border-primary/30">
+                            <div className="mb-3 flex items-center">
+                                <div className="mr-3 rounded-lg bg-primaryContainer/20 p-2">
+                                    <FiShield className="text-lg text-primary" />
                                 </div>
                                 <Label className="block text-sm font-medium text-onSurface/70">
                                     Account Type
@@ -246,64 +263,64 @@ export default function UserCreateModal({
                             </div>
                             <div className="grid grid-cols-2 gap-3">
                                 <label
-                                    className={`flex flex-col items-center justify-center p-4 rounded-xl border cursor-pointer transition-all duration-200 ${
-                                        data.role === "admin"
-                                            ? "border-primary bg-primary/10 shadow-lg shadow-primary/10"
-                                            : "border-surfaceContainerHigh hover:border-primary/30 hover:bg-surfaceContainer/50"
+                                    className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border p-4 transition-all duration-200 ${
+                                        data.role === 'admin'
+                                            ? 'border-primary bg-primary/10 shadow-lg shadow-primary/10'
+                                            : 'border-surfaceContainerHigh hover:border-primary/30 hover:bg-surfaceContainer/50'
                                     }`}
                                 >
                                     <input
                                         type="radio"
                                         name="role"
                                         value="admin"
-                                        checked={data.role === "admin"}
+                                        checked={data.role === 'admin'}
                                         onChange={handleInputChange}
                                         className="hidden"
                                     />
                                     <FiShield
-                                        className={`text-lg mb-2 ${
-                                            data.role === "admin"
-                                                ? "text-primary"
-                                                : "text-onSurface/70"
+                                        className={`mb-2 text-lg ${
+                                            data.role === 'admin'
+                                                ? 'text-primary'
+                                                : 'text-onSurface/70'
                                         }`}
                                     />
                                     <div className="text-center">
                                         <div className="font-medium text-onSurface">
                                             Admin
                                         </div>
-                                        <div className="text-xs mt-1 text-onSurface/60">
+                                        <div className="mt-1 text-xs text-onSurface/60">
                                             Full access
                                         </div>
                                     </div>
                                 </label>
 
                                 <label
-                                    className={`flex flex-col items-center justify-center p-4 rounded-xl border cursor-pointer transition-all duration-200 ${
-                                        data.role === "user"
-                                            ? "border-primary bg-primary/10 shadow-lg shadow-primary/10"
-                                            : "border-surfaceContainerHigh hover:border-primary/30 hover:bg-surfaceContainer/50"
+                                    className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border p-4 transition-all duration-200 ${
+                                        data.role === 'user'
+                                            ? 'border-primary bg-primary/10 shadow-lg shadow-primary/10'
+                                            : 'border-surfaceContainerHigh hover:border-primary/30 hover:bg-surfaceContainer/50'
                                     }`}
                                 >
                                     <input
                                         type="radio"
                                         name="role"
                                         value="user"
-                                        checked={data.role === "user"}
+                                        checked={data.role === 'user'}
                                         onChange={handleInputChange}
                                         className="hidden"
                                     />
                                     <FiUser
-                                        className={`text-lg mb-2 ${
-                                            data.role === "user"
-                                                ? "text-primary"
-                                                : "text-onSurface/70"
+                                        className={`mb-2 text-lg ${
+                                            data.role === 'user'
+                                                ? 'text-primary'
+                                                : 'text-onSurface/70'
                                         }`}
                                     />
                                     <div className="text-center">
                                         <div className="font-medium text-onSurface">
                                             Regular User
                                         </div>
-                                        <div className="text-xs mt-1 text-onSurface/60">
+                                        <div className="mt-1 text-xs text-onSurface/60">
                                             Limited access
                                         </div>
                                     </div>
@@ -318,7 +335,7 @@ export default function UserCreateModal({
                             <button
                                 type="button"
                                 onClick={handleClose}
-                                className="px-6 py-3 text-onSurface bg-surfaceContainer rounded-xl hover:bg-surfaceContainerHigh transition-colors duration-200 font-medium"
+                                className="rounded-xl bg-surfaceContainer px-6 py-3 font-medium text-onSurface transition-colors duration-200 hover:bg-surfaceContainerHigh"
                                 disabled={isProcessing}
                             >
                                 Cancel
@@ -327,14 +344,14 @@ export default function UserCreateModal({
                                 type="submit"
                                 onClick={handleSubmit}
                                 disabled={isProcessing}
-                                className={`px-6 py-3 flex items-center rounded-xl font-medium transition-colors duration-200 ${
+                                className={`flex items-center rounded-xl px-6 py-3 font-medium transition-colors duration-200 ${
                                     isProcessing
-                                        ? "bg-surfaceContainer text-onSurface/50"
-                                        : "bg-primary text-surfaceContainer hover:bg-primary-600"
+                                        ? 'bg-surfaceContainer text-onSurface/50'
+                                        : 'hover:bg-primary-600 bg-primary text-surfaceContainer'
                                 }`}
                             >
                                 <FiCheck className="mr-2" />
-                                {isProcessing ? "Creating..." : "Create User"}
+                                {isProcessing ? 'Creating...' : 'Create User'}
                             </button>
                         </div>
                     </div>

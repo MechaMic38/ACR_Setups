@@ -1,6 +1,7 @@
-import { useState } from "react";
-import { useForm } from "@inertiajs/react";
-import axios, { AxiosError, AxiosRequestConfig, AxiosResponse } from "axios";
+import { useState } from 'react';
+
+import { useForm } from '@inertiajs/react';
+import axios, { AxiosError, AxiosRequestConfig, AxiosResponse } from 'axios';
 
 type FormDataType = Record<string, any>;
 
@@ -9,9 +10,12 @@ type CallbackHandler<T = any> = (arg: T) => void;
 type ValidationErrorResponse<T extends FormDataType> = {
     errors: Record<keyof T, string>;
     message?: string;
-}
+};
 
-interface RequestOptions<TResponse, TForm extends FormDataType> extends AxiosRequestConfig {
+interface RequestOptions<
+    TResponse,
+    TForm extends FormDataType,
+> extends AxiosRequestConfig {
     onSuccess?: CallbackHandler<AxiosResponse<TResponse>>;
     onError?: CallbackHandler<AxiosError<ValidationErrorResponse<TForm>>>;
     onFinish?: CallbackHandler<void>;
@@ -21,9 +25,7 @@ interface RequestOptions<TResponse, TForm extends FormDataType> extends AxiosReq
 export default function useAxiosForm<
     TResponse = unknown,
     TForm extends FormDataType = FormDataType,
->(
-    initialData: TForm
-) {
+>(initialData: TForm) {
     // Form data and error management
     const form = useForm(initialData);
 
@@ -32,7 +34,9 @@ export default function useAxiosForm<
     const [isRecentlySuccessful, setIsRecentlySuccessful] = useState(false);
 
     // Function to wrap Axios requests
-    const wrapRequest = (method: 'get' | 'post' | 'put' | 'patch' | 'delete') => {
+    const wrapRequest = (
+        method: 'get' | 'post' | 'put' | 'patch' | 'delete',
+    ) => {
         return async (
             url: string,
             {
@@ -41,7 +45,7 @@ export default function useAxiosForm<
                 onFinish,
                 preserveState = false,
                 ...axiosConfig
-            }: RequestOptions<TResponse, TForm> = {}
+            }: RequestOptions<TResponse, TForm> = {},
         ) => {
             setIsProcessing(true);
             form.clearErrors();
@@ -49,7 +53,7 @@ export default function useAxiosForm<
             axios[method]<TResponse, AxiosResponse<TResponse>, TForm>(
                 url,
                 form.data,
-                axiosConfig
+                axiosConfig,
             )
                 .then((response) => {
                     setIsRecentlySuccessful(true);
@@ -70,8 +74,8 @@ export default function useAxiosForm<
                     setIsProcessing(false);
                     onFinish?.();
                 });
-        }
-    }
+        };
+    };
 
     return {
         ...form,
@@ -81,6 +85,6 @@ export default function useAxiosForm<
         post: wrapRequest('post'),
         put: wrapRequest('put'),
         patch: wrapRequest('patch'),
-        delete: wrapRequest('delete')
+        delete: wrapRequest('delete'),
     };
 }

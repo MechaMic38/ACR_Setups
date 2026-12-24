@@ -1,11 +1,13 @@
-import { Manufacturer } from "@/types";
-import React from "react";
-import { FiEdit, FiEye, FiTrash2 } from "react-icons/fi";
+import React from 'react';
+
+import { FiEdit, FiEye, FiTrash2 } from 'react-icons/fi';
+
+import { Manufacturer } from '@/types';
 
 interface ManufacturerRowProps {
     manufacturer: Manufacturer;
     onShowManufacturer: (
-        manufacturer: ManufacturerRowProps["manufacturer"]
+        manufacturer: ManufacturerRowProps['manufacturer'],
     ) => void;
 }
 
@@ -14,11 +16,11 @@ export default function ManufacturerRow({
     onShowManufacturer,
 }: ManufacturerRowProps) {
     return (
-        <div className="bg-surface rounded-xl border border-surfaceContainerHigh p-4 hover:border-primary/30 transition-all duration-200">
+        <div className="rounded-xl border border-surfaceContainerHigh bg-surface p-4 transition-all duration-200 hover:border-primary/30">
             <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-4">
                     <img
-                        className="h-16 w-16 rounded-lg object-contain bg-surfaceContainerHigh p-2"
+                        className="h-16 w-16 rounded-lg bg-surfaceContainerHigh object-contain p-2"
                         src={manufacturer.imgPath}
                         alt={manufacturer.name}
                     />
@@ -26,7 +28,7 @@ export default function ManufacturerRow({
                         <h3 className="text-lg font-semibold text-onSurface">
                             {manufacturer.name}
                         </h3>
-                        <p className="text-sm text-onSurface/70 mt-1">
+                        <p className="mt-1 text-sm text-onSurface/70">
                             ID: {manufacturer.id}
                         </p>
                     </div>
@@ -34,7 +36,7 @@ export default function ManufacturerRow({
                 <div className="flex space-x-2">
                     <button
                         onClick={() => onShowManufacturer(manufacturer)}
-                        className="p-2 bg-surfaceContainer rounded-lg text-onSurface hover:bg-surfaceContainerHigh transition-colors duration-200"
+                        className="rounded-lg bg-surfaceContainer p-2 text-onSurface transition-colors duration-200 hover:bg-surfaceContainerHigh"
                         title="View details"
                     >
                         <FiEye />

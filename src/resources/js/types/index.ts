@@ -40,7 +40,7 @@ export interface User {
 export interface Vehicle {
     id: string;
     name: string;
-    manufacturer: Manufacturer,
+    manufacturer: Manufacturer;
     category: Category;
     imgPath: string;
 }
@@ -67,12 +67,12 @@ export interface DefinitionSetting {
 }
 
 export interface DefinitionGroupSetting {
-    kind: "setting";
+    kind: 'setting';
     path: string;
 }
 
 export interface DefinitionGroup {
-    kind: "group";
+    kind: 'group';
     key: string;
     name: string;
     description: string | null;
@@ -100,10 +100,11 @@ export interface SetupDefinition {
 
 export const BLUEPRINT_WILDCARD = '*';
 
-export type TirePosition = "FrontLeft" | "FrontRight" | "RearLeft" | "RearRight";
+export type TirePosition =
+    'FrontLeft' | 'FrontRight' | 'RearLeft' | 'RearRight';
 
 export interface BlueprintNumberSetting {
-    type: "integer" | "float";
+    type: 'integer' | 'float';
     range: {
         min: number;
         max: number;
@@ -112,33 +113,30 @@ export interface BlueprintNumberSetting {
 }
 
 export interface BlueprintBooleanSetting {
-    type: "boolean";
+    type: 'boolean';
     options: boolean[];
 }
 
 export type BlueprintDependency =
-    | { source: "tire"; position: TirePosition }
-    | { source: "setting"; key: string };
+    | { source: 'tire'; position: TirePosition }
+    | { source: 'setting'; key: string };
 
 /**
  * Either a leaf list of options, or one level per entry in `depends_on`,
  * keyed by the value of that dependency (or BLUEPRINT_WILDCARD for "any").
  */
 export type BlueprintOptionsTree =
-    | string[]
-    | { [dependencyValue: string]: BlueprintOptionsTree };
+    string[] | { [dependencyValue: string]: BlueprintOptionsTree };
 
 export interface BlueprintDBSetSetting {
-    type: "database_reference_set";
+    type: 'database_reference_set';
     /** Absent or empty: `options` is a flat string[]. */
     depends_on?: BlueprintDependency[];
     options: BlueprintOptionsTree;
 }
 
 export type BlueprintSetting =
-    | BlueprintNumberSetting
-    | BlueprintBooleanSetting
-    | BlueprintDBSetSetting;
+    BlueprintNumberSetting | BlueprintBooleanSetting | BlueprintDBSetSetting;
 
 export interface SetupBlueprint {
     id: string;
@@ -200,10 +198,10 @@ export interface PaginationMeta {
 }
 
 export type PaginatedData<T = any> = {
-    data: T[],
-    links: PaginationLinks,
+    data: T[];
+    links: PaginationLinks;
     meta: PaginationMeta;
-}
+};
 
 // ==========================================================================
 // This is the type for the page props that are passed to the page components

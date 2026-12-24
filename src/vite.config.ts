@@ -63,7 +63,7 @@ export default defineConfig({
             typeAware: true,
         },
     },
-    fmt: {
+    /* fmt: {
         printWidth: 80,
         tabWidth: 4,
         singleQuote: true,
@@ -80,5 +80,5 @@ export default defineConfig({
             functions: ['clsx', 'cn', 'cva'],
             stylesheet: 'resources/css/app.css',
         },
-    },
+    }, */
 });

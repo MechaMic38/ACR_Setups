@@ -1,14 +1,18 @@
-import * as webPasswordRoutes from "@/routes/password";
-import InputError from "@/components/form/input-error";
-import TextInput from "@/components/form/text-input";
-import PrimaryButton from "@/components/form/primary-button";
-import AuthLayout from "@/layouts/auth-layout";
-import { Head, useForm } from "@inertiajs/react";
-import { FormEventHandler } from "react";
+import { FormEventHandler } from 'react';
+
+import { Head, useForm } from '@inertiajs/react';
+
+import * as webPasswordRoutes from '@/routes/password';
+
+import AuthLayout from '@/layouts/auth-layout';
+
+import InputError from '@/components/form/input-error';
+import PrimaryButton from '@/components/form/primary-button';
+import TextInput from '@/components/form/text-input';
 
 export default function ForgotPassword({ status }: { status?: string }) {
     const { data, setData, post, processing, errors } = useForm({
-        email: "",
+        email: '',
     });
 
     const submit: FormEventHandler = (e) => {
@@ -40,7 +44,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
                     placeholder="user@example.com"
                     value={data.email}
                     className="mt-1 block w-full"
-                    onChange={(e) => setData("email", e.target.value)}
+                    onChange={(e) => setData('email', e.target.value)}
                     error={errors.email}
                 />
 

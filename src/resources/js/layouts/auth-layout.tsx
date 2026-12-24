@@ -1,6 +1,8 @@
-import ApplicationLogo from "@/components/application-logo";
-import { Link } from "@inertiajs/react";
-import { PropsWithChildren } from "react";
+import { PropsWithChildren } from 'react';
+
+import { Link } from '@inertiajs/react';
+
+import ApplicationLogo from '@/components/application-logo';
 
 interface GuestLayoutProps extends PropsWithChildren {
     header?: React.ReactNode;
@@ -8,24 +10,24 @@ interface GuestLayoutProps extends PropsWithChildren {
 
 export default function Auth({ children, header }: GuestLayoutProps) {
     return (
-        <div className="min-h-screen bg-linear-to-br from-primaryContainer/50 via-surface to-tertiaryContainer/50 flex items-center justify-center p-4">
+        <div className="flex min-h-screen items-center justify-center bg-linear-to-br from-primaryContainer/50 via-surface to-tertiaryContainer/50 p-4">
             <div className="w-full max-w-md">
                 {/* Logo Header */}
-                <div className="text-center mb-8">
+                <div className="mb-8 text-center">
                     <Link href="/" className="inline-block">
-                        <ApplicationLogo className="h-16 w-auto mx-auto" />
+                        <ApplicationLogo className="mx-auto h-16 w-auto" />
                     </Link>
                     {header}
                 </div>
 
                 {/* Content Card */}
-                <div className="bg-surfaceContainer rounded-2xl shadow-2xl border border-surfaceContainerHigh p-8">
+                <div className="rounded-2xl border border-surfaceContainerHigh bg-surfaceContainer p-8 shadow-2xl">
                     {children}
                 </div>
 
                 {/* Footer */}
-                <div className="text-center mt-6">
-                    <p className="text-onSurface/70 text-sm">
+                <div className="mt-6 text-center">
+                    <p className="text-sm text-onSurface/70">
                         © 2026 ACR Setups. All rights reserved.
                     </p>
                 </div>

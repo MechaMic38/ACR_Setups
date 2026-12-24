@@ -1,0 +1,12 @@
+[
+    {
+        "_id": "Alsace",
+        "name": "Alsace",
+        "description": "...",
+        "country": "France",
+        "surface_type": "Tarmac",
+        "tire_compound_ids": ["TarmacSoft"],
+        "img_bg_path": "images/locations/Alsace.png",
+        "img_banner_path": "images/locations/Alsace.png"
+    }
+]

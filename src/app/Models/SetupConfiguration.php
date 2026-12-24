@@ -11,7 +11,7 @@ use MongoDB\Laravel\Eloquent\Model;
 /**
  * Eloquent model for setup configurations.
  *
- * @property int $id The unique identifier for the setup configuration.
+ * @property string $id The unique identifier for the setup configuration.
  * @property array $settings The settings of the setup configuration.
  */
 #[Table(name: 'setup_configurations')]

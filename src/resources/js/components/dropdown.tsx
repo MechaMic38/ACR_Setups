@@ -1,13 +1,14 @@
-import { Transition } from '@headlessui/react';
-import { InertiaLinkProps, Link } from '@inertiajs/react';
 import {
-    createContext,
     Dispatch,
     PropsWithChildren,
     SetStateAction,
+    createContext,
     useContext,
     useState,
 } from 'react';
+
+import { Transition } from '@headlessui/react';
+import { InertiaLinkProps, Link } from '@inertiajs/react';
 
 const DropDownContext = createContext<{
     open: boolean;
@@ -93,7 +94,7 @@ const Content = ({
                 >
                     <div
                         className={
-                            `rounded-md ring-1 ring-black ring-opacity-5 ` +
+                            `ring-opacity-5 rounded-md ring-1 ring-black ` +
                             contentClasses
                         }
                     >

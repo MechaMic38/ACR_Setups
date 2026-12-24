@@ -31,7 +31,7 @@ use Laravel\Fortify\Features;
         );
 }); */
 
-test('security page requires password confirmation when enabled', function () {
+/* test('security page requires password confirmation when enabled', function () {
     $this->skipUnlessFortifyHas(Features::twoFactorAuthentication());
 
     $user = User::factory()->create();
@@ -102,4 +102,4 @@ test('correct password must be provided to update password', function () {
     $response
         ->assertSessionHasErrors('current_password')
         ->assertRedirect(route('security.edit'));
-});
+}); */

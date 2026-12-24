@@ -1,0 +1,31 @@
+/** @type {import('prettier').Config & import('prettier-plugin-tailwindcss').PluginOptions} */
+export default {
+    tabWidth: 4,
+    useTabs: false,
+    semi: true,
+    singleQuote: true,
+    trailingComma: 'all',
+    arrowParens: 'always',
+    proseWrap: 'always',
+    bracketSpacing: true,
+    plugins: [
+        '@trivago/prettier-plugin-sort-imports',
+        'prettier-plugin-tailwindcss',
+    ],
+    importOrder: [
+        '^react$',
+        '<THIRD_PARTY_MODULES>',
+        '^@/types(.*)$',
+        '^@/constants(.*)$',
+        '^@/routes/(?!api/)(.*)$',
+        '^@/routes/api/(.*)$',
+        '^@/lib/(.*)$',
+        '^@/hooks/(.*)$',
+        '^@/layouts/(.*)$',
+        '^@/components/(.*)$',
+        '^[./]',
+    ],
+    importOrderSeparation: true,
+    importOrderSortSpecifiers: true,
+    tailwindStylesheet: './resources/css/app.css',
+};

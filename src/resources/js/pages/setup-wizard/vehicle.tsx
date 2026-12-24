@@ -1,21 +1,34 @@
-import * as apiCategoryRoutes from "@/routes/api/categories";
-import * as apiManufacturerRoutes from "@/routes/api/manufacturers";
-import * as apiVehicleRoutes from "@/routes/api/vehicles";
-import * as webSetupWizardRoutes from "@/routes/setups/create";
-import { Head, router } from "@inertiajs/react";
-import UserLayout from "@/layouts/user-layout";
-import useAxiosForm from "@/hooks/use-axios-form";
-import { useEffect, useState } from "react";
-import { FiChevronLeft, FiChevronRight, FiFilter, FiSearch, FiX } from "react-icons/fi";
-import { Category, Manufacturer, PaginatedData, Vehicle } from "@/types";
-import { LiaCarSideSolid } from "react-icons/lia";
-import VehicleCard from "@/components/cards/vehicle-card";
-import VehicleCardSkeleton from "@/components/skeletons/vehicle-card-skeleton";
-import CategoryListbox from "@/components/form/category-list-box";
-import ManufacturerListbox from "@/components/form/manufacturer-list-box";
-import TextInput from "@/components/form/text-input";
-import FilteredEmptyState from "@/components/filtered-empty-state";
-import { Field, Label } from "@headlessui/react";
+import { useEffect, useState } from 'react';
+
+import { Field, Label } from '@headlessui/react';
+import { Head, router } from '@inertiajs/react';
+import {
+    FiChevronLeft,
+    FiChevronRight,
+    FiFilter,
+    FiSearch,
+    FiX,
+} from 'react-icons/fi';
+import { LiaCarSideSolid } from 'react-icons/lia';
+
+import { Category, Manufacturer, PaginatedData, Vehicle } from '@/types';
+
+import * as webSetupWizardRoutes from '@/routes/setups/create';
+
+import * as apiCategoryRoutes from '@/routes/api/categories';
+import * as apiManufacturerRoutes from '@/routes/api/manufacturers';
+import * as apiVehicleRoutes from '@/routes/api/vehicles';
+
+import useAxiosForm from '@/hooks/use-axios-form';
+
+import UserLayout from '@/layouts/user-layout';
+
+import VehicleCard from '@/components/cards/vehicle-card';
+import FilteredEmptyState from '@/components/filtered-empty-state';
+import CategoryListbox from '@/components/form/category-list-box';
+import ManufacturerListbox from '@/components/form/manufacturer-list-box';
+import TextInput from '@/components/form/text-input';
+import VehicleCardSkeleton from '@/components/skeletons/vehicle-card-skeleton';
 
 export default function SetupCreateVehicle({
     location_id,
@@ -23,16 +36,17 @@ export default function SetupCreateVehicle({
     location_id: string;
 }) {
     const { get, isProcessing } = useAxiosForm<PaginatedData<Vehicle>>([]);
-    const { get: getManufacturers } =
-        useAxiosForm<PaginatedData<Manufacturer>>([]);
+    const { get: getManufacturers } = useAxiosForm<PaginatedData<Manufacturer>>(
+        [],
+    );
     const { get: getCategories } = useAxiosForm<PaginatedData<Category>>([]);
     const [vehicles, setVehicles] = useState<Vehicle[]>([]);
     const [manufacturers, setManufacturers] = useState<Manufacturer[]>([]);
     const [categories, setCategories] = useState<Category[]>([]);
     const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(
-        null
+        null,
     );
-    const [searchQuery, setSearchQuery] = useState("");
+    const [searchQuery, setSearchQuery] = useState('');
     const [filters, setFilters] = useState({
         category: null as Category | null,
         manufacturer: null as Manufacturer | null,
@@ -47,11 +61,14 @@ export default function SetupCreateVehicle({
         });
         getManufacturers(
             apiManufacturerRoutes.index.url({ query: { paginate: false } }),
-            { onSuccess: (response) => setManufacturers(response.data.data) }
+            { onSuccess: (response) => setManufacturers(response.data.data) },
         );
-        getCategories(apiCategoryRoutes.index.url({ query: { paginate: false } }), {
-            onSuccess: (response) => setCategories(response.data.data),
-        });
+        getCategories(
+            apiCategoryRoutes.index.url({ query: { paginate: false } }),
+            {
+                onSuccess: (response) => setCategories(response.data.data),
+            },
+        );
     }, []);
 
     const proceedToOptions = () => {
@@ -62,12 +79,12 @@ export default function SetupCreateVehicle({
     };
 
     const clearFilters = () => {
-        setSearchQuery("");
+        setSearchQuery('');
         setFilters({ category: null, manufacturer: null });
     };
 
     const hasActiveFilters = Boolean(
-        searchQuery || filters.category || filters.manufacturer
+        searchQuery || filters.category || filters.manufacturer,
     );
     const filteredVehicles = vehicles.filter((vehicle) => {
         const query = searchQuery.toLowerCase();
@@ -89,52 +106,52 @@ export default function SetupCreateVehicle({
         <UserLayout>
             <Head title="Create Setup - Choose Vehicle" />
 
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 pb-40">
+            <div className="mx-auto max-w-7xl px-4 py-12 pb-40 sm:px-6 lg:px-8">
                 {/* Progress Steps */}
-                <div className="text-center mb-12">
-                    <h1 className="text-3xl font-bold text-onSurface mb-8">
+                <div className="mb-12 text-center">
+                    <h1 className="mb-8 text-3xl font-bold text-onSurface">
                         Create New Setup
                     </h1>
-                    <div className="flex justify-center items-center gap-4 mb-6">
+                    <div className="mb-6 flex items-center justify-center gap-4">
                         <div className="flex flex-col items-center">
-                            <div className="w-12 h-12 rounded-full bg-primary text-surfaceContainer flex items-center justify-center font-bold text-lg">
+                            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-lg font-bold text-surfaceContainer">
                                 1
                             </div>
-                            <span className="text-sm mt-2 text-onSurface">
+                            <span className="mt-2 text-sm text-onSurface">
                                 Location
                             </span>
                         </div>
-                        <div className="h-1 w-20 bg-primary rounded-full" />
+                        <div className="h-1 w-20 rounded-full bg-primary" />
                         <div className="flex flex-col items-center">
-                            <div className="w-12 h-12 rounded-full bg-primary text-surfaceContainer flex items-center justify-center font-bold text-lg">
+                            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-lg font-bold text-surfaceContainer">
                                 2
                             </div>
-                            <span className="text-sm mt-2 text-primary font-medium">
+                            <span className="mt-2 text-sm font-medium text-primary">
                                 Vehicle
                             </span>
                         </div>
-                        <div className="h-1 w-20 bg-surfaceContainer rounded-full" />
+                        <div className="h-1 w-20 rounded-full bg-surfaceContainer" />
                         <div className="flex flex-col items-center">
-                            <div className="w-12 h-12 rounded-full bg-surfaceContainer text-onSurface flex items-center justify-center font-bold text-lg">
+                            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-surfaceContainer text-lg font-bold text-onSurface">
                                 3
                             </div>
-                            <span className="text-sm mt-2 text-onSurface">
+                            <span className="mt-2 text-sm text-onSurface">
                                 Options
                             </span>
                         </div>
                     </div>
                 </div>
 
-                <div className="max-w-4xl mx-auto">
-                    <div className="flex items-center justify-between mb-8">
+                <div className="mx-auto max-w-4xl">
+                    <div className="mb-8 flex items-center justify-between">
                         <button
                             onClick={() => window.history.back()}
-                            className="flex items-center px-4 py-2 bg-surfaceContainer text-onSurface rounded-xl hover:bg-surfaceContainerHigh transition-colors duration-200"
+                            className="flex items-center rounded-xl bg-surfaceContainer px-4 py-2 text-onSurface transition-colors duration-200 hover:bg-surfaceContainerHigh"
                         >
                             <FiChevronLeft className="mr-2" /> Back to Locations
                         </button>
-                        <h2 className="text-xl font-semibold text-onSurface flex items-center">
-                            <LiaCarSideSolid className="mr-2 text-primary text-2xl" />
+                        <h2 className="flex items-center text-xl font-semibold text-onSurface">
+                            <LiaCarSideSolid className="mr-2 text-2xl text-primary" />
                             Select Vehicle
                         </h2>
                         <div className="w-24"></div> {/* Spacer for balance */}
@@ -146,8 +163,12 @@ export default function SetupCreateVehicle({
                                 type="text"
                                 name="search"
                                 value={searchQuery}
-                                onChange={(event) => setSearchQuery(event.target.value)}
-                                icon={<FiSearch className="text-onSurface/50" />}
+                                onChange={(event) =>
+                                    setSearchQuery(event.target.value)
+                                }
+                                icon={
+                                    <FiSearch className="text-onSurface/50" />
+                                }
                                 placeholder="Search vehicles by name, manufacturer, or category..."
                             />
                             <button
@@ -185,7 +206,10 @@ export default function SetupCreateVehicle({
                                         options={manufacturers}
                                         selectedOption={filters.manufacturer}
                                         onChange={(manufacturer) =>
-                                            setFilters({ ...filters, manufacturer })
+                                            setFilters({
+                                                ...filters,
+                                                manufacturer,
+                                            })
                                         }
                                     />
                                 </Field>
@@ -194,7 +218,8 @@ export default function SetupCreateVehicle({
                                         onClick={clearFilters}
                                         className="flex items-center px-1 py-2 text-onSurface/70 transition-colors duration-200 hover:text-onSurface"
                                     >
-                                        <FiX className="mr-1" /> Clear all filters
+                                        <FiX className="mr-1" /> Clear all
+                                        filters
                                     </button>
                                 )}
                             </div>
@@ -202,7 +227,7 @@ export default function SetupCreateVehicle({
                     </div>
 
                     {isProcessing ? (
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
                             {[...Array(6)].map((_, i) => (
                                 <VehicleCardSkeleton key={i} />
                             ))}
@@ -216,7 +241,7 @@ export default function SetupCreateVehicle({
                             onClearFilters={clearFilters}
                         />
                     ) : (
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
                             {filteredVehicles.map((vehicle) => (
                                 <VehicleCard
                                     key={vehicle.id}
@@ -230,12 +255,14 @@ export default function SetupCreateVehicle({
                             ))}
                         </div>
                     )}
-
                 </div>
             </div>
-            <div className="fixed bottom-4 inset-x-4 z-40 mx-auto max-w-4xl rounded-2xl border border-surfaceContainerHigh bg-surfaceContainer/95 p-4 shadow-2xl backdrop-blur-sm sm:px-6">
+            <div className="fixed inset-x-4 bottom-4 z-40 mx-auto max-w-4xl rounded-2xl border border-surfaceContainerHigh bg-surfaceContainer/95 p-4 shadow-2xl backdrop-blur-sm sm:px-6">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="flex min-w-0 items-center gap-3" aria-live="polite">
+                    <div
+                        className="flex min-w-0 items-center gap-3"
+                        aria-live="polite"
+                    >
                         {selectedVehicle && (
                             <img
                                 src={selectedVehicle.manufacturer.imgPath}
@@ -244,11 +271,12 @@ export default function SetupCreateVehicle({
                             />
                         )}
                         <div className="min-w-0">
-                            <p className="text-xs font-medium uppercase tracking-wide text-onSurface/60">
+                            <p className="text-xs font-medium tracking-wide text-onSurface/60 uppercase">
                                 Selected vehicle
                             </p>
                             <p className="truncate font-semibold text-onSurface">
-                                {selectedVehicle?.name || "Choose a vehicle to continue"}
+                                {selectedVehicle?.name ||
+                                    'Choose a vehicle to continue'}
                             </p>
                         </div>
                     </div>
@@ -264,11 +292,12 @@ export default function SetupCreateVehicle({
                             disabled={!selectedVehicle}
                             className={`flex items-center rounded-xl px-6 py-3 font-medium transition-all duration-200 ${
                                 selectedVehicle
-                                    ? "bg-primary text-surfaceContainer shadow-lg hover:bg-primary-600 hover:shadow-xl"
-                                    : "cursor-not-allowed bg-surfaceContainerHigh text-onSurface/50"
+                                    ? 'hover:bg-primary-600 bg-primary text-surfaceContainer shadow-lg hover:shadow-xl'
+                                    : 'cursor-not-allowed bg-surfaceContainerHigh text-onSurface/50'
                             }`}
                         >
-                            Next: Setup Options <FiChevronRight className="ml-2" />
+                            Next: Setup Options{' '}
+                            <FiChevronRight className="ml-2" />
                         </button>
                     </div>
                 </div>

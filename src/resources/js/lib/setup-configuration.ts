@@ -1,11 +1,11 @@
-import { BLUEPRINT_WILDCARD } from "@/types";
+import { BLUEPRINT_WILDCARD } from '@/types';
 import type {
     BlueprintDBSetSetting,
     BlueprintDependency,
-    SetupBlueprint,
     SettingValue,
+    SetupBlueprint,
     TirePosition,
-} from "@/types";
+} from '@/types';
 
 /** The configuration payload edited by the setup creation page. */
 export interface SetupConfigurationFormData {
@@ -17,9 +17,9 @@ export interface SetupConfigurationFormData {
 export type SetupPresetValues = Record<string, string | null>;
 
 function isDatabaseSetting(
-    setting: SetupBlueprint["settings"][string],
+    setting: SetupBlueprint['settings'][string],
 ): setting is BlueprintDBSetSetting {
-    return setting.type === "database_reference_set";
+    return setting.type === 'database_reference_set';
 }
 
 function dependencyValue(
@@ -27,11 +27,11 @@ function dependencyValue(
     configuration: SetupConfigurationFormData,
 ): string | undefined {
     const value =
-        dependency.source === "tire"
+        dependency.source === 'tire'
             ? configuration.tires[dependency.position]
             : configuration.settings[dependency.key];
 
-    return value === undefined || value === null || value === ""
+    return value === undefined || value === null || value === ''
         ? undefined
         : String(value);
 }
@@ -48,7 +48,7 @@ export function resolveDatabaseOptions(
         return Array.isArray(setting.options) ? setting.options : [];
     }
 
-    let node: BlueprintDBSetSetting["options"] = setting.options;
+    let node: BlueprintDBSetSetting['options'] = setting.options;
 
     for (const dependency of setting.depends_on) {
         if (Array.isArray(node)) return [];
@@ -67,8 +67,8 @@ export function resolveDatabaseOptions(
 }
 
 type ChangedDependency =
-    | { source: "tire"; position: TirePosition }
-    | { source: "setting"; key: string };
+    | { source: 'tire'; position: TirePosition }
+    | { source: 'setting'; key: string };
 
 /**
  * Gets all DBSet settings directly or transitively dependent on a changed
@@ -88,17 +88,17 @@ function getDependentSettingKeys(
             if (!isDatabaseSetting(setting) || result.has(key)) continue;
 
             const isAffected = (setting.depends_on ?? []).some((dependency) => {
-                if (changed.source === "tire") {
+                if (changed.source === 'tire') {
                     return (
-                        (dependency.source === "tire" &&
+                        (dependency.source === 'tire' &&
                             dependency.position === changed.position) ||
-                        (dependency.source === "setting" &&
+                        (dependency.source === 'setting' &&
                             result.has(dependency.key))
                     );
                 }
 
                 return (
-                    dependency.source === "setting" &&
+                    dependency.source === 'setting' &&
                     (dependency.key === changed.key ||
                         result.has(dependency.key))
                 );
@@ -200,9 +200,9 @@ function parsePresetBoolean(
 
     const normalized = value.trim().toLowerCase();
     const parsed =
-        normalized === "true" || normalized === "1"
+        normalized === 'true' || normalized === '1'
             ? true
-            : normalized === "false" || normalized === "0"
+            : normalized === 'false' || normalized === '0'
               ? false
               : undefined;
 
@@ -284,18 +284,18 @@ export function createInitialConfiguration(
         const presetValue = preset?.[key];
 
         switch (setting.type) {
-            case "integer":
-            case "float": {
+            case 'integer':
+            case 'float': {
                 const parsed = parsePresetNumber(
                     presetValue,
                     setting.range.min,
                     setting.range.max,
-                    setting.type === "integer",
+                    setting.type === 'integer',
                 );
                 configuration.settings[key] = parsed ?? setting.range.min;
                 break;
             }
-            case "boolean": {
+            case 'boolean': {
                 const parsed = parsePresetBoolean(presetValue, setting.options);
                 if (parsed !== undefined) {
                     configuration.settings[key] = parsed;
@@ -304,7 +304,7 @@ export function createInitialConfiguration(
                 }
                 break;
             }
-            case "database_reference_set":
+            case 'database_reference_set':
                 // Filled after numeric/boolean dependencies have been seeded.
                 break;
         }
@@ -312,6 +312,67 @@ export function createInitialConfiguration(
 
     const normalized = normalizeDatabaseSettings(blueprint, configuration);
     return applyPresetDatabaseSettings(blueprint, normalized, preset);
+}
+
+/**
+ * Builds an editable draft for revising an existing setup against a newer
+ * blueprint. Existing values are deliberately preserved, including values
+ * that are incompatible with the new blueprint. Removed settings are omitted
+ * from the editable payload; the revision analysis retains them for display.
+ *
+ * Only newly introduced settings receive defaults. In particular, existing
+ * DBSet values are not normalized here because doing so could silently alter
+ * values the user has not reviewed yet.
+ */
+export function createRevisionConfiguration(
+    blueprint: SetupBlueprint,
+    current: SetupConfigurationFormData,
+): SetupConfigurationFormData {
+    const settings: Record<string, SettingValue> = {};
+    const newDatabaseSettingKeys = new Set<string>();
+
+    for (const [key, value] of Object.entries(current.settings)) {
+        if (Object.prototype.hasOwnProperty.call(blueprint.settings, key)) {
+            settings[key] = value;
+        }
+    }
+
+    for (const [key, setting] of Object.entries(blueprint.settings)) {
+        if (Object.prototype.hasOwnProperty.call(current.settings, key)) {
+            continue;
+        }
+
+        switch (setting.type) {
+            case 'integer':
+            case 'float':
+                settings[key] = setting.range.min;
+                break;
+
+            case 'boolean':
+                if (setting.options.length > 0) {
+                    settings[key] = setting.options[0];
+                }
+                break;
+
+            case 'database_reference_set':
+                newDatabaseSettingKeys.add(key);
+                break;
+        }
+    }
+
+    const configuration: SetupConfigurationFormData = {
+        tires: { ...current.tires },
+        settings,
+    };
+
+    // Resolve only the newly added DBSet settings, using the same dependency
+    // traversal as creation. Existing DBSet selections remain untouched.
+    return applyPresetDatabaseSettings(
+        blueprint,
+        configuration,
+        undefined,
+        newDatabaseSettingKeys,
+    );
 }
 
 export function updateTireConfiguration(
@@ -329,7 +390,7 @@ export function updateTireConfiguration(
 
     const settings = { ...current.settings };
     const affectedSettingKeys = getDependentSettingKeys(blueprint, {
-        source: "tire",
+        source: 'tire',
         position,
     });
 
@@ -370,9 +431,11 @@ export function updateSettingConfiguration(
         const sourceSetting = blueprint.settings[key];
         const targetSetting = blueprint.settings[mirroredKey];
         const sourceIsNumeric =
-            sourceSetting?.type === "integer" || sourceSetting?.type === "float";
+            sourceSetting?.type === 'integer' ||
+            sourceSetting?.type === 'float';
         const targetIsNumeric =
-            targetSetting?.type === "integer" || targetSetting?.type === "float";
+            targetSetting?.type === 'integer' ||
+            targetSetting?.type === 'float';
         const sameValueKind =
             (sourceIsNumeric && targetIsNumeric) ||
             sourceSetting?.type === targetSetting?.type;
@@ -381,16 +444,20 @@ export function updateSettingConfiguration(
 
         if (compatibleValue && targetIsNumeric) {
             compatibleValue =
-                typeof value === "number" &&
+                typeof value === 'number' &&
                 Number.isFinite(value) &&
                 value >= targetSetting.range.min &&
                 value <= targetSetting.range.max &&
-                (targetSetting.type !== "integer" || Number.isInteger(value));
-        } else if (compatibleValue && targetSetting?.type === "boolean") {
+                (targetSetting.type !== 'integer' || Number.isInteger(value));
+        } else if (compatibleValue && targetSetting?.type === 'boolean') {
             compatibleValue =
-                typeof value === "boolean" && targetSetting.options.includes(value);
-        } else if (compatibleValue && targetSetting?.type === "database_reference_set") {
-            compatibleValue = typeof value === "string";
+                typeof value === 'boolean' &&
+                targetSetting.options.includes(value);
+        } else if (
+            compatibleValue &&
+            targetSetting?.type === 'database_reference_set'
+        ) {
+            compatibleValue = typeof value === 'string';
         }
 
         if (compatibleValue) {
@@ -406,7 +473,7 @@ export function updateSettingConfiguration(
     // settings, so invalidate the dependents of every value changed here.
     for (const changedKey of explicitlyChangedKeys) {
         for (const dependentKey of getDependentSettingKeys(blueprint, {
-            source: "setting",
+            source: 'setting',
             key: changedKey,
         })) {
             dependentKeys.add(dependentKey);

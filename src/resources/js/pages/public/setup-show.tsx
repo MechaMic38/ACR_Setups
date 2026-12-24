@@ -1,22 +1,33 @@
-import { useState } from "react";
-import { Head, Link, router } from "@inertiajs/react";
+import { useState } from 'react';
 
-import * as webVehicleRoutes from "@/routes/vehicles";
-import * as webProfileSetupsRoutes from "@/routes/profile/setups";
-import * as webSetupEditRoutes from "@/routes/setups/edit";
-import useAxiosForm from "@/hooks/use-axios-form";
-import useSetupData from "@/hooks/use-setup-data";
-import SetupEditor from "@/components/setup/setup-editor";
-import SetupEditorLayout from "@/layouts/setup-editor-layout";
-import type { SetupConfigurationFormData } from "@/lib/setup-configuration";
-import SetupDeleteModal from "@/components/modals/setup/setup-delete-modal";
-import SuccessModal from "@/components/modals/success-modal";
+import { Head, Link, router } from '@inertiajs/react';
+
+import * as webProfileSetupsRoutes from '@/routes/profile/setups';
+import * as webSetupEditRoutes from '@/routes/setups/edit';
+import * as webVehicleRoutes from '@/routes/vehicles';
+
+import type { SetupConfigurationFormData } from '@/lib/setup-configuration';
+
+import useAxiosForm from '@/hooks/use-axios-form';
+import useSetupData from '@/hooks/use-setup-data';
+
+import SetupEditorLayout from '@/layouts/setup-editor-layout';
+
+import SetupDeleteModal from '@/components/modals/setup/setup-delete-modal';
+import SuccessModal from '@/components/modals/success-modal';
+import SetupEditor from '@/components/setup/setup-editor';
 
 interface SetupShowProps {
     setup_id: string;
 }
 
-function UnavailableState({ title, message }: { title: string; message: string }) {
+function UnavailableState({
+    title,
+    message,
+}: {
+    title: string;
+    message: string;
+}) {
     return (
         <SetupEditorLayout>
             <Head title={title} />
@@ -25,7 +36,7 @@ function UnavailableState({ title, message }: { title: string; message: string }
                 <p className="mt-2 text-sm text-onSurface/60">{message}</p>
                 <Link
                     href={webVehicleRoutes.index.url()}
-                    className="mt-5 inline-flex items-center rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-600"
+                    className="hover:bg-primary-600 mt-5 inline-flex items-center rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white transition"
                 >
                     Back to setups
                 </Link>
@@ -79,12 +90,15 @@ export default function SetupShow({ setup_id }: SetupShowProps) {
     }
 
     const deleteError = Object.values(deleteErrors ?? {})
-        .filter((message) => message !== undefined && message !== null && message !== "")
+        .filter(
+            (message) =>
+                message !== undefined && message !== null && message !== '',
+        )
         .map(String)
-        .join(" ");
+        .join(' ');
     const gameVersion = setup
         ? setup.game_version.name || `Version ${setup.game_version.number}`
-        : "";
+        : '';
 
     return (
         <>
@@ -98,9 +112,12 @@ export default function SetupShow({ setup_id }: SetupShowProps) {
                 definition={definition}
                 configuration={
                     setup?.configuration ??
-                    ({ tires: {}, settings: {} } satisfies SetupConfigurationFormData)
+                    ({
+                        tires: {},
+                        settings: {},
+                    } satisfies SetupConfigurationFormData)
                 }
-                surfaceCondition={setup?.surfaceCondition ?? ""}
+                surfaceCondition={setup?.surfaceCondition ?? ''}
                 isLoading={isLoading}
                 metadata={{
                     author: setup?.user.username,
@@ -117,8 +134,6 @@ export default function SetupShow({ setup_id }: SetupShowProps) {
                 isDeleting={isDeleting}
                 actionError={deleteError || null}
             />
-
-
 
             {/* Delete Setup Modal */}
             <SetupDeleteModal

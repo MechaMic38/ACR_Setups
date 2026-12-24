@@ -1,11 +1,10 @@
-// components/Cards/VehicleCard.tsx
-import React from "react";
-import { FiCheck } from "react-icons/fi";
-import { Vehicle } from "@/types";
+import { FiCheck } from 'react-icons/fi';
+
+import { Vehicle } from '@/types';
 
 interface VehicleCardProps {
     vehicle: Vehicle;
-    mode?: "display" | "selection";
+    mode?: 'display' | 'selection';
     selected?: boolean;
     onSelect?: (vehicle: Vehicle) => void;
     className?: string;
@@ -13,59 +12,54 @@ interface VehicleCardProps {
 
 export default function VehicleCard({
     vehicle,
-    mode = "display",
+    mode = 'display',
     selected = false,
     onSelect,
-    className = "",
+    className = '',
 }: VehicleCardProps) {
     const onClick = () => {
-        if (mode === "selection" && onSelect) {
+        if (mode === 'selection' && onSelect) {
             onSelect(vehicle);
         }
     };
 
     const baseClasses =
-        "bg-surfaceContainer rounded-xl border border-surfaceContainerHigh overflow-hidden group";
+        'bg-surfaceContainer rounded-xl border border-surfaceContainerHigh overflow-hidden group';
     const selectionClasses = selected
-        ? "ring-2 ring-primary border-primary/30"
-        : "hover:border-primary/30";
+        ? 'ring-2 ring-primary border-primary/30'
+        : 'hover:border-primary/30';
     const hoverEffect =
-        mode === "selection"
-            ? "hover:shadow-lg transition-all duration-200"
-            : "";
+        mode === 'selection'
+            ? 'hover:shadow-lg transition-all duration-200'
+            : '';
 
     const cardClasses = `${baseClasses} ${
-        mode === "selection" ? selectionClasses : ""
+        mode === 'selection' ? selectionClasses : ''
     } ${hoverEffect} ${className}`;
 
-    const CardWrapper = mode === "selection" ? "button" : "div";
+    const CardWrapper = mode === 'selection' ? 'button' : 'div';
 
     return (
         <CardWrapper
             className={cardClasses}
             onClick={onClick}
-            type={mode === "selection" ? "button" : undefined}
+            type={mode === 'selection' ? 'button' : undefined}
         >
             {/* Vehicle Image */}
-            <div className="h-32 relative overflow-hidden bg-surfaceContainerHigh">
+            <div className="relative h-32 overflow-hidden bg-surfaceContainerHigh">
                 <img
                     src={vehicle.imgPath}
                     alt={vehicle.name}
-                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                 />
                 <div className="absolute top-3 right-3">
-                    <span className="inline-flex items-center px-3 py-1 rounded-full bg-surfaceContainer/90 text-xs font-medium text-onSurface backdrop-blur-sm">
-                        <img
-                            src={vehicle.category.imgPath}
-                            alt={vehicle.category.name}
-                            className="h-4 w-4 object-contain mr-1"
-                        />
+                    <span className="inline-flex items-center rounded-full bg-surfaceContainer/90 px-3 py-1 text-xs font-medium text-onSurface backdrop-blur-sm">
                         {vehicle.category.name}
                     </span>
                 </div>
-                {mode === "selection" && selected && (
+                {mode === 'selection' && selected && (
                     <div className="absolute top-3 left-3">
-                        <div className="w-6 h-6 rounded-full bg-primary text-surfaceContainer flex items-center justify-center">
+                        <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-surfaceContainer">
                             <FiCheck size={14} />
                         </div>
                     </div>
@@ -84,13 +78,13 @@ export default function VehicleCard({
                         />
                     </div>
                     {/* Vertical divider */}
-                    <div className="w-px h-12 border border-tertiaryContainer mx-3" />
+                    <div className="mx-3 h-12 w-px border border-tertiaryContainer" />
                     {/* Manufacturer Name and Vehicle Name */}
-                    <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-onSurface/70 truncate">
+                    <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-medium text-onSurface/70">
                             {vehicle.manufacturer.name}
                         </p>
-                        <h3 className="text-lg font-bold text-onSurface truncate">
+                        <h3 className="truncate text-lg font-bold text-onSurface">
                             {vehicle.name}
                         </h3>
                     </div>

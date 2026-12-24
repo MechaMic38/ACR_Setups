@@ -96,6 +96,64 @@ it('updates a setup and its configuration', function () {
         ->and($updatedSetup->configuration->settings)->toBe($configuration['settings']);
 });
 
+it('revises a setup and its configuration using the current game version and vehicle blueprint', function () {
+    // Arrange
+    $previousGameVersion = GameVersion::factory()->create();
+    $currentGameVersion = GameVersion::factory()
+        ->current()
+        ->create();
+
+    $previousBlueprint = SetupBlueprint::factory()->create();
+    $currentBlueprint = SetupBlueprint::factory()->create();
+
+    $vehicle = Vehicle::factory()
+        ->for($currentBlueprint)
+        ->create();
+
+    $setup = Setup::factory()
+        ->for($vehicle)
+        ->for($previousGameVersion, 'gameVersion')
+        ->for($previousBlueprint, 'blueprint')
+        ->withConfiguration()
+        ->create([
+            'needs_revision' => true,
+        ]);
+
+    $configuration = [
+        'tires' => [
+            'FrontLeft' => 'UpdatedCompound',
+            'FrontRight' => 'UpdatedCompound',
+            'RearLeft' => 'UpdatedCompound',
+            'RearRight' => 'UpdatedCompound',
+        ],
+        'settings' => [
+            'TestSetting' => 99,
+        ],
+    ];
+
+    // Act
+    $updatedSetup = app(SetupService::class)->reviseSetup(
+        $setup,
+        [
+            // These values should be overwritten by the service.
+            'game_version_id' => $previousGameVersion->getKey(),
+            'blueprint_id' => $previousBlueprint->getKey(),
+            'needs_revision' => true,
+        ],
+        $configuration,
+    );
+
+    // Assert
+    $updatedSetup = $updatedSetup->fresh();
+
+    expect($updatedSetup->gameVersion->is($currentGameVersion))->toBeTrue()
+        ->and($updatedSetup->blueprint->is($currentBlueprint))->toBeTrue()
+        ->and($updatedSetup->needs_revision)->toBeFalse()
+        ->and($updatedSetup->configuration)->not->toBeNull()
+        ->and($updatedSetup->configuration->tires)->toBe($configuration['tires'])
+        ->and($updatedSetup->configuration->settings)->toBe($configuration['settings']);
+});
+
 it('deletes a setup and its configuration', function () {
     // Arrange
     $setup = Setup::factory()

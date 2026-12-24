@@ -1,9 +1,9 @@
-import type { ReactNode } from "react";
+import type { ReactNode } from 'react';
 
 /** Renders the lightweight <StyleBold>...</> markup used in game descriptions. */
 export default function FormattedDescription({
     text,
-    className = "",
+    className = '',
 }: {
     text: string;
     className?: string;
@@ -29,7 +29,7 @@ export default function FormattedDescription({
     }
 
     return (
-        <p className={`whitespace-pre-line text-sm leading-6 ${className}`}>
+        <p className={`text-sm leading-6 whitespace-pre-line ${className}`}>
             {nodes}
         </p>
     );

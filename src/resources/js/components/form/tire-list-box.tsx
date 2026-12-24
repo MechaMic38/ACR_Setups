@@ -1,14 +1,17 @@
-import { TYRES_MAP } from "@/constants";
-import { Tire } from "@/types";
+import React, { Fragment } from 'react';
+
 import {
     Listbox,
     ListboxButton,
     ListboxOption,
     ListboxOptions,
     Transition,
-} from "@headlessui/react";
-import React, { Fragment } from "react";
-import { FiChevronRight } from "react-icons/fi";
+} from '@headlessui/react';
+import { FiChevronRight } from 'react-icons/fi';
+
+import { Tire } from '@/types';
+
+import { TYRES_MAP } from '@/constants';
 
 interface TireListboxProps {
     options: Tire[];
@@ -22,7 +25,7 @@ interface TireListboxProps {
 export default function TireListbox({
     options,
     selectedOption,
-    placeholder = "Select a condition",
+    placeholder = 'Select a condition',
     error = null,
     disabled = false,
     onChange,
@@ -31,10 +34,12 @@ export default function TireListbox({
         <Listbox value={selectedOption} onChange={onChange} disabled={disabled}>
             <div className="relative">
                 <ListboxButton
-                    className={`w-full px-4 py-2 bg-surfaceContainer rounded-lg border focus:border-primary focus:ring-1 focus:ring-primary text-onSurface flex items-center justify-between ${
-                        error ? "border-error" : "border-surfaceContainerHigh"
+                    className={`flex w-full items-center justify-between rounded-lg border bg-surfaceContainer px-4 py-2 text-onSurface focus:border-primary focus:ring-1 focus:ring-primary ${
+                        error ? 'border-error' : 'border-surfaceContainerHigh'
                     } ${
-                        disabled ? "cursor-not-allowed opacity-65" : "hover:border-primary/40"
+                        disabled
+                            ? 'cursor-not-allowed opacity-65'
+                            : 'hover:border-primary/40'
                     }`}
                 >
                     {selectedOption ? (
@@ -45,7 +50,7 @@ export default function TireListbox({
                     ) : (
                         <span>{placeholder}</span>
                     )}
-                    <FiChevronRight className="w-4 h-4 text-onSurface" />
+                    <FiChevronRight className="h-4 w-4 text-onSurface" />
                 </ListboxButton>
 
                 <Transition
@@ -54,13 +59,13 @@ export default function TireListbox({
                     leaveFrom="opacity-100"
                     leaveTo="opacity-0"
                 >
-                    <ListboxOptions className="absolute z-20 mt-1 w-full bg-surfaceContainerHigh rounded-md shadow-lg max-h-60 py-1 text-base overflow-auto focus:outline-none">
+                    <ListboxOptions className="absolute z-20 mt-1 max-h-60 w-full overflow-auto rounded-md bg-surfaceContainerHigh py-1 text-base shadow-lg focus:outline-none">
                         <ListboxOption
                             key="all"
                             value={null}
                             className={({ active }) =>
-                                `cursor-pointer select-none relative py-2 pl-4 pr-10 ${
-                                    active ? "bg-surfaceContainerHighest" : ""
+                                `relative cursor-pointer py-2 pr-10 pl-4 select-none ${
+                                    active ? 'bg-surfaceContainerHighest' : ''
                                 }`
                             }
                         >
@@ -68,7 +73,7 @@ export default function TireListbox({
                                 <div className="flex items-center gap-2">
                                     <span
                                         className={`block truncate ${
-                                            selected ? "font-semibold" : ""
+                                            selected ? 'font-semibold' : ''
                                         }`}
                                     >
                                         {placeholder}
@@ -81,10 +86,10 @@ export default function TireListbox({
                                 key={option.id}
                                 value={option}
                                 className={({ active }) =>
-                                    `cursor-pointer select-none relative py-2 pl-4 pr-10 ${
+                                    `relative cursor-pointer py-2 pr-10 pl-4 select-none ${
                                         active
-                                            ? "bg-surfaceContainerHighest"
-                                            : ""
+                                            ? 'bg-surfaceContainerHighest'
+                                            : ''
                                     }`
                                 }
                             >
@@ -93,7 +98,7 @@ export default function TireListbox({
                                         {TYRES_MAP[option.id]?.icon}
                                         <span
                                             className={`block truncate ${
-                                                selected ? "font-semibold" : ""
+                                                selected ? 'font-semibold' : ''
                                             }`}
                                         >
                                             {option.name}

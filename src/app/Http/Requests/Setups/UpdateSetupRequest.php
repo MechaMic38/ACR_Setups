@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests\Setups;
 
+use App\Concerns\SetupValidationRules;
 use App\Enums\SurfaceConditionEnum;
+use App\Validation\SetupConfigurationValidator;
 use App\Validation\ValidateSetupConfiguration;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -11,6 +13,8 @@ use Illuminate\Validation\Rules\Enum;
 
 class UpdateSetupRequest extends FormRequest
 {
+    use SetupValidationRules;
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -29,9 +33,7 @@ class UpdateSetupRequest extends FormRequest
         return [
             'surface_condition' => ['required', 'string', new Enum(SurfaceConditionEnum::class)],
             // Configuration
-            'configuration' => ['required', 'array'],
-            'configuration.tires' => ['required', 'array'],
-            'configuration.settings' => ['required', 'array'],
+            ...$this->configurationRules(),
         ];
     }
 
@@ -46,7 +48,11 @@ class UpdateSetupRequest extends FormRequest
         $vehicle = $setup->vehicle;
 
         return [
-            new ValidateSetupConfiguration($location, $vehicle),
+            new ValidateSetupConfiguration(
+                $location,
+                $vehicle,
+                new SetupConfigurationValidator()
+            ),
         ];
     }
 }

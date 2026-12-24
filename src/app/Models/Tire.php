@@ -13,7 +13,7 @@ use MongoDB\Laravel\Eloquent\Model;
 /**
  * Eloquent model for tires.
  *
- * @property int $id The unique identifier for the tire.
+ * @property string $id The unique identifier for the tire.
  * @property string $name The name of the tire.
  * @property string $description A brief description of the tire.
  * @property string $type The ideal surface type for the tire (e.g., asphalt, gravel).
