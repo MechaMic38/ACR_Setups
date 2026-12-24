@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Field, Label } from '@headlessui/react';
 import { Head, router } from '@inertiajs/react';
 import { BsWrenchAdjustable } from 'react-icons/bs';
-import { FiFilter, FiSearch, FiX } from 'react-icons/fi';
+import { FiSearch, FiX } from 'react-icons/fi';
 
 import { Location, PaginatedData, Setup, Vehicle } from '@/types';
 
@@ -25,6 +25,7 @@ import TextInput from '@/components/form/text-input';
 import VehicleListbox from '@/components/form/vehicle-list-box';
 import Pagination from '@/components/pagination';
 import SetupCardSkeleton from '@/components/skeletons/setup-card-skeleton';
+import FiltersButton from '@/components/ui/filters-button';
 
 interface LocationShowProps {
     location: Location;
@@ -258,18 +259,10 @@ export default function LocationShow({
                                     }
                                 />
                             </div>
-                            <button
+                            <FiltersButton
                                 onClick={() => setIsFiltersOpen(!isFiltersOpen)}
-                                className="flex items-center rounded-lg border border-surfaceContainerHigh bg-surface px-4 py-3 transition-colors duration-200 hover:border-primary/30"
-                            >
-                                <FiFilter className="mr-2 text-onSurface/70" />
-                                Filters
-                                {hasActiveFilters && (
-                                    <span className="ml-2 rounded-full bg-primary px-2 py-1 text-xs text-surfaceContainer">
-                                        Active
-                                    </span>
-                                )}
-                            </button>
+                                active={hasActiveFilters}
+                            />
                         </div>
 
                         {/* Advanced Filters Dropdown */}

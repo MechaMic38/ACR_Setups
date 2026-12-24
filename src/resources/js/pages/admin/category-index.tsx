@@ -27,6 +27,7 @@ import CategoryShowModal from '@/components/modals/category/category-show-modal'
 import Pagination from '@/components/pagination';
 import CategoryRow from '@/components/rows/category-row';
 import CategoryRowSkeleton from '@/components/skeletons/category-row-skeleton';
+import Button from '@/components/ui/button';
 
 interface CategoryIndexProps {
     page?: number;
@@ -225,12 +226,14 @@ const CategoryIndex = ({ page }: CategoryIndexProps) => {
                                     }
                                 />
                             </div>
-                            <button
+                            <Button
                                 onClick={() => fetchCategories()}
-                                className="flex items-center rounded-lg border border-surfaceContainerHigh bg-surface px-4 py-3 transition-colors duration-200 hover:border-primary/30"
+                                variant="secondary"
+                                appearance="surfaceUnlit"
+                                size="md"
                             >
                                 <FiRefreshCw className="text-onSurface/70" />
-                            </button>
+                            </Button>
                         </div>
                     </div>
 

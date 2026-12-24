@@ -9,6 +9,8 @@ import { SURFACE_CONDITIONS_MAP } from '@/constants';
 import * as webSetupRoutes from '@/routes/setups';
 import * as webUserSetupRoutes from '@/routes/users/setups';
 
+import LinkButton from '../ui/link-button';
+
 interface SetupCardProps {
     setup: Setup;
     image?: 'vehicle' | 'location';
@@ -132,13 +134,12 @@ export default function SetupCard({
 
                 <div className="flex flex-col gap-2">
                     {primaryAction && (
-                        <Link
+                        <LinkButton
                             href={primaryAction.href}
-                            className={`flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 font-medium transition-colors duration-200 ${
-                                primaryAction.tone === 'warning'
-                                    ? 'border border-amber-500/30 bg-amber-500/10 text-amber-500 hover:bg-amber-500/20'
-                                    : 'hover:bg-primary-600 bg-primary text-surfaceContainer'
-                            } `}
+                            className="w-full px-4 py-3"
+                            variant={primaryAction.tone === 'warning' ? 'warning' : 'primary'}
+                            appearance="soft"
+                            size="lg"
                         >
                             {primaryAction.tone === 'warning' && (
                                 <BsWrenchAdjustable size={17} />
@@ -147,20 +148,19 @@ export default function SetupCard({
                             {primaryAction.label}
 
                             <FiChevronRight />
-                        </Link>
+                        </LinkButton>
                     )}
 
-                    <Link
+                    <LinkButton
                         href={webSetupRoutes.show(setup.id)}
-                        className={`flex w-full items-center justify-center rounded-xl px-4 py-3 font-medium transition-colors duration-200 ${
-                            primaryAction
-                                ? 'border border-surfaceContainerHigh bg-surface text-onSurface/70 hover:border-primary/30 hover:text-onSurface'
-                                : 'hover:bg-primary-600 bg-primary text-surfaceContainer'
-                        } `}
+                        className="w-full px-4 py-3"
+                        variant="primary"
+                        appearance="soft"
+                        size="lg"
                     >
                         View Setup Details
-                        <FiChevronRight className="ml-2" />
-                    </Link>
+                        <FiChevronRight />
+                    </LinkButton>
                 </div>
             </div>
         </div>

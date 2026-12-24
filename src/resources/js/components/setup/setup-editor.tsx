@@ -41,6 +41,7 @@ import FormattedDescription from '@/components/setup/formatted-description';
 import SettingInspector from '@/components/setup/setting-inspector';
 import TireConfiguration from '@/components/setup/tire-configuration';
 import Button from '@/components/ui/button';
+import LinkButton from '../ui/link-button';
 
 export interface SetupEditorMetadata {
     author?: string;
@@ -320,13 +321,15 @@ export default function SetupEditor({
                             (permissions?.update || permissions?.delete) && (
                                 <div className="flex shrink-0 items-center gap-2">
                                     {permissions?.update && editHref && (
-                                        <Link
+                                        <LinkButton
                                             href={editHref}
-                                            className="inline-flex items-center gap-2 rounded-xl border border-primary/30 bg-surface px-4 py-2.5 text-sm font-semibold text-primary transition hover:border-primary/60 hover:bg-primary/5"
+                                            variant='primary'
+                                            appearance='surfaceLit'
+                                            size='md'
                                         >
                                             <FiEdit2 className="h-4 w-4" />
                                             Edit setup
-                                        </Link>
+                                        </LinkButton>
                                     )}
                                     {permissions?.delete && (
                                         <Button

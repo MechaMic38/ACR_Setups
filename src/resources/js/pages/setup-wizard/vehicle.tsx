@@ -29,6 +29,7 @@ import CategoryListbox from '@/components/form/category-list-box';
 import ManufacturerListbox from '@/components/form/manufacturer-list-box';
 import TextInput from '@/components/form/text-input';
 import VehicleCardSkeleton from '@/components/skeletons/vehicle-card-skeleton';
+import FiltersButton from '@/components/ui/filters-button';
 
 export default function SetupCreateVehicle({
     location_id,
@@ -171,18 +172,10 @@ export default function SetupCreateVehicle({
                                 }
                                 placeholder="Search vehicles by name, manufacturer, or category..."
                             />
-                            <button
+                            <FiltersButton
                                 onClick={() => setIsFiltersOpen(!isFiltersOpen)}
-                                className="flex items-center rounded-lg border border-surfaceContainerHigh bg-surface px-4 py-3 transition-colors duration-200 hover:border-primary/30"
-                            >
-                                <FiFilter className="mr-2 text-onSurface/70" />
-                                Filters
-                                {hasActiveFilters && (
-                                    <span className="ml-2 rounded-full bg-primary px-2 py-1 text-xs text-surfaceContainer">
-                                        Active
-                                    </span>
-                                )}
-                            </button>
+                                active={hasActiveFilters}
+                            />
                         </div>
                         {isFiltersOpen && (
                             <div className="mt-4 grid grid-cols-1 gap-4 rounded-lg border border-surfaceContainerHigh bg-surface p-4 md:grid-cols-2">

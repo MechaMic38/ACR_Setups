@@ -32,6 +32,8 @@ import LocationShowModal from '@/components/modals/location/location-show-modal'
 import Pagination from '@/components/pagination';
 import LocationRow from '@/components/rows/location-row';
 import LocationRowSkeleton from '@/components/skeletons/location-row-skeleton';
+import Button from '@/components/ui/button';
+import FiltersButton from '@/components/ui/filters-button';
 
 interface LocationIndexProps {
     page?: number;
@@ -244,24 +246,18 @@ const LocationIndex = ({ page, surface_type }: LocationIndexProps) => {
                                     }
                                 />
                             </div>
-                            <button
+                            <FiltersButton
                                 onClick={() => setIsFiltersOpen(!isFiltersOpen)}
-                                className="flex items-center rounded-lg border border-surfaceContainerHigh bg-surface px-4 py-3 transition-colors duration-200 hover:border-primary/30"
-                            >
-                                <FiFilter className="mr-2 text-onSurface/70" />
-                                Filters
-                                {hasActiveFilters && (
-                                    <span className="ml-2 rounded-full bg-primary px-2 py-1 text-xs text-surfaceContainer">
-                                        Active
-                                    </span>
-                                )}
-                            </button>
-                            <button
+                                active={hasActiveFilters}
+                            />
+                            <Button
                                 onClick={() => fetchLocations()}
-                                className="flex items-center rounded-lg border border-surfaceContainerHigh bg-surface px-4 py-3 transition-colors duration-200 hover:border-primary/30"
+                                variant="secondary"
+                                appearance="surfaceUnlit"
+                                size="md"
                             >
                                 <FiRefreshCw className="text-onSurface/70" />
-                            </button>
+                            </Button>
                         </div>
 
                         {/* Advanced Filters Dropdown */}

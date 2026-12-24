@@ -16,6 +16,7 @@ import * as webSetupWizardRoutes from '@/routes/setups/create';
 import * as webVehicleRoutes from '@/routes/vehicles';
 
 import UserLayout from '@/layouts/user-layout';
+import LinkButton from '@/components/ui/link-button';
 
 export default function Welcome() {
     return (
@@ -50,13 +51,16 @@ export default function Welcome() {
                                 Find optimal setups for your favorite rally car
                                 across all locations and conditions
                             </p>
-                            <Link
+                            <LinkButton
                                 href={webVehicleRoutes.index.url()}
-                                className="hover:bg-primary-600 inline-flex items-center rounded-xl bg-primary px-6 py-3 font-medium text-surfaceContainer transition-colors duration-200 group-hover:shadow-lg"
+                                variant='primary'
+                                appearance='solid'
+                                size='lg'
+                                className="rounded-xl px-6 py-3"
                             >
                                 <FiSearch className="mr-2" />
                                 Browse Vehicles
-                            </Link>
+                            </LinkButton>
                         </div>
 
                         {/* Search by Location Card */}
@@ -71,13 +75,16 @@ export default function Welcome() {
                                 Discover the best setups for specific rally
                                 stages and surface conditions
                             </p>
-                            <Link
+                            <LinkButton
                                 href={webLocationRoutes.index.url()}
-                                className="hover:bg-secondary-600 inline-flex items-center rounded-xl bg-secondary px-6 py-3 font-medium text-onSecondary transition-colors duration-200 group-hover:shadow-lg"
+                                variant='secondary'
+                                appearance='solid'
+                                size='lg'
+                                className="rounded-xl px-6 py-3"
                             >
                                 <FiMapPin className="mr-2" />
                                 Explore Locations
-                            </Link>
+                            </LinkButton>
                         </div>
 
                         {/* Share Setup Card */}
@@ -92,13 +99,16 @@ export default function Welcome() {
                                 Contribute to the community by sharing your
                                 winning configurations and tuning expertise
                             </p>
-                            <Link
+                            <LinkButton
                                 href={webSetupWizardRoutes.location.url()}
-                                className="hover:bg-tertiary-600 inline-flex items-center rounded-xl bg-tertiary px-6 py-3 font-medium text-onTertiary transition-colors duration-200 group-hover:shadow-lg"
+                                variant='tertiary'
+                                appearance='solid'
+                                size='lg'
+                                className="rounded-xl px-6 py-3"
                             >
                                 <FiUploadCloud className="mr-2" />
                                 Share Setup
-                            </Link>
+                            </LinkButton>
                         </div>
                     </div>
                 </div>
@@ -189,20 +199,26 @@ export default function Welcome() {
                             their perfect setups and started winning more stages
                         </p>
                         <div className="flex flex-wrap justify-center gap-4">
-                            <Link
+                            <LinkButton
                                 href={webVehicleRoutes.index.url()}
-                                className="hover:bg-primary-600 inline-flex items-center rounded-xl bg-primary px-8 py-4 text-lg font-medium text-surfaceContainer transition-colors duration-200"
+                                variant='primary'
+                                appearance='solid'
+                                size='lg'
+                                className="rounded-xl px-6 py-3 text-lg"
                             >
                                 <LiaCarSideSolid className="mr-3" />
                                 Find Vehicle Setups
-                            </Link>
-                            <Link
+                            </LinkButton>
+                            <LinkButton
                                 href={webLocationRoutes.index.url()}
-                                className="inline-flex items-center rounded-xl border border-surfaceContainerHigh bg-surfaceContainer px-8 py-4 text-lg font-medium text-onSurface transition-colors duration-200 hover:bg-surfaceContainerHigh"
+                                variant='secondary'
+                                appearance='solid'
+                                size='lg'
+                                className="rounded-xl px-6 py-3 text-lg"
                             >
                                 <FiMapPin className="mr-3" />
                                 Explore Locations
-                            </Link>
+                            </LinkButton>
                         </div>
                     </div>
                 </div>

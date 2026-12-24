@@ -10,6 +10,8 @@ import {
 import { Transition } from '@headlessui/react';
 import { InertiaLinkProps, Link } from '@inertiajs/react';
 
+import { cn } from '@/lib/utils';
+
 const DropDownContext = createContext<{
     open: boolean;
     setOpen: Dispatch<SetStateAction<boolean>>;
@@ -114,10 +116,10 @@ const DropdownLink = ({
     return (
         <Link
             {...props}
-            className={
-                'block w-full px-4 py-2 text-start text-sm leading-5 text-onSurface transition duration-150 ease-in-out hover:bg-surfaceContainerHigh ' +
-                className
-            }
+            className={cn(
+                'block w-full px-4 py-2 text-start text-sm leading-5 text-onSurface transition duration-150 ease-in-out hover:bg-surfaceContainerHigh',
+                className,
+            )}
         >
             {children}
         </Link>

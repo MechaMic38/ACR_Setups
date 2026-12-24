@@ -36,6 +36,7 @@ import Pagination from '@/components/pagination';
 import UserRow from '@/components/rows/user-row';
 import UserRowSkeleton from '@/components/skeletons/user-row-skeleton';
 import Button from '@/components/ui/button';
+import FiltersButton from '@/components/ui/filters-button';
 
 interface UserIndexProps {
     page?: number;
@@ -253,9 +254,9 @@ const UserIndex = ({ page, role }: UserIndexProps) => {
                         </div>
                         <Button
                             onClick={onCreateUser}
-                            variant='primary'
-                            appearance='solid'
-                            size='lg'
+                            variant="primary"
+                            appearance="solid"
+                            size="lg"
                         >
                             <FiPlus className="mr-2" /> Create User
                         </Button>
@@ -281,25 +282,15 @@ const UserIndex = ({ page, role }: UserIndexProps) => {
                                     }
                                 />
                             </div>
-                            <Button
+                            <FiltersButton
                                 onClick={() => setIsFiltersOpen(!isFiltersOpen)}
-                                variant='secondary'
-                                appearance='surfaceUnlit'
-                                size='md'
-                            >
-                                <FiFilter className="mr-2 text-onSurface/70" />
-                                Filters
-                                {hasActiveFilters && (
-                                    <span className="ml-2 rounded-full bg-primary px-2 py-1 text-xs text-surfaceContainer">
-                                        Active
-                                    </span>
-                                )}
-                            </Button>
+                                active={hasActiveFilters}
+                            />
                             <Button
                                 onClick={() => fetchUsers()}
-                                variant='secondary'
-                                appearance='surfaceUnlit'
-                                size='md'
+                                variant="secondary"
+                                appearance="surfaceUnlit"
+                                size="md"
                             >
                                 <FiRefreshCw className="text-onSurface/70" />
                             </Button>

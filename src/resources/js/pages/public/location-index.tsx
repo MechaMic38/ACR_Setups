@@ -19,6 +19,7 @@ import FilteredEmptyState from '@/components/filtered-empty-state';
 import SurfaceTypeListbox from '@/components/form/surface-type-list-box';
 import TextInput from '@/components/form/text-input';
 import LocationSetupCardSkeleton from '@/components/skeletons/location-setup-card-skeleton';
+import FiltersButton from '@/components/ui/filters-button';
 
 export default function LocationIndex() {
     const { get, isProcessing } = useAxiosForm<PaginatedData<Location>>([]);
@@ -107,18 +108,10 @@ export default function LocationIndex() {
                                     className=""
                                 />
                             </div>
-                            <button
+                            <FiltersButton
                                 onClick={() => setIsFiltersOpen(!isFiltersOpen)}
-                                className="flex items-center rounded-lg border border-surfaceContainerHigh bg-surface px-4 py-3 transition-colors duration-200 hover:border-primary/30"
-                            >
-                                <FiFilter className="mr-2 text-onSurface/70" />
-                                Filters
-                                {hasActiveFilters && (
-                                    <span className="ml-2 rounded-full bg-primary px-2 py-1 text-xs text-surfaceContainer">
-                                        Active
-                                    </span>
-                                )}
-                            </button>
+                                active={hasActiveFilters}
+                            />
                         </div>
 
                         {/* Advanced Filters Dropdown */}

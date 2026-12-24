@@ -1,16 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { Field, Label, Select } from '@headlessui/react';
+import { Field, Label } from '@headlessui/react';
 import { Head, router } from '@inertiajs/react';
 import { BsTools } from 'react-icons/bs';
-import {
-    FiFilter,
-    FiPlus,
-    FiRefreshCw,
-    FiSearch,
-    FiTag,
-    FiX,
-} from 'react-icons/fi';
+import { FiRefreshCw, FiSearch, FiTag, FiX } from 'react-icons/fi';
 import { LiaCarSideSolid } from 'react-icons/lia';
 
 import { Category, Manufacturer, PaginatedData, Vehicle } from '@/types';
@@ -33,6 +26,8 @@ import VehicleShowModal from '@/components/modals/vehicle/vehicle-show-modal';
 import Pagination from '@/components/pagination';
 import VehicleRow from '@/components/rows/vehicle-row';
 import VehicleRowSkeleton from '@/components/skeletons/vehicle-row-skeleton';
+import Button from '@/components/ui/button';
+import FiltersButton from '@/components/ui/filters-button';
 
 interface VehicleIndexProps {
     page?: number;
@@ -298,27 +293,21 @@ const VehicleIndex = ({
                                     }
                                 />
                             </div>
-                            <button
+                            <FiltersButton
                                 onClick={() => setIsFiltersOpen(!isFiltersOpen)}
-                                className="flex items-center rounded-lg border border-surfaceContainerHigh bg-surface px-4 py-3 transition-colors duration-200 hover:border-primary/30"
-                            >
-                                <FiFilter className="mr-2 text-onSurface/70" />
-                                Filters
-                                {hasActiveFilters && (
-                                    <span className="ml-2 rounded-full bg-primary px-2 py-1 text-xs text-surfaceContainer">
-                                        Active
-                                    </span>
-                                )}
-                            </button>
-                            <button
+                                active={hasActiveFilters}
+                            />
+                            <Button
                                 onClick={() => {
                                     fetchVehicles();
                                     updateUrlWithFilters(filters);
                                 }}
-                                className="flex items-center rounded-lg border border-surfaceContainerHigh bg-surface px-4 py-3 transition-colors duration-200 hover:border-primary/30"
+                                variant="secondary"
+                                appearance="surfaceUnlit"
+                                size="md"
                             >
                                 <FiRefreshCw className="text-onSurface/70" />
-                            </button>
+                            </Button>
                         </div>
 
                         {/* Advanced Filters Dropdown */}

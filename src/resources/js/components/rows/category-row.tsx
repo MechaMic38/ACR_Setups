@@ -2,6 +2,8 @@ import { FiEye } from 'react-icons/fi';
 
 import { Category } from '@/types';
 
+import Button from '../ui/button';
+
 interface CategoryRowProps {
     category: Category;
     onShowCategory: (category: CategoryRowProps['category']) => void;
@@ -25,13 +27,16 @@ export default function CategoryRow({
                     </div>
                 </div>
                 <div className="flex space-x-2">
-                    <button
+                    <Button
                         onClick={() => onShowCategory(category)}
-                        className="rounded-lg bg-surfaceContainer p-2 text-onSurface transition-colors duration-200 hover:bg-surfaceContainerHigh"
+                        className="bg-surfaceContainer p-2"
                         title="View details"
+                        variant="secondary"
+                        appearance="surfaceUnlit"
+                        size="lg"
                     >
                         <FiEye />
-                    </button>
+                    </Button>
                 </div>
             </div>
         </div>

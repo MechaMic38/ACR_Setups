@@ -1,10 +1,10 @@
-import React from 'react';
-
 import { FiEdit, FiEye, FiTrash2 } from 'react-icons/fi';
 
 import { User } from '@/types';
 
 import { USER_ROLES_MAP } from '@/constants';
+
+import Button from '../ui/button';
 
 interface UserRowProps {
     user: User;
@@ -62,27 +62,36 @@ export default function UserRow({
                     </div>
                 </div>
                 <div className="flex space-x-2">
-                    <button
+                    <Button
                         onClick={() => onShowUser(user)}
-                        className="rounded-lg bg-surfaceContainer p-2 text-onSurface transition-colors duration-200 hover:bg-surfaceContainerHigh"
+                        className="bg-surfaceContainer p-2"
                         title="View details"
+                        variant="secondary"
+                        appearance="surfaceUnlit"
+                        size="lg"
                     >
                         <FiEye />
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                         onClick={() => onEditUser(user)}
-                        className="rounded-lg bg-surfaceContainer p-2 text-onSurface transition-colors duration-200 hover:bg-surfaceContainerHigh"
+                        className="bg-surfaceContainer p-2"
                         title="Edit user"
+                        variant="secondary"
+                        appearance="surfaceUnlit"
+                        size="lg"
                     >
                         <FiEdit />
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                         onClick={() => onDeleteUser(user)}
-                        className="rounded-lg bg-surfaceContainer p-2 text-error transition-colors duration-200 hover:bg-error/20"
+                        className="bg-surfaceContainer p-2 text-error hover:bg-error/20"
                         title="Delete user"
+                        variant="secondary"
+                        appearance="surfaceUnlit"
+                        size="lg"
                     >
                         <FiTrash2 />
-                    </button>
+                    </Button>
                 </div>
             </div>
         </div>

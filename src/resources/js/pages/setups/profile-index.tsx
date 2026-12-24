@@ -35,6 +35,8 @@ import TextInput from '@/components/form/text-input';
 import VehicleListbox from '@/components/form/vehicle-list-box';
 import Pagination from '@/components/pagination';
 import SetupCardSkeleton from '@/components/skeletons/setup-card-skeleton';
+import FiltersButton from '@/components/ui/filters-button';
+import LinkButton from '@/components/ui/link-button';
 
 type SetupView = 'visible' | 'revision';
 
@@ -309,12 +311,15 @@ export default function ProfileSetupIndex({
                                 Manage and view all your created setups
                             </p>
                         </div>
-                        <Link
+                        <LinkButton
                             href={webSetupWizardRoutes.location()}
-                            className="hover:bg-primary-600 flex items-center rounded-xl bg-primary px-6 py-3 font-medium text-surfaceContainer transition-colors duration-200"
+                            className="rounded-xl"
+                            variant='primary'
+                            appearance='solid'
+                            size='lg'
                         >
                             <FiPlus className="mr-2" /> Create New Setup
-                        </Link>
+                        </LinkButton>
                     </div>
                 </div>
             </div>
@@ -430,20 +435,12 @@ export default function ProfileSetupIndex({
                                             }
                                         />
                                     </div>
-                                    <button
+                                    <FiltersButton
                                         onClick={() =>
                                             setIsFiltersOpen(!isFiltersOpen)
                                         }
-                                        className="flex items-center rounded-lg border border-surfaceContainerHigh bg-surface px-4 py-3 transition-colors duration-200 hover:border-primary/30"
-                                    >
-                                        <FiFilter className="mr-2 text-onSurface/70" />
-                                        Filters
-                                        {hasActiveFilters && (
-                                            <span className="ml-2 rounded-full bg-primary px-2 py-1 text-xs text-surfaceContainer">
-                                                Active
-                                            </span>
-                                        )}
-                                    </button>
+                                        active={hasActiveFilters}
+                                    />
                                 </div>
 
                                 {/* Advanced Filters Dropdown */}

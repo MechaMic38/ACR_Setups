@@ -22,6 +22,7 @@ import CategoryListbox from '@/components/form/category-list-box';
 import ManufacturerListbox from '@/components/form/manufacturer-list-box';
 import TextInput from '@/components/form/text-input';
 import VehicleSetupCardSkeleton from '@/components/skeletons/vehicle-setup-card-skeleton';
+import FiltersButton from '@/components/ui/filters-button';
 
 export default function VehicleIndex() {
     // API hooks
@@ -110,8 +111,9 @@ export default function VehicleIndex() {
         setSearchQuery('');
     };
 
-    const hasActiveFilters =
-        filters.category || filters.manufacturer || searchQuery;
+    const hasActiveFilters = Boolean(
+        filters.category || filters.manufacturer || searchQuery
+    );
 
     return (
         <UserLayout>
@@ -147,18 +149,10 @@ export default function VehicleIndex() {
                                     placeholder="Search vehicles by name, manufacturer, or category..."
                                 />
                             </div>
-                            <button
+                            <FiltersButton
                                 onClick={() => setIsFiltersOpen(!isFiltersOpen)}
-                                className="flex items-center rounded-lg border border-surfaceContainerHigh bg-surface px-4 py-3 transition-colors duration-200 hover:border-primary/30"
-                            >
-                                <FiFilter className="mr-2 text-onSurface/70" />
-                                Filters
-                                {hasActiveFilters && (
-                                    <span className="ml-2 rounded-full bg-primary px-2 py-1 text-xs text-surfaceContainer">
-                                        Active
-                                    </span>
-                                )}
-                            </button>
+                                active={hasActiveFilters}
+                            />
                         </div>
 
                         {/* Advanced Filters Dropdown */}

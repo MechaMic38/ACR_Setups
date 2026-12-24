@@ -27,6 +27,7 @@ import ManufacturerShowModal from '@/components/modals/manufacturer/manufacturer
 import Pagination from '@/components/pagination';
 import ManufacturerRow from '@/components/rows/manufacturer-row';
 import ManufacturerRowSkeleton from '@/components/skeletons/manufacturer-row-skeleton';
+import Button from '@/components/ui/button';
 
 interface ManufacturerIndexProps {
     page?: number;
@@ -224,12 +225,14 @@ const ManufacturerIndex = ({ page }: ManufacturerIndexProps) => {
                                     }
                                 />
                             </div>
-                            <button
+                            <Button
                                 onClick={() => fetchManufacturers()}
-                                className="flex items-center rounded-lg border border-surfaceContainerHigh bg-surface px-4 py-3 transition-colors duration-200 hover:border-primary/30"
+                                variant="secondary"
+                                appearance="surfaceUnlit"
+                                size="md"
                             >
                                 <FiRefreshCw className="text-onSurface/70" />
-                            </button>
+                            </Button>
                         </div>
                     </div>
 

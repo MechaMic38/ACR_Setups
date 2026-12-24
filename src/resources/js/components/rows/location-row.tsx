@@ -1,10 +1,10 @@
-import React from 'react';
-
-import { FiEdit, FiEye, FiTrash2 } from 'react-icons/fi';
+import { FiEye } from 'react-icons/fi';
 
 import { Location } from '@/types';
 
 import { SURFACE_TYPES_MAP } from '@/constants';
+
+import Button from '../ui/button';
 
 interface LocationRowProps {
     location: Location;
@@ -41,13 +41,16 @@ export default function LocationRow({
                     </div>
                 </div>
                 <div className="flex space-x-2">
-                    <button
+                    <Button
                         onClick={() => onShowLocation(location)}
-                        className="rounded-lg bg-surfaceContainer p-2 text-onSurface transition-colors duration-200 hover:bg-surfaceContainerHigh"
+                        className="bg-surfaceContainer p-2"
                         title="View details"
+                        variant="secondary"
+                        appearance="surfaceUnlit"
+                        size="lg"
                     >
                         <FiEye />
-                    </button>
+                    </Button>
                 </div>
             </div>
         </div>
