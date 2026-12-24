@@ -7,7 +7,7 @@ import * as webVerificationRoutes from '@/routes/verification';
 
 import AuthLayout from '@/layouts/auth-layout';
 
-import PrimaryButton from '@/components/form/primary-button';
+import Button from '@/components/ui/button';
 
 export default function VerifyEmail({ status }: { status?: string }) {
     const { post, processing } = useForm({});
@@ -38,9 +38,16 @@ export default function VerifyEmail({ status }: { status?: string }) {
 
             <form onSubmit={submit}>
                 <div className="mt-4 flex items-center justify-between">
-                    <PrimaryButton disabled={processing}>
+                    <Button
+                        className="w-full uppercase"
+                        type="submit"
+                        variant="primary"
+                        appearance="solid"
+                        size="lg"
+                        disabled={processing}
+                    >
                         Resend Verification Email
-                    </PrimaryButton>
+                    </Button>
 
                     <Link
                         href={webMainRoutes.logout()}

@@ -19,6 +19,7 @@ import useAxiosForm from '@/hooks/use-axios-form';
 
 import InputError from '@/components/form/input-error';
 import TextInput from '@/components/form/text-input';
+import Button from '@/components/ui/button';
 
 import BaseModal from '../base-modal';
 
@@ -81,7 +82,7 @@ export default function UserCreateModal({
             setData((prev) => ({
                 ...prev,
                 password: value,
-                password_confirmation: value
+                password_confirmation: value,
             }));
         } else {
             setData((prev) => ({ ...prev, [name]: value }));
@@ -332,27 +333,27 @@ export default function UserCreateModal({
                     {/* Footer Section */}
                     <div className="p-6 pt-0">
                         <div className="flex justify-end space-x-3">
-                            <button
+                            <Button
                                 type="button"
                                 onClick={handleClose}
-                                className="rounded-xl bg-surfaceContainer px-6 py-3 font-medium text-onSurface transition-colors duration-200 hover:bg-surfaceContainerHigh"
                                 disabled={isProcessing}
+                                variant="secondary"
+                                appearance="ghost"
+                                size="lg"
                             >
                                 Cancel
-                            </button>
-                            <button
+                            </Button>
+                            <Button
                                 type="submit"
                                 onClick={handleSubmit}
                                 disabled={isProcessing}
-                                className={`flex items-center rounded-xl px-6 py-3 font-medium transition-colors duration-200 ${
-                                    isProcessing
-                                        ? 'bg-surfaceContainer text-onSurface/50'
-                                        : 'hover:bg-primary-600 bg-primary text-surfaceContainer'
-                                }`}
+                                variant="primary"
+                                appearance="solid"
+                                size="lg"
                             >
                                 <FiCheck className="mr-2" />
                                 {isProcessing ? 'Creating...' : 'Create User'}
-                            </button>
+                            </Button>
                         </div>
                     </div>
                 </div>

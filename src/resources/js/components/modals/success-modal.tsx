@@ -35,8 +35,8 @@ const SuccessModal: React.FC<SuccessModalProps> = ({
                 <div className="relative transform overflow-hidden rounded-xl border border-surfaceContainerHigh bg-surfaceContainer shadow-xl transition-all sm:w-full sm:max-w-lg">
                     <div className="px-6 py-8 text-center">
                         {/* Success Icon */}
-                        <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-green-500/20">
-                            <FiCheck className="h-8 w-8 text-green-500" />
+                        <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-success/20">
+                            <FiCheck className="h-8 w-8 text-success" />
                         </div>
 
                         {/* Title */}
@@ -50,7 +50,7 @@ const SuccessModal: React.FC<SuccessModalProps> = ({
                         {/* Progress Bar */}
                         <div className="mb-6 h-2 w-full rounded-full bg-surfaceContainerHigh">
                             <div
-                                className="h-2 rounded-full bg-green-500 transition-all duration-3000 ease-linear"
+                                className="h-2 rounded-full bg-success transition-all duration-3000 ease-linear"
                                 style={{
                                     animation: `progressBar ${duration}ms linear forwards`,
                                 }}

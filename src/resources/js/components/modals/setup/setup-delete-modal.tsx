@@ -7,6 +7,8 @@ import * as apiSetupRoutes from '@/routes/api/setups';
 
 import useAxiosForm from '@/hooks/use-axios-form';
 
+import Button from '@/components/ui/button';
+
 import BaseModal from '../base-modal';
 
 interface SetupDeleteModalProps {
@@ -131,27 +133,27 @@ export default function SetupDeleteModal({
                     {/* Footer Section */}
                     <div className="p-6 pt-0">
                         <div className="flex justify-end space-x-3">
-                            <button
+                            <Button
                                 type="button"
                                 onClick={handleClose}
-                                className="rounded-xl bg-surfaceContainer px-6 py-3 font-medium text-onSurface transition-colors duration-200 hover:bg-surfaceContainerHigh"
                                 disabled={isProcessing}
+                                variant="secondary"
+                                appearance="ghost"
+                                size="lg"
                             >
                                 Cancel
-                            </button>
-                            <button
+                            </Button>
+                            <Button
                                 type="button"
                                 onClick={handleDelete}
                                 disabled={isProcessing}
-                                className={`flex items-center rounded-xl px-6 py-3 font-medium transition-colors duration-200 ${
-                                    isProcessing
-                                        ? 'cursor-not-allowed bg-surfaceContainer text-onSurface/50'
-                                        : 'transform bg-red-500 text-surfaceContainer hover:scale-105 hover:bg-red-600 hover:shadow-lg'
-                                }`}
+                                variant="danger"
+                                appearance="solid"
+                                size="lg"
                             >
                                 <FiTrash2 className="mr-2" />
                                 {isProcessing ? 'Deleting...' : 'Delete Setup'}
-                            </button>
+                            </Button>
                         </div>
                     </div>
                 </div>

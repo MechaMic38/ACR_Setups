@@ -40,6 +40,7 @@ import DefinitionGroupRenderer from '@/components/setup/definition-group-rendere
 import FormattedDescription from '@/components/setup/formatted-description';
 import SettingInspector from '@/components/setup/setting-inspector';
 import TireConfiguration from '@/components/setup/tire-configuration';
+import Button from '@/components/ui/button';
 
 export interface SetupEditorMetadata {
     author?: string;
@@ -328,24 +329,26 @@ export default function SetupEditor({
                                         </Link>
                                     )}
                                     {permissions?.delete && (
-                                        <button
+                                        <Button
                                             type="button"
                                             onClick={onDelete}
                                             disabled={!onDelete || isDeleting}
-                                            className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-error/30 bg-surface px-4 py-2.5 text-sm font-semibold text-error transition hover:border-error/60 hover:bg-error/5"
+                                            variant="danger"
+                                            appearance="surfaceLit"
+                                            size="md"
                                         >
                                             <FiTrash2 className="h-4 w-4" />
                                             {isDeleting
                                                 ? 'Deleting...'
                                                 : 'Delete setup'}
-                                        </button>
+                                        </Button>
                                     )}
                                 </div>
                             )}
 
                         {!readOnly && (
                             <div className="flex shrink-0 items-center gap-2">
-                                <button
+                                <Button
                                     type="button"
                                     onClick={onReset}
                                     disabled={
@@ -353,14 +356,16 @@ export default function SetupEditor({
                                         isSaving ||
                                         isLoadingEditor
                                     }
-                                    className="inline-flex items-center gap-2 rounded-xl border border-surfaceContainerHigh bg-surface px-4 py-2.5 text-sm font-medium text-onSurface/75 transition hover:border-primary/40 hover:bg-surfaceContainer disabled:cursor-not-allowed disabled:opacity-50"
+                                    variant="secondary"
+                                    appearance="surfaceLit"
+                                    size="md"
                                 >
                                     <FiRefreshCw className="h-4 w-4" />
                                     {mode === 'edit' || mode === 'revision'
                                         ? 'Discard changes'
                                         : 'Reset all'}
-                                </button>
-                                <button
+                                </Button>
+                                <Button
                                     type="button"
                                     onClick={onSave}
                                     disabled={
@@ -368,7 +373,9 @@ export default function SetupEditor({
                                         isLoadingEditor ||
                                         isSaving
                                     }
-                                    className="hover:bg-primary-600 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-surfaceContainer shadow-sm transition disabled:cursor-not-allowed disabled:bg-surfaceContainerHigh disabled:text-onSurface/50 disabled:shadow-none"
+                                    variant="primary"
+                                    appearance="solid"
+                                    size="md"
                                 >
                                     <FiSave className="h-4 w-4" />
                                     {isSaving
@@ -378,7 +385,7 @@ export default function SetupEditor({
                                           : mode === 'edit'
                                             ? 'Save changes'
                                             : 'Save setup'}
-                                </button>
+                                </Button>
                             </div>
                         )}
                     </div>

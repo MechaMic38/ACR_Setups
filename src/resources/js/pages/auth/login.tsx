@@ -13,7 +13,7 @@ import AuthLayout from '@/layouts/auth-layout';
 import Checkbox from '@/components/form/checkbox';
 import InputError from '@/components/form/input-error';
 import InputLabel from '@/components/form/input-label';
-import PrimaryButton from '@/components/form/primary-button';
+import Button from '@/components/ui/button';
 import TextInput from '@/components/form/text-input';
 
 export default function Login({
@@ -127,8 +127,12 @@ export default function Login({
 
                 {/* Submit Button */}
                 <div className="mt-6">
-                    <PrimaryButton
-                        className="w-full transform justify-center rounded-xl border border-transparent px-4 py-3 text-sm font-medium shadow-sm transition-all duration-200 hover:scale-105 focus:ring-2 focus:ring-offset-2 focus:outline-none"
+                    <Button
+                        className="w-full uppercase"
+                        type='submit'
+                        variant='primary'
+                        appearance='solid'
+                        size='lg'
                         disabled={processing}
                     >
                         {processing ? (
@@ -139,12 +143,12 @@ export default function Login({
                         ) : (
                             'Sign in'
                         )}
-                    </PrimaryButton>
+                    </Button>
                 </div>
 
                 {/* Error Summary */}
                 {(errors.email || errors.password) && (
-                    <div className="rounded-xl border border-red-400 bg-red-100 px-4 py-3 text-red-700">
+                    <div className="rounded-xl border border-errorContainer bg-errorContainer/10 px-4 py-3 text-onErrorContainer">
                         <div className="flex items-center">
                             <FiAlertCircle className="mr-2" />
                             <span className="text-sm">

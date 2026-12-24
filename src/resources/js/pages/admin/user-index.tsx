@@ -35,6 +35,7 @@ import UserShowModal from '@/components/modals/user/user-show-modal';
 import Pagination from '@/components/pagination';
 import UserRow from '@/components/rows/user-row';
 import UserRowSkeleton from '@/components/skeletons/user-row-skeleton';
+import Button from '@/components/ui/button';
 
 interface UserIndexProps {
     page?: number;
@@ -250,12 +251,14 @@ const UserIndex = ({ page, role }: UserIndexProps) => {
                                 Manage user accounts and permissions
                             </p>
                         </div>
-                        <button
+                        <Button
                             onClick={onCreateUser}
-                            className="hover:bg-primary-600 flex transform items-center rounded-xl bg-primary px-6 py-3 font-medium text-surfaceContainer shadow-lg transition-colors duration-200 hover:scale-105 hover:shadow-xl"
+                            variant='primary'
+                            appearance='solid'
+                            size='lg'
                         >
                             <FiPlus className="mr-2" /> Create User
-                        </button>
+                        </Button>
                     </div>
 
                     {/* Search and Filter Bar */}
@@ -278,9 +281,11 @@ const UserIndex = ({ page, role }: UserIndexProps) => {
                                     }
                                 />
                             </div>
-                            <button
+                            <Button
                                 onClick={() => setIsFiltersOpen(!isFiltersOpen)}
-                                className="flex items-center rounded-lg border border-surfaceContainerHigh bg-surface px-4 py-3 transition-colors duration-200 hover:border-primary/30"
+                                variant='secondary'
+                                appearance='surfaceUnlit'
+                                size='md'
                             >
                                 <FiFilter className="mr-2 text-onSurface/70" />
                                 Filters
@@ -289,13 +294,15 @@ const UserIndex = ({ page, role }: UserIndexProps) => {
                                         Active
                                     </span>
                                 )}
-                            </button>
-                            <button
+                            </Button>
+                            <Button
                                 onClick={() => fetchUsers()}
-                                className="flex items-center rounded-lg border border-surfaceContainerHigh bg-surface px-4 py-3 transition-colors duration-200 hover:border-primary/30"
+                                variant='secondary'
+                                appearance='surfaceUnlit'
+                                size='md'
                             >
                                 <FiRefreshCw className="text-onSurface/70" />
-                            </button>
+                            </Button>
                         </div>
 
                         {/* Advanced Filters Dropdown */}

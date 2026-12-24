@@ -10,6 +10,7 @@ import * as apiUserRoutes from '@/routes/api/users';
 import useAxiosForm from '@/hooks/use-axios-form';
 
 import InputError from '@/components/form/input-error';
+import Button from '@/components/ui/button';
 
 import BaseModal from '../base-modal';
 
@@ -167,7 +168,7 @@ export default function UserEditModal({
                                             className={`rounded-full px-3 py-1 text-xs font-medium ${
                                                 user.role === 'admin'
                                                     ? 'bg-tertiaryContainer text-onTertiaryContainer'
-                                                    : 'bg-surfaceContainer text-onSurfaceContainer'
+                                                    : 'text-onSurfaceContainer bg-surfaceContainer'
                                             }`}
                                         >
                                             {user.role === 'admin'
@@ -277,29 +278,29 @@ export default function UserEditModal({
                     {/* Footer Section */}
                     <div className="p-6 pt-0">
                         <div className="flex justify-end space-x-3">
-                            <button
+                            <Button
                                 type="button"
                                 onClick={handleClose}
-                                className="rounded-xl bg-surfaceContainer px-6 py-3 font-medium text-onSurface transition-colors duration-200 hover:bg-surfaceContainerHigh"
                                 disabled={isProcessing}
+                                variant="secondary"
+                                appearance="ghost"
+                                size="lg"
                             >
                                 Cancel
-                            </button>
-                            <button
+                            </Button>
+                            <Button
                                 type="submit"
                                 onClick={handleSubmit}
                                 disabled={
                                     isProcessing || data.role === user.role
                                 }
-                                className={`flex items-center rounded-xl px-6 py-3 font-medium transition-colors duration-200 ${
-                                    isProcessing || data.role === user.role
-                                        ? 'cursor-not-allowed bg-surfaceContainer text-onSurface/50'
-                                        : 'hover:bg-primary-600 bg-primary text-surfaceContainer'
-                                }`}
+                                variant="primary"
+                                appearance="solid"
+                                size="lg"
                             >
                                 <FiCheck className="mr-2" />
                                 {isProcessing ? 'Updating...' : 'Update Role'}
-                            </button>
+                            </Button>
                         </div>
                     </div>
                 </div>

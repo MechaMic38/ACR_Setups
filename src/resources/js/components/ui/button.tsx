@@ -1,59 +1,201 @@
-import * as React from 'react';
+import type { ButtonHTMLAttributes } from 'react';
 
-import { Slot } from '@radix-ui/react-slot';
-import { type VariantProps, cva } from 'class-variance-authority';
+import { Button as HeadlessButton } from '@headlessui/react';
 
-import { cn } from '@/lib/utils';
+type ButtonVariant = 'primary' | 'secondary' | 'tertiary' | 'danger';
+type ButtonAppearance = 'solid' | 'soft' | 'surfaceLit' | 'surfaceUnlit' | 'ghost';
+type ButtonSize = 'sm' | 'md' | 'lg';
 
-const buttonVariants = cva(
-    "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-[color,box-shadow] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
-    {
-        variants: {
-            variant: {
-                default:
-                    'bg-primary text-primary-foreground shadow-xs hover:bg-primary/90',
-                destructive:
-                    'bg-destructive text-white shadow-xs hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40',
-                outline:
-                    'border border-input bg-background shadow-xs hover:bg-accent hover:text-accent-foreground',
-                secondary:
-                    'bg-secondary text-secondary-foreground shadow-xs hover:bg-secondary/80',
-                ghost: 'hover:bg-accent hover:text-accent-foreground',
-                link: 'text-primary underline-offset-4 hover:underline',
-            },
-            size: {
-                default: 'h-9 px-4 py-2 has-[>svg]:px-3',
-                sm: 'h-8 rounded-md px-3 has-[>svg]:px-2.5',
-                lg: 'h-10 rounded-md px-6 has-[>svg]:px-4',
-                icon: 'size-9',
-            },
-        },
-        defaultVariants: {
-            variant: 'default',
-            size: 'default',
-        },
-    },
-);
-
-function Button({
-    className,
-    variant,
-    size,
-    asChild = false,
-    ...props
-}: React.ComponentProps<'button'> &
-    VariantProps<typeof buttonVariants> & {
-        asChild?: boolean;
-    }) {
-    const Comp = asChild ? Slot : 'button';
-
-    return (
-        <Comp
-            data-slot="button"
-            className={cn(buttonVariants({ variant, size, className }))}
-            {...props}
-        />
-    );
+interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+    variant?: ButtonVariant;
+    appearance?: ButtonAppearance;
+    size?: ButtonSize;
 }
 
-export { Button, buttonVariants };
+const defaultAppearances: Record<ButtonVariant, ButtonAppearance> = {
+    primary: 'solid',
+    secondary: 'surfaceLit',
+    tertiary: 'ghost',
+    danger: 'surfaceLit',
+};
+
+const sizes: Record<ButtonSize, string> = {
+    sm: 'px-3 py-2 text-xs',
+    md: 'px-4 py-2.5 text-sm',
+    lg: 'px-4 py-3 text-md',
+};
+
+const variants: Record<ButtonVariant, Record<ButtonAppearance, string>> = {
+    primary: {
+        solid: `
+            border-primary
+            bg-primary text-onPrimary
+            enabled:hover:bg-primary/80
+            focus-visible:ring-primary
+        `,
+        soft: `
+            border-primaryContainer
+            bg-primaryContainer/50 text-onPrimaryContainer
+            enabled:hover:bg-primaryContainer
+            focus-visible:ring-primary
+        `,
+        surfaceLit: `
+            border-primary/30
+            bg-surface text-primary
+            enabled:hover:border-primary/60
+            enabled:hover:bg-primary/5
+            focus-visible:ring-primary
+        `,
+        surfaceUnlit: `
+            border-surfaceContainerHigh
+            bg-surface text-primary
+            enabled:hover:border-primary/60
+            focus-visible:ring-primary
+        `,
+        ghost: `
+            border-transparent
+            bg-transparent text-primary
+            shadow-none
+            enabled:hover:bg-primary/5
+            focus-visible:ring-primary
+        `,
+    },
+
+    secondary: {
+        solid: `
+            border-secondary
+            bg-secondary text-onSecondary
+            enabled:hover:bg-secondary/80
+            focus-visible:ring-secondary
+        `,
+        soft: `
+            border-secondaryContainer
+            bg-secondaryContainer/50 text-onSecondaryContainer
+            enabled:hover:bg-secondaryContainer
+            focus-visible:ring-secondary
+        `,
+        surfaceLit: `
+            border-secondary/30
+            bg-surface text-secondary
+            enabled:hover:border-secondary/60
+            enabled:hover:bg-secondary/5
+            focus-visible:ring-secondary
+        `,
+        surfaceUnlit: `
+            border-surfaceContainerHigh
+            bg-surface text-secondary
+            enabled:hover:border-secondary/60
+            focus-visible:ring-secondary
+        `,
+        ghost: `
+            border-transparent
+            bg-transparent text-secondary
+            shadow-none
+            enabled:hover:bg-secondary/5
+            focus-visible:ring-secondary
+        `,
+    },
+
+    tertiary: {
+        solid: `
+            border-tertiary
+            bg-tertiary text-onTertiary
+            enabled:hover:bg-tertiary/80
+            focus-visible:ring-tertiary
+        `,
+        soft: `
+            border-tertiaryContainer
+            bg-tertiaryContainer/50 text-onTertiaryContainer
+            enabled:hover:bg-tertiaryContainer
+            focus-visible:ring-tertiary
+        `,
+        surfaceLit: `
+            border-tertiary/30
+            bg-surface text-tertiary
+            enabled:hover:border-tertiary/60
+            enabled:hover:bg-tertiary/5
+            focus-visible:ring-tertiary
+        `,
+        surfaceUnlit: `
+            border-surfaceContainerHigh
+            bg-surface text-tertiary
+            enabled:hover:border-tertiary/60
+            focus-visible:ring-tertiary
+        `,
+        ghost: `
+            border-transparent
+            bg-transparent text-tertiary
+            shadow-none
+            enabled:hover:bg-tertiary/5
+            focus-visible:ring-tertiary
+        `,
+    },
+
+    danger: {
+        solid: `
+            border-error
+            bg-error text-onError
+            enabled:hover:bg-error/80
+            focus-visible:ring-error
+        `,
+        soft: `
+            border-errorContainer
+            bg-errorContainer/50 text-onErrorContainer
+            enabled:hover:bg-errorContainer
+            focus-visible:ring-error
+        `,
+        surfaceLit: `
+            border-error/30
+            bg-surface text-error
+            enabled:hover:border-error/60
+            enabled:hover:bg-error/5
+            focus-visible:ring-error
+        `,
+        surfaceUnlit: `
+            border-surfaceContainerHigh
+            bg-surface text-error
+            enabled:hover:border-error/60
+            focus-visible:ring-error
+        `,
+        ghost: `
+            border-transparent
+            bg-transparent text-error
+            shadow-none
+            enabled:hover:bg-error/5
+            focus-visible:ring-error
+        `,
+    },
+};
+
+export default function Button({
+    variant = 'primary',
+    appearance,
+    size = 'md',
+    type = 'button',
+    className = '',
+    disabled,
+    children,
+    ...props
+}: ButtonProps) {
+    const resolvedAppearance = appearance ?? defaultAppearances[variant];
+
+    return (
+        <HeadlessButton
+            {...props}
+            type={type}
+            disabled={disabled}
+            className={[
+                // Base styles
+                `inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border font-medium transition duration-200 ease-out focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none`,
+                // Size
+                sizes[size],
+                // Variant and appearance
+                variants[variant][resolvedAppearance],
+                // Additional styles
+                className,
+            ].join(' ')}
+        >
+            {children}
+        </HeadlessButton>
+    );
+}

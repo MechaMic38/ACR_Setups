@@ -12,7 +12,7 @@ import useAxiosForm from '@/hooks/use-axios-form';
 
 import InputError from '@/components/form/input-error';
 import InputLabel from '@/components/form/input-label';
-import PrimaryButton from '@/components/form/primary-button';
+import Button from '@/components/ui/button';
 import TextInput from '@/components/form/text-input';
 
 interface UpdateProfileInformationFormData {
@@ -125,12 +125,16 @@ export default function UpdateProfileInformation({
                 )} */}
 
                 <div className="flex items-center gap-4">
-                    <PrimaryButton
-                        disabled={isProcessing}
+                    <Button
                         className="px-6 py-3"
+                        type='submit'
+                        variant='primary'
+                        appearance='solid'
+                        size='lg'
+                        disabled={isProcessing}
                     >
                         {isProcessing ? 'Saving...' : 'Save Changes'}
-                    </PrimaryButton>
+                    </Button>
 
                     <Transition
                         show={isRecentlySuccessful}

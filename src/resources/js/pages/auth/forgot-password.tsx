@@ -7,8 +7,8 @@ import * as webPasswordRoutes from '@/routes/password';
 import AuthLayout from '@/layouts/auth-layout';
 
 import InputError from '@/components/form/input-error';
-import PrimaryButton from '@/components/form/primary-button';
 import TextInput from '@/components/form/text-input';
+import Button from '@/components/ui/button';
 
 export default function ForgotPassword({ status }: { status?: string }) {
     const { data, setData, post, processing, errors } = useForm({
@@ -51,9 +51,16 @@ export default function ForgotPassword({ status }: { status?: string }) {
                 <InputError message={errors.email} className="mt-2" />
 
                 <div className="mt-4 flex items-center justify-end">
-                    <PrimaryButton className="ms-4" disabled={processing}>
+                    <Button
+                        className="w-full uppercase"
+                        type="submit"
+                        variant="primary"
+                        appearance="solid"
+                        size="lg"
+                        disabled={processing}
+                    >
                         Email Password Reset Link
-                    </PrimaryButton>
+                    </Button>
                 </div>
             </form>
         </AuthLayout>
