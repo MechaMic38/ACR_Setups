@@ -344,9 +344,8 @@ class GameVersionImportService extends Service
             return;
         }
 
-        // Only setups from the previous current game version are eligible.
+        // Retrieve setups belonging to vehicle that have their blueprints updated
         $setups = Setup::with(['location', 'configuration'])
-            ->where('game_version_id', $previousVersion->id)
             ->whereIn('vehicle_id', array_keys($changedBlueprints))
             ->get();
 

@@ -113,3 +113,48 @@ test('automatically migrates setups already requiring revision', function () {
             GameVersion::where('is_current', true)->sole()->id
         );
 });
+
+test('assesses setups created in older versions when their blueprint changes', function () {
+    // Version 1.4
+    GameVersionImportTestData::importDrop(
+        GameDrop::make('1.4')->write()
+    )->assertSuccessful();
+
+    $setup = GameVersionImportTestData::createSetup('VehicleA');
+
+    $originalVersionId = $setup->game_version_id;
+    $originalBlueprintId = $setup->blueprint_id;
+
+    // Version 1.5: blueprint remains unchanged.
+    GameVersionImportTestData::importDrop(
+        GameDrop::make('1.5')->write()
+    )->assertSuccessful();
+
+    $setup->refresh();
+
+    expect($setup->game_version_id)->toBe($originalVersionId)
+        ->and($setup->blueprint_id)->toBe($originalBlueprintId)
+        ->and($setup->needs_revision)->toBeFalse();
+
+    // Version 1.6: blueprint changes, but the existing configuration remains compatible.
+    GameVersionImportTestData::importDrop(
+        GameDrop::make('1.6')
+            ->setBlueprintRange(
+                'VehicleA',
+                'Wheels.FrontLeft.Camber',
+                'max',
+                -0.5,
+            )
+            ->write()
+    )->assertSuccessful();
+
+    $setup->refresh();
+
+    $newVersion = GameVersion::where('is_current', true)->sole();
+    $newBlueprintId = Vehicle::find('VehicleA')->setup_blueprint_id;
+
+    expect($setup->needs_revision)->toBeFalse()
+        ->and($setup->blueprint_id)->toBe($newBlueprintId)
+        ->and($setup->blueprint_id)->not->toBe($originalBlueprintId)
+        ->and($setup->game_version_id)->toBe($newVersion->id);
+});
