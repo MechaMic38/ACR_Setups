@@ -2,16 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { Field, Input, Label } from '@headlessui/react';
 import { Head, router } from '@inertiajs/react';
-import {
-    FiFilter,
-    FiPlus,
-    FiRefreshCw,
-    FiSearch,
-    FiShield,
-    FiUser,
-    FiUsers,
-    FiX,
-} from 'react-icons/fi';
+import { FiPlus, FiShield, FiUser, FiUsers } from 'react-icons/fi';
 
 import { PaginatedData, User } from '@/types';
 
@@ -26,8 +17,6 @@ import useAxiosForm from '@/hooks/use-axios-form';
 import AdminLayout from '@/layouts/admin-layout';
 
 import FilteredEmptyState from '@/components/filtered-empty-state';
-import TextInput from '@/components/form/text-input';
-import UserRoleListbox from '@/components/ui/listboxes/user-role-list-box';
 import UserCreateModal from '@/components/modals/user/user-create-modal';
 import UserDeleteModal from '@/components/modals/user/user-delete-modal';
 import UserEditModal from '@/components/modals/user/user-edit-modal';
@@ -36,7 +25,11 @@ import Pagination from '@/components/pagination';
 import UserRow from '@/components/rows/user-row';
 import UserRowSkeleton from '@/components/skeletons/user-row-skeleton';
 import Button from '@/components/ui/button';
-import FiltersButton from '@/components/ui/filters-button';
+import ActiveFilters, {
+    ActiveFilter,
+} from '@/components/ui/filters/active-filters';
+import FilterPanel from '@/components/ui/filters/filter-panel';
+import UserRoleListbox from '@/components/ui/listboxes/user-role-list-box';
 
 interface UserIndexProps {
     page?: number;
@@ -75,7 +68,7 @@ const UserIndex = ({ page, role }: UserIndexProps) => {
         page: page || 1,
         username: '',
         email: '',
-        role: role || '',
+        role: role || (null as string | null),
     });
 
     // Initial data fetch
@@ -214,7 +207,7 @@ const UserIndex = ({ page, role }: UserIndexProps) => {
             page: 1,
             username: '',
             email: '',
-            role: '',
+            role: null,
         };
         setFilters(newFilters);
     };
@@ -234,7 +227,9 @@ const UserIndex = ({ page, role }: UserIndexProps) => {
         }
     };
 
-    const hasActiveFilters = filters.username || filters.email || filters.role;
+    const hasActiveFilters = Boolean(
+        filters.username || filters.email || filters.role,
+    );
 
     return (
         <AdminLayout>
@@ -263,160 +258,83 @@ const UserIndex = ({ page, role }: UserIndexProps) => {
                     </div>
 
                     {/* Search and Filter Bar */}
-                    <div className="mb-6 rounded-xl border border-surfaceContainerHigh bg-surfaceContainer p-4">
-                        <div className="flex flex-col gap-4 sm:flex-row">
-                            <div className="relative flex-1">
-                                <TextInput
-                                    type="text"
-                                    name="search"
-                                    placeholder="Search users by name..."
-                                    value={filters.username}
-                                    onChange={(e) =>
-                                        onFilterChange(
-                                            'username',
-                                            e.target.value,
-                                        )
-                                    }
-                                    icon={
-                                        <FiSearch className="text-onSurface/50" />
-                                    }
-                                />
-                            </div>
-                            <FiltersButton
-                                onClick={() => setIsFiltersOpen(!isFiltersOpen)}
-                                active={hasActiveFilters}
+                    <FilterPanel
+                        searchQuery={filters.username}
+                        searchPlaceholder="Search users by name..."
+                        onSearchChange={(value) =>
+                            onFilterChange('username', value)
+                        }
+                        isOpen={isFiltersOpen}
+                        onToggle={() => setIsFiltersOpen((prev) => !prev)}
+                        hasActiveFilters={hasActiveFilters}
+                        onClear={clearFilters}
+                        onRefresh={() => fetchUsers()}
+                    >
+                        {/* Email Filter */}
+                        <Field>
+                            <Label className="mb-2 block text-sm font-medium text-onSurface/70">
+                                Email
+                            </Label>
+                            <Input
+                                type="text"
+                                placeholder="Search by email..."
+                                value={filters.email}
+                                onChange={(e) =>
+                                    onFilterChange('email', e.target.value)
+                                }
+                                className="w-full rounded-lg border border-surfaceContainerHigh bg-surfaceContainer px-4 py-2 text-onSurface focus:border-primary focus:ring-1 focus:ring-primary"
                             />
-                            <Button
-                                onClick={() => fetchUsers()}
-                                variant="secondary"
-                                appearance="surfaceUnlit"
-                                size="md"
-                            >
-                                <FiRefreshCw className="text-onSurface/70" />
-                            </Button>
-                        </div>
+                        </Field>
 
-                        {/* Advanced Filters Dropdown */}
-                        {isFiltersOpen && (
-                            <div className="mt-4 rounded-lg border border-surfaceContainerHigh bg-surface p-4">
-                                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                                    {/* Email Filter */}
-                                    <Field>
-                                        <Label className="mb-2 block text-sm font-medium text-onSurface/70">
-                                            Email
-                                        </Label>
-                                        <Input
-                                            type="text"
-                                            placeholder="Search by email..."
-                                            value={filters.email}
-                                            onChange={(e) =>
-                                                onFilterChange(
-                                                    'email',
-                                                    e.target.value,
-                                                )
-                                            }
-                                            className="w-full rounded-lg border border-surfaceContainerHigh bg-surfaceContainer px-4 py-2 text-onSurface focus:border-primary focus:ring-1 focus:ring-primary"
-                                        />
-                                    </Field>
-
-                                    {/* Role Filter */}
-                                    <Field>
-                                        <Label className="mb-2 block text-sm font-medium text-onSurface/70">
-                                            Role
-                                        </Label>
-                                        <UserRoleListbox
-                                            options={Object.keys(
-                                                USER_ROLES_MAP,
-                                            )}
-                                            selectedOption={filters.role}
-                                            onChange={(value) =>
-                                                onFilterChange(
-                                                    'role',
-                                                    value || '',
-                                                )
-                                            }
-                                        />
-                                    </Field>
-                                </div>
-
-                                {/* Clear Filters Button */}
-                                {hasActiveFilters && (
-                                    <div className="mt-4 flex justify-end">
-                                        <button
-                                            onClick={clearFilters}
-                                            className="flex items-center px-4 py-2 text-onSurface/70 transition-colors duration-200 hover:text-onSurface"
-                                        >
-                                            <FiX className="mr-1" />
-                                            Clear all filters
-                                        </button>
-                                    </div>
-                                )}
-                            </div>
-                        )}
-                    </div>
+                        {/* Surface Type Filter */}
+                        <Field>
+                            <Label className="mb-2 block text-sm font-medium text-onSurface/70">
+                                Role
+                            </Label>
+                            <UserRoleListbox
+                                options={Object.keys(USER_ROLES_MAP)}
+                                selectedOption={filters.role}
+                                onChange={(value) =>
+                                    onFilterChange('role', value || '')
+                                }
+                            />
+                        </Field>
+                    </FilterPanel>
 
                     {/* Active Filters Display */}
-                    {hasActiveFilters && (
-                        <div className="mb-6 rounded-xl border border-surfaceContainerHigh bg-surfaceContainer p-4">
-                            <div className="flex items-center justify-between">
-                                <span className="text-sm font-medium text-onSurface/70">
-                                    Active filters:
-                                </span>
-                                <button
-                                    onClick={clearFilters}
-                                    className="hover:text-primary-600 text-sm text-primary transition-colors duration-200"
-                                >
-                                    Clear all
-                                </button>
-                            </div>
-                            <div className="mt-2 flex flex-wrap gap-2">
-                                {filters.username && (
-                                    <span className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-sm text-primary">
-                                        Username: {filters.username}
-                                        <button
-                                            onClick={() =>
-                                                onFilterChange('username', '')
-                                            }
-                                            className="hover:text-primary-800 ml-2"
-                                        >
-                                            <FiX size={14} />
-                                        </button>
-                                    </span>
-                                )}
-                                {filters.email && (
-                                    <span className="inline-flex items-center rounded-full bg-secondary/10 px-3 py-1 text-sm text-secondary">
-                                        Email: {filters.email}
-                                        <button
-                                            onClick={() =>
-                                                onFilterChange('email', '')
-                                            }
-                                            className="hover:text-secondary-800 ml-2"
-                                        >
-                                            <FiX size={14} />
-                                        </button>
-                                    </span>
-                                )}
-                                {filters.role && (
-                                    <span className="inline-flex items-center rounded-full bg-tertiary/10 px-3 py-1 text-sm text-tertiary">
-                                        Role:{' '}
-                                        {
-                                            USER_ROLES_MAP[
-                                                filters.role as keyof typeof USER_ROLES_MAP
-                                            ].text
-                                        }
-                                        <button
-                                            onClick={() =>
-                                                onFilterChange('role', '')
-                                            }
-                                            className="hover:text-tertiary-800 ml-2"
-                                        >
-                                            <FiX size={14} />
-                                        </button>
-                                    </span>
-                                )}
-                            </div>
-                        </div>
-                    )}
+                    <ActiveFilters
+                        active={hasActiveFilters}
+                        onClear={clearFilters}
+                    >
+                        {filters.username && (
+                            <ActiveFilter
+                                label="Username"
+                                value={filters.username}
+                                onRemove={() => onFilterChange('name', '')}
+                            />
+                        )}
+
+                        {filters.email && (
+                            <ActiveFilter
+                                label="Email"
+                                value={filters.email}
+                                variant="secondary"
+                                onRemove={() => onFilterChange('email', '')}
+                            />
+                        )}
+
+                        {filters.role && (
+                            <ActiveFilter
+                                label="Role"
+                                value={
+                                    USER_ROLES_MAP[filters.role]?.text ||
+                                    filters.role
+                                }
+                                variant="tertiary"
+                                onRemove={() => onFilterChange('role', '')}
+                            />
+                        )}
+                    </ActiveFilters>
 
                     {/* Stats Cards */}
                     <div className="mb-6 grid grid-cols-1 gap-6 md:grid-cols-3">

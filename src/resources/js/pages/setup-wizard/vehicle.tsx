@@ -2,13 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { Field, Label } from '@headlessui/react';
 import { Head, router } from '@inertiajs/react';
-import {
-    FiChevronLeft,
-    FiChevronRight,
-    FiFilter,
-    FiSearch,
-    FiX,
-} from 'react-icons/fi';
+import { FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 import { LiaCarSideSolid } from 'react-icons/lia';
 
 import { Category, Manufacturer, PaginatedData, Vehicle } from '@/types';
@@ -25,11 +19,10 @@ import UserLayout from '@/layouts/user-layout';
 
 import VehicleCard from '@/components/cards/vehicle-card';
 import FilteredEmptyState from '@/components/filtered-empty-state';
+import VehicleCardSkeleton from '@/components/skeletons/vehicle-card-skeleton';
+import FilterPanel from '@/components/ui/filters/filter-panel';
 import CategoryListbox from '@/components/ui/listboxes/category-list-box';
 import ManufacturerListbox from '@/components/ui/listboxes/manufacturer-list-box';
-import TextInput from '@/components/form/text-input';
-import VehicleCardSkeleton from '@/components/skeletons/vehicle-card-skeleton';
-import FiltersButton from '@/components/ui/filters-button';
 
 export default function SetupCreateVehicle({
     location_id,
@@ -158,66 +151,49 @@ export default function SetupCreateVehicle({
                         <div className="w-24"></div> {/* Spacer for balance */}
                     </div>
 
-                    <div className="mb-6 rounded-xl border border-surfaceContainerHigh bg-surfaceContainer p-4">
-                        <div className="flex flex-col gap-4 sm:flex-row">
-                            <TextInput
-                                type="text"
-                                name="search"
-                                value={searchQuery}
-                                onChange={(event) =>
-                                    setSearchQuery(event.target.value)
+                    {/* Search and Filter Bar */}
+                    <FilterPanel
+                        searchQuery={searchQuery}
+                        searchPlaceholder="Search vehicles by name..."
+                        onSearchChange={setSearchQuery}
+                        isOpen={isFiltersOpen}
+                        onToggle={() => setIsFiltersOpen((prev) => !prev)}
+                        hasActiveFilters={hasActiveFilters}
+                        onClear={clearFilters}
+                    >
+                        {/* Category Filter */}
+                        <Field>
+                            <Label className="mb-2 block text-sm font-medium text-onSurface/70">
+                                Category
+                            </Label>
+
+                            <CategoryListbox
+                                options={categories}
+                                selectedOption={filters.category}
+                                onChange={(category) =>
+                                    setFilters({ ...filters, category })
                                 }
-                                icon={
-                                    <FiSearch className="text-onSurface/50" />
+                            />
+                        </Field>
+
+                        {/* Manufacturer Filter */}
+                        <Field>
+                            <Label className="mb-2 block text-sm font-medium text-onSurface/70">
+                                Manufacturer
+                            </Label>
+
+                            <ManufacturerListbox
+                                options={manufacturers}
+                                selectedOption={filters.manufacturer}
+                                onChange={(manufacturer) =>
+                                    setFilters({
+                                        ...filters,
+                                        manufacturer,
+                                    })
                                 }
-                                placeholder="Search vehicles by name, manufacturer, or category..."
                             />
-                            <FiltersButton
-                                onClick={() => setIsFiltersOpen(!isFiltersOpen)}
-                                active={hasActiveFilters}
-                            />
-                        </div>
-                        {isFiltersOpen && (
-                            <div className="mt-4 grid grid-cols-1 gap-4 rounded-lg border border-surfaceContainerHigh bg-surface p-4 md:grid-cols-2">
-                                <Field>
-                                    <Label className="mb-2 block text-sm font-medium text-onSurface/70">
-                                        Category
-                                    </Label>
-                                    <CategoryListbox
-                                        options={categories}
-                                        selectedOption={filters.category}
-                                        onChange={(category) =>
-                                            setFilters({ ...filters, category })
-                                        }
-                                    />
-                                </Field>
-                                <Field>
-                                    <Label className="mb-2 block text-sm font-medium text-onSurface/70">
-                                        Manufacturer
-                                    </Label>
-                                    <ManufacturerListbox
-                                        options={manufacturers}
-                                        selectedOption={filters.manufacturer}
-                                        onChange={(manufacturer) =>
-                                            setFilters({
-                                                ...filters,
-                                                manufacturer,
-                                            })
-                                        }
-                                    />
-                                </Field>
-                                {hasActiveFilters && (
-                                    <button
-                                        onClick={clearFilters}
-                                        className="flex items-center px-1 py-2 text-onSurface/70 transition-colors duration-200 hover:text-onSurface"
-                                    >
-                                        <FiX className="mr-1" /> Clear all
-                                        filters
-                                    </button>
-                                )}
-                            </div>
-                        )}
-                    </div>
+                        </Field>
+                    </FilterPanel>
 
                     {isProcessing ? (
                         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">

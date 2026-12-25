@@ -1,15 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { Head, router } from '@inertiajs/react';
-import {
-    FiGlobe,
-    FiPackage,
-    FiPlus,
-    FiRefreshCw,
-    FiSearch,
-    FiTag,
-    FiX,
-} from 'react-icons/fi';
+import { FiGlobe, FiPackage, FiTag } from 'react-icons/fi';
 
 import { Category, PaginatedData } from '@/types';
 
@@ -22,12 +14,14 @@ import useAxiosForm from '@/hooks/use-axios-form';
 import AdminLayout from '@/layouts/admin-layout';
 
 import FilteredEmptyState from '@/components/filtered-empty-state';
-import TextInput from '@/components/form/text-input';
 import CategoryShowModal from '@/components/modals/category/category-show-modal';
 import Pagination from '@/components/pagination';
 import CategoryRow from '@/components/rows/category-row';
 import CategoryRowSkeleton from '@/components/skeletons/category-row-skeleton';
-import Button from '@/components/ui/button';
+import ActiveFilters, {
+    ActiveFilter,
+} from '@/components/ui/filters/active-filters';
+import FilterPanel from '@/components/ui/filters/filter-panel';
 
 interface CategoryIndexProps {
     page?: number;
@@ -189,7 +183,7 @@ const CategoryIndex = ({ page }: CategoryIndexProps) => {
         }
     };
 
-    const hasActiveFilters = filters.name;
+    const hasActiveFilters = Boolean(filters.name);
 
     return (
         <AdminLayout>
@@ -210,64 +204,28 @@ const CategoryIndex = ({ page }: CategoryIndexProps) => {
                     </div>
 
                     {/* Search and Filter Bar */}
-                    <div className="mb-6 rounded-xl border border-surfaceContainerHigh bg-surfaceContainer p-4">
-                        <div className="flex flex-col gap-4 sm:flex-row">
-                            <div className="relative flex-1">
-                                <TextInput
-                                    type="text"
-                                    name="search"
-                                    placeholder="Search categories by name..."
-                                    value={filters.name}
-                                    onChange={(e) =>
-                                        onFilterChange('name', e.target.value)
-                                    }
-                                    icon={
-                                        <FiSearch className="text-onSurface/50" />
-                                    }
-                                />
-                            </div>
-                            <Button
-                                onClick={() => fetchCategories()}
-                                variant="secondary"
-                                appearance="surfaceUnlit"
-                                size="md"
-                            >
-                                <FiRefreshCw className="text-onSurface/70" />
-                            </Button>
-                        </div>
-                    </div>
+                    <FilterPanel
+                        searchQuery={filters.name}
+                        searchPlaceholder="Search categories by name..."
+                        onSearchChange={(value) =>
+                            onFilterChange('name', value)
+                        }
+                        onRefresh={() => fetchCategories()}
+                    />
 
                     {/* Active Filters Display */}
-                    {hasActiveFilters && (
-                        <div className="mb-6 rounded-xl border border-surfaceContainerHigh bg-surfaceContainer p-4">
-                            <div className="flex items-center justify-between">
-                                <span className="text-sm font-medium text-onSurface/70">
-                                    Active filters:
-                                </span>
-                                <button
-                                    onClick={clearFilters}
-                                    className="hover:text-primary-600 text-sm text-primary transition-colors duration-200"
-                                >
-                                    Clear all
-                                </button>
-                            </div>
-                            <div className="mt-2 flex flex-wrap gap-2">
-                                {filters.name && (
-                                    <span className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-sm text-primary">
-                                        Name: {filters.name}
-                                        <button
-                                            onClick={() =>
-                                                onFilterChange('name', '')
-                                            }
-                                            className="hover:text-primary-800 ml-2"
-                                        >
-                                            <FiX size={14} />
-                                        </button>
-                                    </span>
-                                )}
-                            </div>
-                        </div>
-                    )}
+                    <ActiveFilters
+                        active={hasActiveFilters}
+                        onClear={clearFilters}
+                    >
+                        {filters.name && (
+                            <ActiveFilter
+                                label="Search"
+                                value={filters.name}
+                                onRemove={() => onFilterChange('name', '')}
+                            />
+                        )}
+                    </ActiveFilters>
 
                     {/* Stats Cards */}
                     <div className="mb-6 grid grid-cols-1 gap-6 md:grid-cols-3">

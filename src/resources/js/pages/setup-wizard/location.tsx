@@ -2,13 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { Field, Label } from '@headlessui/react';
 import { Head, router } from '@inertiajs/react';
-import {
-    FiChevronRight,
-    FiFilter,
-    FiMapPin,
-    FiSearch,
-    FiX,
-} from 'react-icons/fi';
+import { FiChevronRight, FiMapPin } from 'react-icons/fi';
 
 import { Location, PaginatedData } from '@/types';
 
@@ -24,10 +18,9 @@ import UserLayout from '@/layouts/user-layout';
 
 import LocationCard from '@/components/cards/location-card';
 import FilteredEmptyState from '@/components/filtered-empty-state';
-import SurfaceTypeListbox from '@/components/ui/listboxes/surface-type-list-box';
-import TextInput from '@/components/form/text-input';
 import LocationCardSkeleton from '@/components/skeletons/location-card-skeleton';
-import FiltersButton from '@/components/ui/filters-button';
+import FilterPanel from '@/components/ui/filters/filter-panel';
+import SurfaceTypeListbox from '@/components/ui/listboxes/surface-type-list-box';
 
 export default function SetupCreateLocation() {
     const { get, isProcessing } = useAxiosForm<PaginatedData<Location>>([]);
@@ -116,52 +109,30 @@ export default function SetupCreateLocation() {
                         <FiMapPin className="mr-2 text-2xl text-primary" />
                         Select Rally Location
                     </h2>
-
-                    <div className="mb-6 rounded-xl border border-surfaceContainerHigh bg-surfaceContainer p-4">
-                        <div className="flex flex-col gap-4 sm:flex-row">
-                            <TextInput
-                                type="text"
-                                name="search"
-                                value={searchQuery}
-                                onChange={(event) =>
-                                    setSearchQuery(event.target.value)
+                    {/* Search and Filter Bar */}
+                    <FilterPanel
+                        searchQuery={searchQuery}
+                        searchPlaceholder="Search locations by name..."
+                        onSearchChange={setSearchQuery}
+                        isOpen={isFiltersOpen}
+                        onToggle={() => setIsFiltersOpen((prev) => !prev)}
+                        hasActiveFilters={hasActiveFilters}
+                        onClear={clearFilters}
+                    >
+                        {/* Surface Type Filter */}
+                        <Field>
+                            <Label className="mb-2 block text-sm font-medium text-onSurface/70">
+                                Surface Type
+                            </Label>
+                            <SurfaceTypeListbox
+                                options={Object.keys(SURFACE_TYPES_MAP)}
+                                selectedOption={surfaceFilter}
+                                onChange={(surfaceType) =>
+                                    setSurfaceFilter(surfaceType || null)
                                 }
-                                icon={
-                                    <FiSearch className="text-onSurface/50" />
-                                }
-                                placeholder="Search locations by name or description..."
                             />
-                            <FiltersButton
-                                onClick={() => setIsFiltersOpen(!isFiltersOpen)}
-                                active={hasActiveFilters}
-                            />
-                        </div>
-                        {isFiltersOpen && (
-                            <div className="mt-4 rounded-lg border border-surfaceContainerHigh bg-surface p-4">
-                                <Field>
-                                    <Label className="mb-2 block text-sm font-medium text-onSurface/70">
-                                        Surface Type
-                                    </Label>
-                                    <SurfaceTypeListbox
-                                        options={Object.keys(SURFACE_TYPES_MAP)}
-                                        selectedOption={surfaceFilter}
-                                        onChange={(surfaceType) =>
-                                            setSurfaceFilter(surfaceType || '')
-                                        }
-                                    />
-                                </Field>
-                                {hasActiveFilters && (
-                                    <button
-                                        onClick={clearFilters}
-                                        className="mt-4 flex items-center px-1 py-2 text-onSurface/70 transition-colors duration-200 hover:text-onSurface"
-                                    >
-                                        <FiX className="mr-1" /> Clear all
-                                        filters
-                                    </button>
-                                )}
-                            </div>
-                        )}
-                    </div>
+                        </Field>
+                    </FilterPanel>
 
                     {isProcessing ? (
                         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">

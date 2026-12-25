@@ -1,6 +1,6 @@
 import { FiFilter } from 'react-icons/fi';
 
-import Button from './button';
+import Button from '../button';
 
 export interface FiltersButtonProps {
     onClick: () => void;

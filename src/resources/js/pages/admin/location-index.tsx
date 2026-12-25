@@ -2,16 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { Field, Label } from '@headlessui/react';
 import { Head, router } from '@inertiajs/react';
-import {
-    FiFilter,
-    FiGlobe,
-    FiMapPin,
-    FiPackage,
-    FiPlus,
-    FiRefreshCw,
-    FiSearch,
-    FiX,
-} from 'react-icons/fi';
+import { FiGlobe, FiMapPin, FiPackage } from 'react-icons/fi';
 
 import { Location, PaginatedData } from '@/types';
 
@@ -26,14 +17,15 @@ import useAxiosForm from '@/hooks/use-axios-form';
 import AdminLayout from '@/layouts/admin-layout';
 
 import FilteredEmptyState from '@/components/filtered-empty-state';
-import SurfaceTypeListbox from '@/components/ui/listboxes/surface-type-list-box';
-import TextInput from '@/components/form/text-input';
 import LocationShowModal from '@/components/modals/location/location-show-modal';
 import Pagination from '@/components/pagination';
 import LocationRow from '@/components/rows/location-row';
 import LocationRowSkeleton from '@/components/skeletons/location-row-skeleton';
-import Button from '@/components/ui/button';
-import FiltersButton from '@/components/ui/filters-button';
+import ActiveFilters, {
+    ActiveFilter,
+} from '@/components/ui/filters/active-filters';
+import FilterPanel from '@/components/ui/filters/filter-panel';
+import SurfaceTypeListbox from '@/components/ui/listboxes/surface-type-list-box';
 
 interface LocationIndexProps {
     page?: number;
@@ -72,7 +64,7 @@ const LocationIndex = ({ page, surface_type }: LocationIndexProps) => {
     const [filters, setFilters] = useState({
         page: page || 1,
         name: '',
-        surface_type: surface_type || '',
+        surface_type: surface_type || (null as string | null),
     });
 
     // Initial data fetch
@@ -189,7 +181,7 @@ const LocationIndex = ({ page, surface_type }: LocationIndexProps) => {
         const newFilters = {
             page: 1,
             name: '',
-            surface_type: '',
+            surface_type: null,
         };
         setFilters(newFilters);
     };
@@ -209,7 +201,7 @@ const LocationIndex = ({ page, surface_type }: LocationIndexProps) => {
         }
     };
 
-    const hasActiveFilters = filters.name || filters.surface_type;
+    const hasActiveFilters = Boolean(filters.name || filters.surface_type);
 
     return (
         <AdminLayout>
@@ -230,128 +222,60 @@ const LocationIndex = ({ page, surface_type }: LocationIndexProps) => {
                     </div>
 
                     {/* Search and Filter Bar */}
-                    <div className="mb-6 rounded-xl border border-surfaceContainerHigh bg-surfaceContainer p-4">
-                        <div className="flex flex-col gap-4 sm:flex-row">
-                            <div className="relative flex-1">
-                                <TextInput
-                                    type="text"
-                                    name="search"
-                                    placeholder="Search locations by name..."
-                                    value={filters.name}
-                                    onChange={(e) =>
-                                        onFilterChange('name', e.target.value)
-                                    }
-                                    icon={
-                                        <FiSearch className="text-onSurface/50" />
-                                    }
-                                />
-                            </div>
-                            <FiltersButton
-                                onClick={() => setIsFiltersOpen(!isFiltersOpen)}
-                                active={hasActiveFilters}
+                    <FilterPanel
+                        searchQuery={filters.name}
+                        searchPlaceholder="Search locations by name..."
+                        onSearchChange={(value) =>
+                            onFilterChange('name', value)
+                        }
+                        isOpen={isFiltersOpen}
+                        onToggle={() => setIsFiltersOpen((prev) => !prev)}
+                        hasActiveFilters={hasActiveFilters}
+                        onClear={clearFilters}
+                        onRefresh={() => fetchLocations()}
+                    >
+                        {/* Surface Type Filter */}
+                        <Field>
+                            <Label className="mb-2 block text-sm font-medium text-onSurface/70">
+                                Surface Type
+                            </Label>
+                            <SurfaceTypeListbox
+                                options={Object.keys(SURFACE_TYPES_MAP)}
+                                selectedOption={filters.surface_type}
+                                onChange={(value) =>
+                                    onFilterChange('surface_type', value || '')
+                                }
                             />
-                            <Button
-                                onClick={() => fetchLocations()}
-                                variant="secondary"
-                                appearance="surfaceUnlit"
-                                size="md"
-                            >
-                                <FiRefreshCw className="text-onSurface/70" />
-                            </Button>
-                        </div>
-
-                        {/* Advanced Filters Dropdown */}
-                        {isFiltersOpen && (
-                            <div className="mt-4 rounded-lg border border-surfaceContainerHigh bg-surface p-4">
-                                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                                    {/* Surface Type Filter */}
-                                    <Field>
-                                        <Label className="mb-2 block text-sm font-medium text-onSurface/70">
-                                            Surface Type
-                                        </Label>
-                                        <SurfaceTypeListbox
-                                            options={Object.keys(
-                                                SURFACE_TYPES_MAP,
-                                            )}
-                                            selectedOption={
-                                                filters.surface_type
-                                            }
-                                            onChange={(value) =>
-                                                onFilterChange(
-                                                    'surface_type',
-                                                    value || '',
-                                                )
-                                            }
-                                        />
-                                    </Field>
-                                </div>
-
-                                {/* Clear Filters Button */}
-                                {hasActiveFilters && (
-                                    <div className="mt-4 flex justify-end">
-                                        <button
-                                            onClick={clearFilters}
-                                            className="flex items-center px-4 py-2 text-onSurface/70 transition-colors duration-200 hover:text-onSurface"
-                                        >
-                                            <FiX className="mr-1" />
-                                            Clear all filters
-                                        </button>
-                                    </div>
-                                )}
-                            </div>
-                        )}
-                    </div>
+                        </Field>
+                    </FilterPanel>
 
                     {/* Active Filters Display */}
-                    {hasActiveFilters && (
-                        <div className="mb-6 rounded-xl border border-surfaceContainerHigh bg-surfaceContainer p-4">
-                            <div className="flex items-center justify-between">
-                                <span className="text-sm font-medium text-onSurface/70">
-                                    Active filters:
-                                </span>
-                                <button
-                                    onClick={clearFilters}
-                                    className="hover:text-primary-600 text-sm text-primary transition-colors duration-200"
-                                >
-                                    Clear all
-                                </button>
-                            </div>
-                            <div className="mt-2 flex flex-wrap gap-2">
-                                {filters.name && (
-                                    <span className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-sm text-primary">
-                                        Name: {filters.name}
-                                        <button
-                                            onClick={() =>
-                                                onFilterChange('name', '')
-                                            }
-                                            className="hover:text-primary-800 ml-2"
-                                        >
-                                            <FiX size={14} />
-                                        </button>
-                                    </span>
-                                )}
-                                {filters.surface_type && (
-                                    <span className="inline-flex items-center rounded-full bg-secondary/10 px-3 py-1 text-sm text-secondary">
-                                        Surface:{' '}
-                                        {SURFACE_TYPES_MAP[
-                                            filters.surface_type as keyof typeof SURFACE_TYPES_MAP
-                                        ]?.text || filters.surface_type}
-                                        <button
-                                            onClick={() =>
-                                                onFilterChange(
-                                                    'surface_type',
-                                                    '',
-                                                )
-                                            }
-                                            className="hover:text-secondary-800 ml-2"
-                                        >
-                                            <FiX size={14} />
-                                        </button>
-                                    </span>
-                                )}
-                            </div>
-                        </div>
-                    )}
+                    <ActiveFilters
+                        active={hasActiveFilters}
+                        onClear={clearFilters}
+                    >
+                        {filters.name && (
+                            <ActiveFilter
+                                label="Search"
+                                value={filters.name}
+                                onRemove={() => onFilterChange('name', '')}
+                            />
+                        )}
+
+                        {filters.surface_type && (
+                            <ActiveFilter
+                                label="Surface Type"
+                                value={
+                                    SURFACE_TYPES_MAP[filters.surface_type]
+                                        ?.text || filters.surface_type
+                                }
+                                variant="tertiary"
+                                onRemove={() =>
+                                    onFilterChange('surface_type', '')
+                                }
+                            />
+                        )}
+                    </ActiveFilters>
 
                     {/* Stats Cards */}
                     <div className="mb-6 grid grid-cols-1 gap-6 md:grid-cols-3">
