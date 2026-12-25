@@ -19,6 +19,7 @@ import UserLayout from '@/layouts/user-layout';
 import LocationCard from '@/components/cards/location-card';
 import FilteredEmptyState from '@/components/filtered-empty-state';
 import LocationCardSkeleton from '@/components/skeletons/location-card-skeleton';
+import Button from '@/components/ui/button';
 import FilterPanel from '@/components/ui/filters/filter-panel';
 import SurfaceTypeListbox from '@/components/ui/listboxes/surface-type-list-box';
 
@@ -188,17 +189,17 @@ export default function SetupCreateLocation() {
                             </p>
                         </div>
                     </div>
-                    <button
+                    <Button
                         onClick={proceedToVehicle}
                         disabled={!selectedLocation}
-                        className={`flex shrink-0 items-center justify-center rounded-xl px-6 py-3 font-medium transition-all duration-200 ${
-                            selectedLocation
-                                ? 'hover:bg-primary-600 bg-primary text-surfaceContainer shadow-lg hover:shadow-xl'
-                                : 'cursor-not-allowed bg-surfaceContainerHigh text-onSurface/50'
-                        }`}
+                        variant="primary"
+                        appearance="solid"
+                        size="lg"
+                        className="rounded-xl px-5 py-3"
                     >
-                        Next: Choose Vehicle <FiChevronRight className="ml-2" />
-                    </button>
+                        Next: Choose Vehicle
+                        <FiChevronRight />
+                    </Button>
                 </div>
             </div>
         </UserLayout>

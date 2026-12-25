@@ -15,6 +15,7 @@ import useAxiosForm from '@/hooks/use-axios-form';
 import UserLayout from '@/layouts/user-layout';
 
 import VehicleSetupCard from '@/components/cards/vehicle-setup-card';
+import CatalogHero from '@/components/ui/heroes/catalog-hero';
 import FilteredEmptyState from '@/components/filtered-empty-state';
 import VehicleSetupCardSkeleton from '@/components/skeletons/vehicle-setup-card-skeleton';
 import ActiveFilters, {
@@ -116,21 +117,17 @@ export default function VehicleIndex() {
     );
 
     return (
-        <UserLayout>
+        <UserLayout contentClassName='p-0'>
             <Head title="Rally Vehicles" />
 
             {/* Hero Section */}
-            <div className="relative border-b border-surfaceContainerHigh bg-surfaceContainer py-16">
-                <div className="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
-                    <h1 className="text-4xl font-bold tracking-tight text-onSurface sm:text-5xl">
-                        Rally Vehicles
-                    </h1>
-                    <p className="mx-auto mt-4 max-w-3xl text-lg text-onSurface/70">
-                        Discover all the powerful machines in Assetto Corsa
-                        Rally
-                    </p>
-                </div>
-            </div>
+            <CatalogHero
+                eyebrow="Find your perfect machine"
+                title="Rally Vehicles"
+                description="Explore the available rally cars and discover configurations suited to your driving style."
+                icon={<LiaCarSideSolid />}
+                accent="primary"
+            />
 
             {/* Search and Filter Section */}
             <div className="bg-surface py-8">
@@ -204,16 +201,23 @@ export default function VehicleIndex() {
                         )}
                     </ActiveFilters>
 
-                    {/* Results Count */}
-                    {!isProcessingVehicles && (
-                        <div className="mb-6">
-                            <p className="text-onSurface/70">
-                                Showing {filteredVehicles.length} vehicle
-                                {filteredVehicles.length !== 1 ? 's' : ''}
-                                {hasActiveFilters && ' (filtered)'}
+                    {/* Results Heading */}
+                    <div className="mt-10 mb-6 flex flex-col gap-3 border-b border-surfaceContainerHigh pb-4 sm:flex-row sm:items-end sm:justify-between">
+                        <div>
+                            <p className="mb-2 text-xs font-bold tracking-[0.2em] text-primary uppercase">
+                                The directory
                             </p>
+
+                            <h2 className="text-2xl font-bold text-onSurface">
+                                Explore the vehicles
+                            </h2>
                         </div>
-                    )}
+
+                        <span className="inline-flex w-fit items-center rounded-full border border-surfaceContainerHigh bg-surfaceContainer px-4 py-2 text-sm font-medium text-onSurface/70">
+                            {filteredVehicles.length} vehicle
+                            {filteredVehicles.length !== 1 ? 's' : ''}
+                        </span>
+                    </div>
                 </div>
             </div>
 

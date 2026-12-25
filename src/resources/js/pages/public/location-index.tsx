@@ -15,6 +15,7 @@ import useAxiosForm from '@/hooks/use-axios-form';
 import UserLayout from '@/layouts/user-layout';
 
 import LocationSetupCard from '@/components/cards/location-setup-card';
+import CatalogHero from '@/components/ui/heroes/catalog-hero';
 import FilteredEmptyState from '@/components/filtered-empty-state';
 import LocationSetupCardSkeleton from '@/components/skeletons/location-setup-card-skeleton';
 import ActiveFilters, {
@@ -76,21 +77,17 @@ export default function LocationIndex() {
     });
 
     return (
-        <UserLayout>
+        <UserLayout contentClassName='p-0'>
             <Head title="Rally Locations" />
 
             {/* Hero Section */}
-            <div className="relative border-b border-surfaceContainerHigh bg-surfaceContainer py-16">
-                <div className="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
-                    <h1 className="text-4xl font-bold tracking-tight text-onSurface sm:text-5xl">
-                        Rally Locations
-                    </h1>
-                    <p className="mx-auto mt-4 max-w-3xl text-lg text-onSurface/70">
-                        Discover all the challenging stages in Assetto Corsa
-                        Rally
-                    </p>
-                </div>
-            </div>
+            <CatalogHero
+                eyebrow="Explore the rally world"
+                title="Rally Locations"
+                description="Discover the challenging stages of Assetto Corsa Rally and find configurations tailored to every surface and condition."
+                icon={<FiMapPin />}
+                accent="secondary"
+            />
 
             {/* Search and Filter Section */}
             <div className="bg-surface py-8">
@@ -144,16 +141,23 @@ export default function LocationIndex() {
                         )}
                     </ActiveFilters>
 
-                    {/* Results Count */}
-                    {!isProcessing && (
-                        <div className="mb-6">
-                            <p className="text-onSurface/70">
-                                Showing {filteredLocations.length} location
-                                {filteredLocations.length !== 1 ? 's' : ''}
-                                {hasActiveFilters && ' (filtered)'}
+                    {/* Results Heading */}
+                    <div className="mt-10 mb-6 flex flex-col gap-3 border-b border-surfaceContainerHigh pb-4 sm:flex-row sm:items-end sm:justify-between">
+                        <div>
+                            <p className="mb-2 text-xs font-bold tracking-[0.2em] text-primary uppercase">
+                                The directory
                             </p>
+
+                            <h2 className="text-2xl font-bold text-onSurface">
+                                Explore the stages
+                            </h2>
                         </div>
-                    )}
+
+                        <span className="inline-flex w-fit items-center rounded-full border border-surfaceContainerHigh bg-surfaceContainer px-4 py-2 text-sm font-medium text-onSurface/70">
+                            {filteredLocations.length} location
+                            {filteredLocations.length !== 1 ? 's' : ''}
+                        </span>
+                    </div>
                 </div>
             </div>
 

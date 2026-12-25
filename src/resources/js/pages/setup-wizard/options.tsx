@@ -1,6 +1,7 @@
 import { JSX, useEffect, useState } from 'react';
 
 import { Head, router } from '@inertiajs/react';
+import { BsGear } from 'react-icons/bs';
 import { FiCheck, FiChevronLeft, FiCloud } from 'react-icons/fi';
 
 import { Location } from '@/types';
@@ -14,6 +15,8 @@ import * as apiLocationRoutes from '@/routes/api/locations';
 import useAxiosForm from '@/hooks/use-axios-form';
 
 import UserLayout from '@/layouts/user-layout';
+
+import Button from '@/components/ui/button';
 
 export default function SetupCreateOptions({
     location_id,
@@ -46,6 +49,12 @@ export default function SetupCreateOptions({
         });
     };
 
+    const goBack = () => {
+        router.get(webSetupWizardRoutes.vehicle.url(), {
+            location_id,
+        });
+    };
+
     const getDisplayIcon = (type: 'surface_condition', value: string) => {
         const maps = {
             surface_condition: SURFACE_CONDITIONS_MAP,
@@ -68,6 +77,8 @@ export default function SetupCreateOptions({
             value
         );
     };
+
+    const canProceed = Boolean(options.surface_condition);
 
     return (
         <UserLayout>
@@ -110,17 +121,27 @@ export default function SetupCreateOptions({
                 </div>
 
                 <div className="mx-auto max-w-4xl">
-                    <div className="mb-8 flex items-center justify-between">
-                        <button
-                            onClick={() => window.history.back()}
-                            className="flex items-center rounded-xl bg-surfaceContainer px-4 py-2 text-onSurface transition-colors duration-200 hover:bg-surfaceContainerHigh"
+                    <div className="mb-6 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center">
+                        {/* Back Button */}
+                        <Button
+                            onClick={goBack}
+                            variant="secondary"
+                            appearance="surfaceUnlit"
+                            size="lg"
+                            className="justify-self-start rounded-xl bg-surfaceContainer px-4 py-2 text-onSurface hover:bg-surfaceContainerHigh"
                         >
-                            <FiChevronLeft className="mr-2" /> Back to Vehicles
-                        </button>
-                        <h2 className="text-xl font-semibold text-onSurface">
+                            <FiChevronLeft />
+                            Back to Vehicles
+                        </Button>
+
+                        {/* Centered Title */}
+                        <h2 className="flex items-center justify-self-center text-xl font-semibold text-onSurface">
+                            <BsGear className="mr-2 text-2xl text-primary" />
                             Setup Conditions
                         </h2>
-                        <div className="w-24"></div> {/* Spacer for balance */}
+
+                        {/* Right Spacer */}
+                        <div />
                     </div>
 
                     {/* Surface Condition Selection */}
@@ -180,18 +201,26 @@ export default function SetupCreateOptions({
 
                     {/* Navigation Buttons */}
                     <div className="mt-12 flex justify-between">
-                        <button
-                            onClick={() => window.history.back()}
-                            className="flex items-center rounded-xl bg-surfaceContainer px-6 py-3 font-medium text-onSurface transition-colors duration-200 hover:bg-surfaceContainerHigh"
+                        <Button
+                            onClick={goBack}
+                            variant="secondary"
+                            appearance="surfaceUnlit"
+                            size="lg"
+                            className="rounded-xl bg-surfaceContainerHigh px-5 py-3 text-onSurface hover:bg-surfaceContainerHigh/80"
                         >
-                            <FiChevronLeft className="mr-2" /> Back
-                        </button>
-                        <button
+                            <FiChevronLeft />
+                            Back
+                        </Button>
+                        <Button
                             onClick={proceedToConfiguration}
-                            className="hover:bg-primary-600 flex transform items-center rounded-xl bg-primary px-8 py-3 font-medium text-surfaceContainer shadow-lg transition-all duration-200 hover:scale-105 hover:shadow-xl"
+                            disabled={!canProceed}
+                            variant="primary"
+                            appearance="solid"
+                            size="lg"
+                            className="rounded-xl px-5 py-3"
                         >
-                            Configure Setup <FiCheck className="ml-2" />
-                        </button>
+                            Configure Setup <FiCheck />
+                        </Button>
                     </div>
 
                     {/* Selected Options Preview */}

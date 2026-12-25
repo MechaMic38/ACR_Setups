@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Field, Label } from '@headlessui/react';
 import { Head, router } from '@inertiajs/react';
 import { BsWrenchAdjustable } from 'react-icons/bs';
+import { FiMapPin } from 'react-icons/fi';
 
 import { Location, PaginatedData, Setup, Vehicle } from '@/types';
 
@@ -27,6 +28,7 @@ import ActiveFilters, {
 import FilterPanel from '@/components/ui/filters/filter-panel';
 import SurfaceConditionListbox from '@/components/ui/listboxes/surface-condition-list-box';
 import VehicleListbox from '@/components/ui/listboxes/vehicle-list-box';
+import LocationHero from '@/components/ui/heroes/location-hero';
 
 interface LocationShowProps {
     location: Location;
@@ -196,54 +198,11 @@ export default function LocationShow({
     );
 
     return (
-        <UserLayout>
+        <UserLayout contentClassName="p-0">
             <Head title={`${location.name} Setups`} />
 
-            {/* Location Hero Banner */}
-            <div className="relative h-64 w-full overflow-hidden bg-surfaceContainerHigh">
-                <img
-                    src={location.imgBgPath}
-                    alt={location.name}
-                    className="h-full w-full object-cover"
-                />
-                <div className="absolute inset-0 bg-linear-to-t from-surfaceContainer to-transparent" />
-                <div className="absolute right-0 bottom-0 left-0">
-                    <div className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
-                        <div className="flex items-end justify-between">
-                            <div className="flex-1">
-                                <div className="mb-4 flex items-center">
-                                    <img
-                                        src={location.imgBannerPath}
-                                        alt={location.name}
-                                        className="mr-4 h-16 w-16 object-contain"
-                                    />
-                                    <div>
-                                        <h1 className="text-4xl font-bold text-onSurface">
-                                            {location.name}
-                                        </h1>
-                                        <p className="mt-2 line-clamp-2 text-onSurface">
-                                            {location.description}
-                                        </p>
-                                    </div>
-                                </div>
-                                <div className="flex items-center gap-4">
-                                    <span className="inline-flex items-center rounded-xl bg-surfaceContainer/90 px-4 py-2 text-sm font-medium text-onSurface backdrop-blur-sm">
-                                        {
-                                            SURFACE_TYPES_MAP[
-                                                location.surfaceType as keyof typeof SURFACE_TYPES_MAP
-                                            ]?.icon
-                                        }
-                                        <span className="ml-1" />
-                                        {SURFACE_TYPES_MAP[
-                                            location.surfaceType as keyof typeof SURFACE_TYPES_MAP
-                                        ]?.text || location.surfaceType}
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            {/* Location Hero */}
+            <LocationHero location={location} />
 
             {/* Content Section */}
             <div className="bg-surface py-8">
@@ -344,16 +303,24 @@ export default function LocationShow({
                         )}
                     </ActiveFilters>
 
-                    {/* Results Count */}
-                    {!isProcessingSetup && (
-                        <div className="mb-6">
-                            <p className="text-onSurface/70">
-                                Showing {setupsData.data.length} setup
-                                {setupsData.data.length !== 1 ? 's' : ''}
-                                {hasActiveFilters && ' (filtered)'}
+                    {/* Results Heading */}
+                    <div className="mt-10 mb-6 flex flex-col gap-3 border-b border-surfaceContainerHigh pb-4 sm:flex-row sm:items-end sm:justify-between">
+                        <div>
+                            <p className="mb-2 text-xs font-bold tracking-[0.2em] text-primary uppercase">
+                                The setup library
                             </p>
+
+                            <h2 className="text-2xl font-bold text-onSurface">
+                                Available Setups
+                            </h2>
                         </div>
-                    )}
+
+                        <span className="inline-flex w-fit items-center gap-2 rounded-full border border-surfaceContainerHigh bg-surfaceContainer px-4 py-2 text-sm font-medium text-onSurface/70">
+                            <BsWrenchAdjustable />
+                            {setupsData.meta.total} setup
+                            {setupsData.meta.total !== 1 ? 's' : ''}
+                        </span>
+                    </div>
 
                     {/* Setups Grid */}
                     {isInitialLoading || isProcessingSetup ? (

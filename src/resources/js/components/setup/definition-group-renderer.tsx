@@ -204,7 +204,7 @@ function NestedDefinitionGroup({
 
     return (
         <section
-            className="min-w-0 self-start rounded-2xl border border-surfaceContainerHigh bg-surfaceContainer/45 p-4 shadow-sm"
+            className="min-w-0 self-start rounded-2xl border border-surfaceContainerHigh bg-surfaceContainer p-4 shadow-sm"
             style={placement}
         >
             <div className="space-y-2.5">

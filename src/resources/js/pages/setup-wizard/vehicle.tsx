@@ -20,6 +20,7 @@ import UserLayout from '@/layouts/user-layout';
 import VehicleCard from '@/components/cards/vehicle-card';
 import FilteredEmptyState from '@/components/filtered-empty-state';
 import VehicleCardSkeleton from '@/components/skeletons/vehicle-card-skeleton';
+import Button from '@/components/ui/button';
 import FilterPanel from '@/components/ui/filters/filter-panel';
 import CategoryListbox from '@/components/ui/listboxes/category-list-box';
 import ManufacturerListbox from '@/components/ui/listboxes/manufacturer-list-box';
@@ -70,6 +71,10 @@ export default function SetupCreateVehicle({
             location_id,
             vehicle_id: selectedVehicle?.id,
         });
+    };
+
+    const goBack = () => {
+        router.get(webSetupWizardRoutes.location.url());
     };
 
     const clearFilters = () => {
@@ -137,18 +142,27 @@ export default function SetupCreateVehicle({
                 </div>
 
                 <div className="mx-auto max-w-4xl">
-                    <div className="mb-8 flex items-center justify-between">
-                        <button
-                            onClick={() => window.history.back()}
-                            className="flex items-center rounded-xl bg-surfaceContainer px-4 py-2 text-onSurface transition-colors duration-200 hover:bg-surfaceContainerHigh"
+                    <div className="mb-6 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center">
+                        {/* Back Button */}
+                        <Button
+                            onClick={goBack}
+                            variant="secondary"
+                            appearance="surfaceUnlit"
+                            size="lg"
+                            className="justify-self-start rounded-xl bg-surfaceContainer px-4 py-2 text-onSurface hover:bg-surfaceContainerHigh"
                         >
-                            <FiChevronLeft className="mr-2" /> Back to Locations
-                        </button>
-                        <h2 className="flex items-center text-xl font-semibold text-onSurface">
+                            <FiChevronLeft />
+                            Back to Locations
+                        </Button>
+
+                        {/* Centered Title */}
+                        <h2 className="flex items-center justify-self-center text-xl font-semibold text-onSurface">
                             <LiaCarSideSolid className="mr-2 text-2xl text-primary" />
                             Select Vehicle
                         </h2>
-                        <div className="w-24"></div> {/* Spacer for balance */}
+
+                        {/* Right Spacer */}
+                        <div />
                     </div>
 
                     {/* Search and Filter Bar */}
@@ -250,24 +264,27 @@ export default function SetupCreateVehicle({
                         </div>
                     </div>
                     <div className="flex shrink-0 gap-3">
-                        <button
-                            onClick={() => window.history.back()}
-                            className="flex items-center rounded-xl bg-surfaceContainerHigh px-5 py-3 font-medium text-onSurface transition-colors duration-200 hover:bg-surfaceContainerHigh/80"
+                        <Button
+                            onClick={goBack}
+                            variant="secondary"
+                            appearance="surfaceUnlit"
+                            size="lg"
+                            className="rounded-xl bg-surfaceContainerHigh px-5 py-3 text-onSurface hover:bg-surfaceContainerHigh/80"
                         >
-                            <FiChevronLeft className="mr-2" /> Back
-                        </button>
-                        <button
+                            <FiChevronLeft />
+                            Back
+                        </Button>
+                        <Button
                             onClick={proceedToOptions}
                             disabled={!selectedVehicle}
-                            className={`flex items-center rounded-xl px-6 py-3 font-medium transition-all duration-200 ${
-                                selectedVehicle
-                                    ? 'hover:bg-primary-600 bg-primary text-surfaceContainer shadow-lg hover:shadow-xl'
-                                    : 'cursor-not-allowed bg-surfaceContainerHigh text-onSurface/50'
-                            }`}
+                        variant="primary"
+                        appearance="solid"
+                        size="lg"
+                        className="rounded-xl px-5 py-3"
                         >
-                            Next: Setup Options{' '}
-                            <FiChevronRight className="ml-2" />
-                        </button>
+                            Next: Setup Options
+                            <FiChevronRight />
+                        </Button>
                     </div>
                 </div>
             </div>

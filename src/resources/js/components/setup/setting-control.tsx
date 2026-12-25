@@ -123,7 +123,7 @@ function SettingShell({
                 needsReview
                     ? revisionHighlightClassName
                     : isActive
-                      ? 'border-primary/45 bg-primary/5 shadow-sm'
+                      ? 'border-primary/45 bg-surface/50 shadow-sm'
                       : 'border-surfaceContainerHigh/80 bg-surface hover:border-primary/25 hover:bg-surfaceContainer/55'
             }`}
         >

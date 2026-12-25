@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Field, Label } from '@headlessui/react';
 import { Head, router } from '@inertiajs/react';
 import { BsWrenchAdjustable } from 'react-icons/bs';
+import { LiaCarSideSolid } from 'react-icons/lia';
 
 import { Location, PaginatedData, Setup, Vehicle } from '@/types';
 
@@ -27,6 +28,7 @@ import ActiveFilters, {
 import FilterPanel from '@/components/ui/filters/filter-panel';
 import LocationListbox from '@/components/ui/listboxes/location-list-box';
 import SurfaceConditionListbox from '@/components/ui/listboxes/surface-condition-list-box';
+import VehicleHero from '@/components/ui/heroes/vehicle-hero';
 
 interface VehicleShowProps {
     vehicle: Vehicle;
@@ -195,46 +197,11 @@ export default function VehicleShow({
     );
 
     return (
-        <UserLayout>
+        <UserLayout contentClassName='p-0'>
             <Head title={`${vehicle.name} Setups`} />
 
-            {/* Vehicle Hero Banner */}
-            <div className="relative h-64 w-full overflow-hidden bg-surfaceContainerHigh">
-                <img
-                    src={vehicle.imgPath}
-                    alt={vehicle.name}
-                    className="h-full w-full object-cover"
-                />
-                <div className="absolute inset-0 bg-linear-to-t from-surfaceContainer to-transparent" />
-                <div className="absolute right-0 bottom-0 left-0">
-                    <div className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
-                        <div className="flex items-end justify-between">
-                            <div>
-                                <h1 className="text-4xl font-bold text-onSurface">
-                                    {vehicle.name}
-                                </h1>
-                                <div className="mt-4 flex items-center gap-6">
-                                    <div className="flex items-center rounded-xl bg-surfaceContainer/90 px-4 py-2 backdrop-blur-sm">
-                                        <img
-                                            src={vehicle.manufacturer.imgPath}
-                                            alt={vehicle.manufacturer.name}
-                                            className="mr-3 h-8 w-8 object-contain"
-                                        />
-                                        <span className="font-medium text-onSurface">
-                                            {vehicle.manufacturer.name}
-                                        </span>
-                                    </div>
-                                    <div className="flex items-center rounded-xl bg-surfaceContainer/90 px-4 py-2 backdrop-blur-sm">
-                                        <span className="font-medium text-onSurface">
-                                            {vehicle.category.name}
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            {/* Vehicle Hero */}
+            <VehicleHero vehicle={vehicle} />
 
             {/* Content Section */}
             <div className="bg-surface py-8">
@@ -335,16 +302,24 @@ export default function VehicleShow({
                         )}
                     </ActiveFilters>
 
-                    {/* Results Count */}
-                    {!isProcessingSetup && (
-                        <div className="mb-6">
-                            <p className="text-onSurface/70">
-                                Showing {setupsData.data.length} setup
-                                {setupsData.data.length !== 1 ? 's' : ''}
-                                {hasActiveFilters && ' (filtered)'}
+                    {/* Results Heading */}
+                    <div className="mt-10 mb-6 flex flex-col gap-3 border-b border-surfaceContainerHigh pb-4 sm:flex-row sm:items-end sm:justify-between">
+                        <div>
+                            <p className="mb-2 text-xs font-bold tracking-[0.2em] text-primary uppercase">
+                                The setup library
                             </p>
+
+                            <h2 className="text-2xl font-bold text-onSurface">
+                                Available Setups
+                            </h2>
                         </div>
-                    )}
+
+                        <span className="inline-flex w-fit items-center gap-2 rounded-full border border-surfaceContainerHigh bg-surfaceContainer px-4 py-2 text-sm font-medium text-onSurface/70">
+                            <BsWrenchAdjustable />
+                            {setupsData.meta.total} setup
+                            {setupsData.meta.total !== 1 ? 's' : ''}
+                        </span>
+                    </div>
 
                     {/* Setups Grid */}
                     {isInitialLoading || isProcessingSetup ? (

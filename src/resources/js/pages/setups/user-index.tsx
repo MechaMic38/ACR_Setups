@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Field, Label } from '@headlessui/react';
 import { Head, router } from '@inertiajs/react';
 import { BsWrenchAdjustable } from 'react-icons/bs';
+import { FiUser } from 'react-icons/fi';
 
 import { Location, PaginatedData, Setup, User, Vehicle } from '@/types';
 
@@ -29,6 +30,7 @@ import FilterPanel from '@/components/ui/filters/filter-panel';
 import LocationListbox from '@/components/ui/listboxes/location-list-box';
 import SurfaceConditionListbox from '@/components/ui/listboxes/surface-condition-list-box';
 import VehicleListbox from '@/components/ui/listboxes/vehicle-list-box';
+import SetupsUserHero from '@/components/ui/heroes/setups-user-hero';
 
 interface UserSetupIndexProps {
     user: User;
@@ -232,22 +234,11 @@ export default function UserSetupIndex({
     );
 
     return (
-        <UserLayout>
+        <UserLayout contentClassName="p-0">
             <Head title="My Setups" />
 
-            {/* Header Section */}
-            <div className="border-b border-surfaceContainerHigh bg-surfaceContainer py-8">
-                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                    <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
-                        <div>
-                            <h1 className="mb-2 text-3xl font-bold text-onSurface">
-                                {user.username} Setups
-                            </h1>
-                            <p className="text-onSurface/70">All setups</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            {/* User Setups Hero */}
+            <SetupsUserHero user={user} />
 
             {/* Content Section */}
             <div className="bg-surface py-8">
@@ -389,16 +380,24 @@ export default function UserSetupIndex({
                         )}
                     </ActiveFilters>
 
-                    {/* Results Count */}
-                    {!isProcessingSetups && (
-                        <div className="mb-6">
-                            <p className="text-onSurface/70">
-                                Showing {setupsData.data.length} setup
-                                {setupsData.data.length !== 1 ? 's' : ''}
-                                {hasActiveFilters && ' (filtered)'}
+                    {/* Results Heading */}
+                    <div className="mt-10 mb-6 flex flex-col gap-3 border-b border-surfaceContainerHigh pb-4 sm:flex-row sm:items-end sm:justify-between">
+                        <div>
+                            <p className="mb-2 text-xs font-bold tracking-[0.2em] text-primary uppercase">
+                                The setup library
                             </p>
+
+                            <h2 className="text-2xl font-bold text-onSurface">
+                                Available Setups
+                            </h2>
                         </div>
-                    )}
+
+                        <span className="inline-flex w-fit items-center gap-2 rounded-full border border-surfaceContainerHigh bg-surfaceContainer px-4 py-2 text-sm font-medium text-onSurface/70">
+                            <BsWrenchAdjustable />
+                            {setupsData.meta.total} setup
+                            {setupsData.meta.total !== 1 ? 's' : ''}
+                        </span>
+                    </div>
 
                     {/* Setups Grid */}
                     {isInitialLoading || isProcessingSetups ? (

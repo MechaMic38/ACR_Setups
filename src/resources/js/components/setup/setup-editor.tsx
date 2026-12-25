@@ -1,14 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 
-import { Head, Link } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
 import { BsSymmetryVertical } from 'react-icons/bs';
-import {
-    FiChevronLeft,
-    FiEdit2,
-    FiRefreshCw,
-    FiSave,
-    FiTrash2,
-} from 'react-icons/fi';
 
 import type {
     DefinitionGroup,
@@ -40,8 +33,8 @@ import DefinitionGroupRenderer from '@/components/setup/definition-group-rendere
 import FormattedDescription from '@/components/setup/formatted-description';
 import SettingInspector from '@/components/setup/setting-inspector';
 import TireConfiguration from '@/components/setup/tire-configuration';
-import Button from '@/components/ui/button';
-import LinkButton from '../ui/link-button';
+
+import SetupHero from '../ui/heroes/setup-hero';
 
 export interface SetupEditorMetadata {
     author?: string;
@@ -231,11 +224,6 @@ export default function SetupEditor({
             message !== undefined && message !== null && message !== '',
     );
 
-    const vehicleName = vehicle
-        ? [vehicle.manufacturer?.name, vehicle.name].filter(Boolean).join(' ')
-        : undefined;
-    const formattedCreatedAt = formatCreatedAt(metadata?.createdAt);
-
     const revisionSummary = useMemo(() => {
         if (!revisionAnalysis) return null;
 
@@ -266,133 +254,26 @@ export default function SetupEditor({
             <Head title={title} />
 
             <div className="min-h-[calc(100dvh-4rem)] bg-surface">
-                <header className="border-b border-surfaceContainerHigh bg-surfaceContainer px-7 py-4">
-                    <div className="flex items-center justify-between gap-6">
-                        <div className="min-w-0">
-                            {backHref && (
-                                <Link
-                                    href={backHref}
-                                    className="hover:text-primary-600 mb-1 inline-flex items-center gap-1 text-xs font-medium text-primary transition"
-                                >
-                                    <FiChevronLeft className="h-3.5 w-3.5" />
-                                    {backLabel}
-                                </Link>
-                            )}
-                            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                                <h1 className="text-xl font-bold text-onSurface">
-                                    {title}
-                                </h1>
-                                {vehicleName && (
-                                    <span className="truncate text-sm text-onSurface/65">
-                                        {vehicleName}
-                                    </span>
-                                )}
-                            </div>
-                            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-onSurface/55">
-                                {location && <span>{location.name}</span>}
-                                {location && <span aria-hidden="true">·</span>}
-                                <span className="capitalize">
-                                    {surfaceCondition}
-                                </span>
-                                {metadata?.gameVersion && (
-                                    <>
-                                        <span aria-hidden="true">·</span>
-                                        <span>{metadata.gameVersion}</span>
-                                    </>
-                                )}
-                                {metadata?.author && (
-                                    <>
-                                        <span aria-hidden="true">·</span>
-                                        <span>By {metadata.author}</span>
-                                    </>
-                                )}
-                                {formattedCreatedAt && (
-                                    <>
-                                        <span aria-hidden="true">·</span>
-                                        <time dateTime={metadata?.createdAt}>
-                                            {formattedCreatedAt}
-                                        </time>
-                                    </>
-                                )}
-                            </div>
-                        </div>
-
-                        {readOnly &&
-                            (permissions?.update || permissions?.delete) && (
-                                <div className="flex shrink-0 items-center gap-2">
-                                    {permissions?.update && editHref && (
-                                        <LinkButton
-                                            href={editHref}
-                                            variant='primary'
-                                            appearance='surfaceLit'
-                                            size='md'
-                                        >
-                                            <FiEdit2 className="h-4 w-4" />
-                                            Edit setup
-                                        </LinkButton>
-                                    )}
-                                    {permissions?.delete && (
-                                        <Button
-                                            type="button"
-                                            onClick={onDelete}
-                                            disabled={!onDelete || isDeleting}
-                                            variant="danger"
-                                            appearance="surfaceLit"
-                                            size="md"
-                                        >
-                                            <FiTrash2 className="h-4 w-4" />
-                                            {isDeleting
-                                                ? 'Deleting...'
-                                                : 'Delete setup'}
-                                        </Button>
-                                    )}
-                                </div>
-                            )}
-
-                        {!readOnly && (
-                            <div className="flex shrink-0 items-center gap-2">
-                                <Button
-                                    type="button"
-                                    onClick={onReset}
-                                    disabled={
-                                        !blueprint ||
-                                        isSaving ||
-                                        isLoadingEditor
-                                    }
-                                    variant="secondary"
-                                    appearance="surfaceLit"
-                                    size="md"
-                                >
-                                    <FiRefreshCw className="h-4 w-4" />
-                                    {mode === 'edit' || mode === 'revision'
-                                        ? 'Discard changes'
-                                        : 'Reset all'}
-                                </Button>
-                                <Button
-                                    type="button"
-                                    onClick={onSave}
-                                    disabled={
-                                        !blueprint ||
-                                        isLoadingEditor ||
-                                        isSaving
-                                    }
-                                    variant="primary"
-                                    appearance="solid"
-                                    size="md"
-                                >
-                                    <FiSave className="h-4 w-4" />
-                                    {isSaving
-                                        ? 'Saving...'
-                                        : mode === 'revision'
-                                          ? 'Apply revision'
-                                          : mode === 'edit'
-                                            ? 'Save changes'
-                                            : 'Save setup'}
-                                </Button>
-                            </div>
-                        )}
-                    </div>
-                </header>
+                {/* Setup Hero / Header */}
+                <SetupHero
+                    location={location}
+                    vehicle={vehicle}
+                    surfaceCondition={surfaceCondition}
+                    mode={mode}
+                    title={title}
+                    readOnly={readOnly}
+                    backHref={backHref}
+                    backLabel={backLabel}
+                    metadata={metadata}
+                    permissions={permissions}
+                    editHref={editHref}
+                    isLoading={isLoadingEditor}
+                    isSaving={isSaving}
+                    isDeleting={isDeleting}
+                    onReset={onReset}
+                    onSave={onSave}
+                    onDelete={onDelete}
+                />
 
                 <main className="space-y-5 px-7 py-5">
                     <TireConfiguration

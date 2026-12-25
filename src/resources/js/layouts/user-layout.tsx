@@ -25,6 +25,7 @@ import * as webVehicleRoutes from '@/routes/vehicles';
 import ApplicationLogo from '@/components/application-logo';
 import Dropdown from '@/components/dropdown';
 import NavLink from '@/components/nav-link';
+import UserFooter from '@/components/user-footer';
 
 interface UserLayoutProps extends PropsWithChildren {
     contentClassName?: string;
@@ -74,7 +75,7 @@ export default function UserLayout({
     ];
 
     return (
-        <div className="min-h-screen bg-surface">
+        <div className="flex min-h-screen flex-col bg-surface">
             {/* Mobile sidebar overlay */}
             {mobileMenuOpen && (
                 <div
@@ -348,9 +349,11 @@ export default function UserLayout({
             </div>
 
             {/* Page Content */}
-            <main>
-                <div className={contentClassName}>{children}</div>
+            <main className={`flex-1 ${contentClassName}`}>
+                {children}
             </main>
+
+            <UserFooter />
         </div>
     );
 }

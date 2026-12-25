@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import { Head, usePage } from '@inertiajs/react';
 import { FiShield, FiTrash2, FiUser } from 'react-icons/fi';
 
@@ -9,12 +11,67 @@ import UserLayout from '@/layouts/user-layout';
 import DeleteUserForm from './partials/delete-user-form';
 import UpdatePasswordForm from './partials/update-password-form';
 import UpdateProfileInformationForm from './partials/update-profile-information-form';
+import ProfileSettingsHero from '@/components/ui/heroes/profile-settings-hero';
+
+type SectionTone = 'primary' | 'secondary' | 'danger';
+
+interface SettingsSectionProps {
+    icon: ReactNode;
+    title: string;
+    description: string;
+    tone?: SectionTone;
+    children: ReactNode;
+}
+
+const sectionStyles: Record<SectionTone, string> = {
+    primary: 'bg-primary/10 text-primary',
+    secondary: 'bg-secondary/10 text-secondary',
+    danger: 'bg-error/10 text-error',
+};
+
+function SettingsSection({
+    icon,
+    title,
+    description,
+    tone = 'primary',
+    children,
+}: SettingsSectionProps) {
+    return (
+        <section
+            className={`rounded-2xl border bg-surfaceContainer p-5 shadow-sm shadow-black/5 sm:p-7 ${
+                tone === 'danger'
+                    ? 'border-error/20'
+                    : 'border-surfaceContainerHigh'
+            }`}
+        >
+            {/* Section Heading */}
+            <div className="mb-6 flex items-start gap-4">
+                <div
+                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${sectionStyles[tone]}`}
+                >
+                    {icon}
+                </div>
+
+                <div>
+                    <h2 className="text-lg font-bold text-onSurface sm:text-xl">
+                        {title}
+                    </h2>
+
+                    <p className="mt-1 text-sm leading-relaxed text-onSurface/50">
+                        {description}
+                    </p>
+                </div>
+            </div>
+
+            {children}
+        </section>
+    );
+}
 
 export default function Edit({
     mustVerifyEmail,
     status,
 }: PageProps<{ mustVerifyEmail: boolean; status?: string }>) {
-    // Determine which layout to use based on user role
     const user = usePage().props.auth.user;
 
     const Layout = user.role === 'admin' ? AdminLayout : UserLayout;
@@ -25,58 +82,39 @@ export default function Edit({
 
             <div className="py-8">
                 <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-                    {/* Header */}
-                    <div className="mb-8">
-                        <h1 className="text-3xl font-bold text-onSurface">
-                            Profile Settings
-                        </h1>
-                        <p className="mt-2 text-onSurface/70">
-                            Manage your account settings and preferences
-                        </p>
-                    </div>
+                    {/* Page Hero */}
+                    <ProfileSettingsHero />
 
+                    {/* Settings Sections */}
                     <div className="space-y-6">
-                        {/* Profile Information Card */}
-                        <div className="rounded-xl border border-surfaceContainerHigh bg-surfaceContainer p-6">
-                            <div className="mb-6 flex items-center">
-                                <div className="mr-3 flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
-                                    <FiUser className="text-lg text-primary" />
-                                </div>
-                                <h2 className="text-xl font-semibold text-onSurface">
-                                    Profile Information
-                                </h2>
-                            </div>
+                        <SettingsSection
+                            icon={<FiUser className="text-xl" />}
+                            title="Profile Information"
+                            description="Manage the personal information associated with your account."
+                        >
                             <UpdateProfileInformationForm
                                 mustVerifyEmail={mustVerifyEmail}
                                 status={status}
                             />
-                        </div>
+                        </SettingsSection>
 
-                        {/* Password Update Card */}
-                        <div className="rounded-xl border border-surfaceContainerHigh bg-surfaceContainer p-6">
-                            <div className="mb-6 flex items-center">
-                                <div className="mr-3 flex h-10 w-10 items-center justify-center rounded-full bg-secondary/10">
-                                    <FiShield className="text-lg text-secondary" />
-                                </div>
-                                <h2 className="text-xl font-semibold text-onSurface">
-                                    Update Password
-                                </h2>
-                            </div>
+                        <SettingsSection
+                            icon={<FiShield className="text-xl" />}
+                            title="Update Password"
+                            description="Keep your account secure by maintaining your password."
+                            tone="secondary"
+                        >
                             <UpdatePasswordForm />
-                        </div>
+                        </SettingsSection>
 
-                        {/* Delete Account Card */}
-                        <div className="rounded-xl border border-surfaceContainerHigh bg-surfaceContainer p-6">
-                            <div className="mb-6 flex items-center">
-                                <div className="mr-3 flex h-10 w-10 items-center justify-center rounded-full bg-error/10">
-                                    <FiTrash2 className="text-lg text-error" />
-                                </div>
-                                <h2 className="text-xl font-semibold text-onSurface">
-                                    Delete Account
-                                </h2>
-                            </div>
+                        <SettingsSection
+                            icon={<FiTrash2 className="text-xl" />}
+                            title="Delete Account"
+                            description="Permanently remove your account. Please review this decision carefully."
+                            tone="danger"
+                        >
                             <DeleteUserForm />
-                        </div>
+                        </SettingsSection>
                     </div>
                 </div>
             </div>
