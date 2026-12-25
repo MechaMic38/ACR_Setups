@@ -276,7 +276,7 @@ export default function SetupEditor({
                 />
 
                 <main className="space-y-5 px-7 py-5">
-                    <TireConfiguration
+                    {/* <TireConfiguration
                         tires={location?.tires ?? tires}
                         configuration={configuration}
                         disabled={readOnly}
@@ -284,7 +284,7 @@ export default function SetupEditor({
                         onChange={(position, tireId) => {
                             if (!readOnly) onTireChange?.(position, tireId);
                         }}
-                    />
+                    /> */}
 
                     {mode === 'revision' && revisionSummary && (
                         <section className="rounded-xl border border-warning/25 bg-warning/5 px-4 py-3">
@@ -486,11 +486,24 @@ export default function SetupEditor({
                                 )}
                             </section>
 
-                            <SettingInspector
-                                path={activeSettingPath}
-                                definition={activeSetting}
-                                value={activeSettingValue}
-                            />
+                            <div className="flex flex-col gap-5">
+                                <TireConfiguration
+                                    tires={location?.tires ?? tires}
+                                    configuration={configuration}
+                                    disabled={readOnly}
+                                    revisionAnalysis={revisionAnalysis?.tires}
+                                    onChange={(position, tireId) => {
+                                        if (!readOnly)
+                                            onTireChange?.(position, tireId);
+                                    }}
+                                />
+
+                                <SettingInspector
+                                    path={activeSettingPath}
+                                    definition={activeSetting}
+                                    value={activeSettingValue}
+                                />
+                            </div>
                         </div>
                     )}
                 </main>
