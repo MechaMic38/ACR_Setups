@@ -25,8 +25,8 @@ import UserLayout from '@/layouts/user-layout';
 
 import VehicleCard from '@/components/cards/vehicle-card';
 import FilteredEmptyState from '@/components/filtered-empty-state';
-import CategoryListbox from '@/components/form/category-list-box';
-import ManufacturerListbox from '@/components/form/manufacturer-list-box';
+import CategoryListbox from '@/components/ui/listboxes/category-list-box';
+import ManufacturerListbox from '@/components/ui/listboxes/manufacturer-list-box';
 import TextInput from '@/components/form/text-input';
 import VehicleCardSkeleton from '@/components/skeletons/vehicle-card-skeleton';
 import FiltersButton from '@/components/ui/filters-button';

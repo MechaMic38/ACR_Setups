@@ -74,7 +74,7 @@ export default function VehicleCard({
                         <img
                             src={vehicle.manufacturer.imgPath}
                             alt={vehicle.manufacturer.name}
-                            className="h-12 w-12 object-contain p-1"
+                            className="h-12 w-12 object-contain"
                         />
                     </div>
                     {/* Vertical divider */}

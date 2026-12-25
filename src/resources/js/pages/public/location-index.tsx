@@ -16,7 +16,7 @@ import UserLayout from '@/layouts/user-layout';
 
 import LocationSetupCard from '@/components/cards/location-setup-card';
 import FilteredEmptyState from '@/components/filtered-empty-state';
-import SurfaceTypeListbox from '@/components/form/surface-type-list-box';
+import SurfaceTypeListbox from '@/components/ui/listboxes/surface-type-list-box';
 import TextInput from '@/components/form/text-input';
 import LocationSetupCardSkeleton from '@/components/skeletons/location-setup-card-skeleton';
 import FiltersButton from '@/components/ui/filters-button';
@@ -25,7 +25,7 @@ export default function LocationIndex() {
     const { get, isProcessing } = useAxiosForm<PaginatedData<Location>>([]);
     const [locations, setLocations] = useState<Location[]>([]);
     const [searchQuery, setSearchQuery] = useState('');
-    const [surfaceFilter, setSurfaceFilter] = useState('');
+    const [surfaceFilter, setSurfaceFilter] = useState(null as string | null);
     const [isFiltersOpen, setIsFiltersOpen] = useState(false);
 
     useEffect(() => {
@@ -54,10 +54,10 @@ export default function LocationIndex() {
 
     const clearFilters = () => {
         setSearchQuery('');
-        setSurfaceFilter('');
+        setSurfaceFilter(null);
     };
 
-    const hasActiveFilters = searchQuery || surfaceFilter;
+    const hasActiveFilters = Boolean(searchQuery || surfaceFilter);
 
     const filteredLocations = locations.filter((location) => {
         const matchesSearch =

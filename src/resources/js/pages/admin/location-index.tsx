@@ -26,7 +26,7 @@ import useAxiosForm from '@/hooks/use-axios-form';
 import AdminLayout from '@/layouts/admin-layout';
 
 import FilteredEmptyState from '@/components/filtered-empty-state';
-import SurfaceTypeListbox from '@/components/form/surface-type-list-box';
+import SurfaceTypeListbox from '@/components/ui/listboxes/surface-type-list-box';
 import TextInput from '@/components/form/text-input';
 import LocationShowModal from '@/components/modals/location/location-show-modal';
 import Pagination from '@/components/pagination';

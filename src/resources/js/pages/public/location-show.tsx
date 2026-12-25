@@ -20,9 +20,9 @@ import UserLayout from '@/layouts/user-layout';
 
 import SetupCard from '@/components/cards/setup-card';
 import FilteredEmptyState from '@/components/filtered-empty-state';
-import SurfaceConditionListbox from '@/components/form/surface-condition-list-box';
+import SurfaceConditionListbox from '@/components/ui/listboxes/surface-condition-list-box';
 import TextInput from '@/components/form/text-input';
-import VehicleListbox from '@/components/form/vehicle-list-box';
+import VehicleListbox from '@/components/ui/listboxes/vehicle-list-box';
 import Pagination from '@/components/pagination';
 import SetupCardSkeleton from '@/components/skeletons/setup-card-skeleton';
 import FiltersButton from '@/components/ui/filters-button';

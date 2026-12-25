@@ -27,7 +27,7 @@ import AdminLayout from '@/layouts/admin-layout';
 
 import FilteredEmptyState from '@/components/filtered-empty-state';
 import TextInput from '@/components/form/text-input';
-import UserRoleListbox from '@/components/form/user-role-list-box';
+import UserRoleListbox from '@/components/ui/listboxes/user-role-list-box';
 import UserCreateModal from '@/components/modals/user/user-create-modal';
 import UserDeleteModal from '@/components/modals/user/user-delete-modal';
 import UserEditModal from '@/components/modals/user/user-edit-modal';

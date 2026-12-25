@@ -21,13 +21,13 @@ import UserLayout from '@/layouts/user-layout';
 
 import SetupCard from '@/components/cards/setup-card';
 import FilteredEmptyState from '@/components/filtered-empty-state';
-import LocationListbox from '@/components/form/location-list-box';
-import SurfaceConditionListbox from '@/components/form/surface-condition-list-box';
 import TextInput from '@/components/form/text-input';
-import VehicleListbox from '@/components/form/vehicle-list-box';
 import Pagination from '@/components/pagination';
 import SetupCardSkeleton from '@/components/skeletons/setup-card-skeleton';
 import FiltersButton from '@/components/ui/filters-button';
+import LocationListbox from '@/components/ui/listboxes/location-list-box';
+import SurfaceConditionListbox from '@/components/ui/listboxes/surface-condition-list-box';
+import VehicleListbox from '@/components/ui/listboxes/vehicle-list-box';
 
 interface UserSetupIndexProps {
     user: User;
@@ -75,7 +75,7 @@ export default function UserSetupIndex({
         page: page || 1,
         vehicle_id: vehicle_id || '',
         location_id: location_id || '',
-        surface_condition: '',
+        surface_condition: null as string | null,
     });
 
     const [isFiltersOpen, setIsFiltersOpen] = useState(false);
@@ -195,16 +195,17 @@ export default function UserSetupIndex({
             page: 1,
             vehicle_id: '',
             location_id: '',
-            surface_condition: '',
+            surface_condition: null,
         });
         setSearchQuery('');
     };
 
-    const hasActiveFilters =
+    const hasActiveFilters = Boolean(
         filters.vehicle_id ||
         filters.location_id ||
         filters.surface_condition ||
-        searchQuery;
+        searchQuery,
+    );
 
     /**
      * Handle pagination.
@@ -276,11 +277,13 @@ export default function UserSetupIndex({
                                         </Label>
                                         <VehicleListbox
                                             options={vehicles}
-                                            selectedOption={vehicles.find(
-                                                (vehicle) =>
-                                                    vehicle.id ===
-                                                    filters.vehicle_id,
-                                            )!}
+                                            selectedOption={
+                                                vehicles.find(
+                                                    (vehicle) =>
+                                                        vehicle.id ===
+                                                        filters.vehicle_id,
+                                                ) ?? null
+                                            }
                                             onChange={(vehicle) =>
                                                 onFilterChange(
                                                     'vehicle_id',
@@ -297,11 +300,13 @@ export default function UserSetupIndex({
                                         </Label>
                                         <LocationListbox
                                             options={locations}
-                                            selectedOption={locations.find(
-                                                (location) =>
-                                                    location.id ===
-                                                    filters.location_id,
-                                            )!}
+                                            selectedOption={
+                                                locations.find(
+                                                    (location) =>
+                                                        location.id ===
+                                                        filters.location_id,
+                                                ) ?? null
+                                            }
                                             onChange={(value) =>
                                                 onFilterChange(
                                                     'location_id',

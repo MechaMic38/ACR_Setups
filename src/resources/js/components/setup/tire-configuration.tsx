@@ -3,7 +3,7 @@ import type { SetupRevisionFieldAnalysis } from '@/types/setup-revision';
 
 import type { SetupConfigurationFormData } from '@/lib/setup-configuration';
 
-import TireListbox from '../form/tire-list-box';
+import TireListbox from '../ui/listboxes/tire-list-box';
 
 const TIRE_POSITIONS: { key: TirePosition; label: string }[] = [
     { key: 'FrontLeft', label: 'Front left' },

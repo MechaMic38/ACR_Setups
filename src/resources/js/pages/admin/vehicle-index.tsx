@@ -19,8 +19,8 @@ import useAxiosForm from '@/hooks/use-axios-form';
 import AdminLayout from '@/layouts/admin-layout';
 
 import FilteredEmptyState from '@/components/filtered-empty-state';
-import CategoryListbox from '@/components/form/category-list-box';
-import ManufacturerListbox from '@/components/form/manufacturer-list-box';
+import CategoryListbox from '@/components/ui/listboxes/category-list-box';
+import ManufacturerListbox from '@/components/ui/listboxes/manufacturer-list-box';
 import TextInput from '@/components/form/text-input';
 import VehicleShowModal from '@/components/modals/vehicle/vehicle-show-modal';
 import Pagination from '@/components/pagination';
