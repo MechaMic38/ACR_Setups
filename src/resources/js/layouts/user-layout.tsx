@@ -29,11 +29,13 @@ import UserFooter from '@/components/user-footer';
 
 interface UserLayoutProps extends PropsWithChildren {
     contentClassName?: string;
+    disableFooter?: boolean;
 }
 
 export default function UserLayout({
     children,
     contentClassName = 'mx-auto max-w-7xl p-4 sm:p-6 lg:p-8',
+    disableFooter = false,
 }: UserLayoutProps) {
     const { url, props } = usePage();
     const user = props.auth.user;
@@ -349,11 +351,9 @@ export default function UserLayout({
             </div>
 
             {/* Page Content */}
-            <main className={`flex-1 ${contentClassName}`}>
-                {children}
-            </main>
+            <main className={`flex-1 ${contentClassName}`}>{children}</main>
 
-            <UserFooter />
+            {!disableFooter && <UserFooter />}
         </div>
     );
 }
