@@ -162,6 +162,7 @@ export interface Setup {
     location: Location;
     user: User;
     configuration?: SetupConfiguration;
+    needsRevision: boolean;
     permissions: {
         update: boolean;
         delete: boolean;

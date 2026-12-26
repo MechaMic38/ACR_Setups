@@ -29,6 +29,7 @@ const POSITION_LAYOUT: Record<TirePosition, string> = {
 interface TireConfigurationProps {
     tires: Tire[];
     configuration: SetupConfigurationFormData;
+    errors: Record<string, string>;
     disabled?: boolean;
     revisionAnalysis?: Partial<
         Record<TirePosition, SetupRevisionFieldAnalysis>
@@ -39,6 +40,7 @@ interface TireConfigurationProps {
 export default function TireConfiguration({
     tires,
     configuration,
+    errors,
     disabled = false,
     revisionAnalysis,
     onChange,
@@ -52,7 +54,9 @@ export default function TireConfiguration({
     ).length;
 
     return (
-        <section className="overflow-hidden rounded-2xl border border-surfaceContainerHigh bg-surfaceContainer shadow-sm shadow-black/5">
+        <section
+            className={`rounded-2xl border border-surfaceContainerHigh bg-surfaceContainer shadow-sm shadow-black/5`}
+        >
             {/* Header */}
             <div className="flex flex-col gap-3 border-b border-surfaceContainerHigh p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
                 <div>
@@ -83,14 +87,17 @@ export default function TireConfiguration({
             {/* Tire Layout */}
             <div className="relative p-4 sm:p-6">
                 {/* Subtle Background Glow */}
-                <div className="pointer-events-none absolute top-1/2 left-1/2 h-80 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/5 blur-[100px]" />
+                <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl">
+                    <div className="absolute top-1/2 left-1/2 h-80 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/5 blur-[100px]" />
+                </div>
 
-                <div className="relative grid grid-cols-2 gap-3 lg:grid-cols-[minmax(0,1fr)_220px_minmax(0,1fr)] lg:grid-rows-[1fr_1fr] lg:gap-x-6 lg:gap-y-4">
+                <div className="relative grid grid-cols-2 gap-y-4 lg:grid-cols-[minmax(0,1fr)_220px_minmax(0,1fr)] lg:grid-rows-[1fr_1fr]">
                     {/* Vehicle Diagram */}
                     <div className="col-span-2 flex items-center justify-center lg:col-span-1 lg:col-start-2 lg:row-span-2 lg:row-start-1">
                         <VehicleDiagram
                             activePosition={activePosition}
                             revisionAnalysis={revisionAnalysis}
+                            errors={errors}
                         />
                     </div>
 
@@ -107,6 +114,26 @@ export default function TireConfiguration({
                             field && field.status !== 'compatible',
                         );
 
+                        const hasError =
+                            errors?.['configuration.tires'] ||
+                            errors?.[`tires.${key}`];
+
+                        const overlayStyle = hasError
+                            ? 'bg-error/3'
+                            : needsReview
+                              ? 'bg-warning/3'
+                              : activePosition === key
+                                ? 'bg-primary/3'
+                                : 'bg-transparent';
+
+                        const borderStyle = hasError
+                            ? 'border-error/50'
+                            : needsReview
+                              ? 'border-warning/40'
+                              : activePosition === key
+                                ? 'border-primary/50'
+                                : 'border-surfaceContainerHigh';
+
                         return (
                             <div
                                 key={key}
@@ -114,67 +141,81 @@ export default function TireConfiguration({
                                 onMouseLeave={() => setActivePosition(null)}
                                 onFocusCapture={() => setActivePosition(key)}
                                 onBlurCapture={() => setActivePosition(null)}
-                                className={`min-w-0 rounded-xl border p-3 shadow-sm transition-all duration-200 sm:p-4 ${
-                                    needsReview
-                                        ? 'border-warning/40 bg-warning/5'
-                                        : activePosition === key
-                                          ? 'border-primary/50 bg-surface/50 shadow-md shadow-primary/5'
-                                          : 'border-surfaceContainerHigh bg-surface'
-                                }`}
+                                className={`relative min-w-0 rounded-xl border bg-surface p-3 shadow-sm transition-all duration-200 sm:p-4 ${borderStyle}`}
                             >
-                                {/* Position Heading */}
-                                <div className="mb-3 flex items-start justify-between gap-2">
-                                    <div className="min-w-0">
-                                        <p className="text-[10px] font-semibold tracking-[0.15em] text-primary uppercase">
-                                            {axle}
-                                        </p>
-
-                                        <h3 className="mt-1 text-sm font-bold text-onSurface">
-                                            {label}
-                                        </h3>
-                                    </div>
-
-                                    {needsReview && (
-                                        <span className="shrink-0 rounded-full bg-warning/10 px-2 py-1 text-[10px] font-semibold text-warning">
-                                            Review
-                                        </span>
-                                    )}
-                                </div>
-
-                                {/* Tire Selector */}
-                                <TireListbox
-                                    options={tires}
-                                    selectedOption={selectedTire}
-                                    placeholder="Select a tire"
-                                    disabled={disabled || tires.length === 0}
-                                    onChange={(value) =>
-                                        onChange(key, value?.id)
-                                    }
+                                {/* Status Overlay */}
+                                <div
+                                    aria-hidden="true"
+                                    className={`pointer-events-none absolute inset-0 transition-colors duration-200 ${overlayStyle}`}
                                 />
 
-                                {/* Revision Information */}
-                                {needsReview && (
-                                    <div className="mt-3 space-y-1 text-[11px] leading-relaxed text-error">
-                                        {field?.errors?.length ? (
-                                            field.errors.map((error, index) => (
-                                                <p
-                                                    key={`${key}-error-${index}`}
-                                                >
-                                                    {error}
-                                                </p>
-                                            ))
-                                        ) : (
-                                            <p>Review this tire selection.</p>
-                                        )}
-
-                                        {field?.value && !selectedTire && (
-                                            <p className="break-all text-onSurface/60">
-                                                Stored value:{' '}
-                                                {String(field.value)}
+                                {/* Card Content */}
+                                <div className="relative">
+                                    {/* Position Heading */}
+                                    <div className="mb-3 flex items-start justify-between gap-2">
+                                        <div className="min-w-0">
+                                            <p className="text-[10px] font-semibold tracking-[0.15em] text-primary uppercase">
+                                                {axle}
                                             </p>
-                                        )}
+
+                                            <h3 className="mt-1 text-sm font-bold text-onSurface">
+                                                {label}
+                                            </h3>
+                                        </div>
+
+                                        {(hasError && (
+                                            <span className="shrink-0 rounded-full bg-error/10 px-2 py-1 text-[10px] font-semibold text-error">
+                                                Required
+                                            </span>
+                                        )) ||
+                                            (needsReview && (
+                                                <span className="shrink-0 rounded-full bg-warning/10 px-2 py-1 text-[10px] font-semibold text-warning">
+                                                    Review
+                                                </span>
+                                            ))}
                                     </div>
-                                )}
+
+                                    {/* Tire Selector */}
+                                    <TireListbox
+                                        options={tires}
+                                        selectedOption={selectedTire}
+                                        placeholder="Select a tire"
+                                        disabled={
+                                            disabled || tires.length === 0
+                                        }
+                                        onChange={(value) =>
+                                            onChange(key, value?.id)
+                                        }
+                                    />
+
+                                    {/* Revision Information */}
+                                    {needsReview && (
+                                        <div className="mt-3 space-y-1 text-[11px] leading-relaxed text-error">
+                                            {field?.errors?.length ? (
+                                                field.errors.map(
+                                                    (error, index) => (
+                                                        <p
+                                                            key={`${key}-error-${index}`}
+                                                        >
+                                                            {error}
+                                                        </p>
+                                                    ),
+                                                )
+                                            ) : (
+                                                <p>
+                                                    Review this tire selection.
+                                                </p>
+                                            )}
+
+                                            {field?.value && !selectedTire && (
+                                                <p className="break-all text-onSurface/60">
+                                                    Stored value:{' '}
+                                                    {String(field.value)}
+                                                </p>
+                                            )}
+                                        </div>
+                                    )}
+                                </div>
                             </div>
                         );
                     })}

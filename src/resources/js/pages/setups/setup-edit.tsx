@@ -96,6 +96,7 @@ export default function SetupEdit({ setup_id }: SetupEditProps) {
         patch: updateSetup,
         isProcessing: isSaving,
         errors,
+        clearErrors,
     } = useAxiosForm<{ id: string }, SetupEditFormData>(EMPTY_FORM);
 
     const [originalConfiguration, setOriginalConfiguration] =
@@ -161,6 +162,8 @@ export default function SetupEdit({ setup_id }: SetupEditProps) {
             ...previous,
             configuration: cloneConfiguration(originalConfiguration),
         }));
+
+        clearErrors();
     };
 
     const saveChanges = () => {
@@ -219,7 +222,7 @@ export default function SetupEdit({ setup_id }: SetupEditProps) {
             }
             isLoading={isLoadingSetupData || !isConfigurationInitialized}
             isSaving={isSaving}
-            errors={errors as Record<string, unknown>}
+            errors={errors as Record<string, string>}
             backHref={setup ? webSetupRoutes.show.url(setup.id) : undefined}
             backLabel="Back to setup"
             metadata={{

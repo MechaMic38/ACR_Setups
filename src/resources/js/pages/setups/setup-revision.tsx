@@ -94,6 +94,7 @@ export default function SetupRevisionPage({
         patch: patchRevision,
         isProcessing: isSaving,
         errors,
+        clearErrors,
     } = useAxiosForm<unknown, SetupRevisionFormData>({
         configuration: {
             tires: {},
@@ -279,6 +280,8 @@ export default function SetupRevisionPage({
                 settings: { ...initialConfiguration.settings },
             },
         }));
+
+        clearErrors();
     };
 
     const submitRevision = () => {
@@ -366,7 +369,7 @@ export default function SetupRevisionPage({
                     !isConfigurationInitialized
                 }
                 isSaving={isSaving}
-                errors={errors as Record<string, unknown>}
+                errors={errors as Record<string, string>}
                 backHref={setup ? webSetupRoutes.show.url(setup.id) : undefined}
                 backLabel="Back to setup"
                 metadata={{

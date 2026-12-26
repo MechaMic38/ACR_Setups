@@ -50,6 +50,7 @@ export interface SetupPageResponse {
         isCurrent: boolean;
     };
     blueprint_id: string;
+    needsRevision: boolean;
     permissions: {
         update: boolean;
         delete: boolean;

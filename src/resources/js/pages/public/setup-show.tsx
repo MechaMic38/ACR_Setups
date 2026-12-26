@@ -4,6 +4,7 @@ import { Head, Link, router } from '@inertiajs/react';
 
 import * as webProfileSetupsRoutes from '@/routes/profile/setups';
 import * as webSetupEditRoutes from '@/routes/setups/edit';
+import * as webSetupRevisionRoutes from '@/routes/setups/revise';
 import * as webVehicleRoutes from '@/routes/vehicles';
 
 import type { SetupConfigurationFormData } from '@/lib/setup-configuration';
@@ -118,6 +119,7 @@ export default function SetupShow({ setup_id }: SetupShowProps) {
                     } satisfies SetupConfigurationFormData)
                 }
                 surfaceCondition={setup?.surfaceCondition ?? ''}
+                needsRevision={setup?.needsRevision ?? false}
                 isLoading={isLoading}
                 metadata={{
                     author: setup?.user.username,
@@ -128,6 +130,11 @@ export default function SetupShow({ setup_id }: SetupShowProps) {
                 editHref={
                     setup?.permissions.update
                         ? webSetupEditRoutes.configuration.url(setup.id)
+                        : undefined
+                }
+                reviseHref={
+                    setup?.permissions.update
+                        ? webSetupRevisionRoutes.configuration.url(setup.id)
                         : undefined
                 }
                 onDelete={onDeleteSetup}

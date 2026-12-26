@@ -77,6 +77,7 @@ export default function SetupCreation({
         post: postConfiguration,
         isProcessing: isSaving,
         errors,
+        clearErrors,
     } = useAxiosForm<SetupConfigResponse, SetupConfigFormData>({
         location_id,
         vehicle_id,
@@ -234,6 +235,8 @@ export default function SetupCreation({
                 selectedPreset,
             ),
         }));
+
+        clearErrors();
     };
 
     const isLoading =
@@ -270,7 +273,7 @@ export default function SetupCreation({
                 surfaceCondition={surface_condition}
                 isLoading={isLoading}
                 isSaving={isSaving}
-                errors={errors as Record<string, unknown>}
+                errors={errors as Record<string, string>}
                 backHref={webSetupWizardRoutes.options.url({
                     query: { location_id, vehicle_id },
                 })}

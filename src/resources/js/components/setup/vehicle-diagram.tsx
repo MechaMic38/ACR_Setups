@@ -6,6 +6,7 @@ interface VehicleDiagramProps {
     revisionAnalysis?: Partial<
         Record<TirePosition, SetupRevisionFieldAnalysis>
     >;
+    errors: Record<string, string>;
 }
 
 const WHEELS: {
@@ -22,6 +23,7 @@ const WHEELS: {
 export default function VehicleDiagram({
     activePosition,
     revisionAnalysis,
+    errors,
 }: VehicleDiagramProps) {
     return (
         <div className="relative flex h-full flex-col items-center justify-center">
@@ -75,16 +77,56 @@ export default function VehicleDiagram({
                 {/* Wheels */}
                 {WHEELS.map(({ key, x, y }) => {
                     const isActive = activePosition === key;
+
                     const needsReview =
                         revisionAnalysis?.[key]?.status !== undefined &&
                         revisionAnalysis[key]?.status !== 'compatible';
 
-                    const accent = needsReview ? '#E5B75A' : '#CFBDFE';
+                    const hasError =
+                        errors?.['configuration.tires'] !== undefined ||
+                        errors?.[`tires.${key}`] !== undefined;
+
+                    // Validation errors take priority over revision warnings.
+                    const accent = hasError
+                        ? '#FB7185'
+                        : needsReview
+                          ? '#E5B75A'
+                          : '#CFBDFE';
+
+                    const tireFill = hasError
+                        ? isActive
+                            ? '#552B35'
+                            : '#29181E'
+                        : needsReview
+                          ? isActive
+                              ? '#4A3920'
+                              : '#29231D'
+                          : isActive
+                            ? '#514365'
+                            : '#141218';
+
+                    const treadColor = hasError
+                        ? '#A95F6B'
+                        : needsReview
+                          ? isActive
+                              ? '#C5A66A'
+                              : '#8F7547'
+                          : isActive
+                            ? '#BBA9DC'
+                            : '#655B72';
+
+                    const indicatorColor = hasError
+                        ? '#FB7185'
+                        : needsReview
+                          ? '#E5B75A'
+                          : isActive
+                            ? '#CFBDFE'
+                            : '#766B88';
 
                     return (
                         <g key={key}>
                             {/* Selection Glow */}
-                            {isActive && (
+                            {(isActive || hasError) && (
                                 <rect
                                     x={x - 6}
                                     y={y - 6}
@@ -103,16 +145,18 @@ export default function VehicleDiagram({
                                 width="48"
                                 height="92"
                                 rx="13"
-                                fill={isActive ? '#514365' : '#141218'}
+                                fill={tireFill}
                                 stroke={
-                                    isActive || needsReview ? accent : '#766B88'
+                                    isActive || needsReview || hasError
+                                        ? accent
+                                        : '#766B88'
                                 }
                                 strokeWidth={isActive ? 3 : 2}
                             />
 
                             {/* Tread */}
                             <g
-                                stroke={isActive ? '#BBA9DC' : '#655B72'}
+                                stroke={treadColor}
                                 strokeWidth="2"
                                 opacity="0.85"
                             >
@@ -129,13 +173,7 @@ export default function VehicleDiagram({
                                 cx={x + 24}
                                 cy={y + 10}
                                 r="4"
-                                fill={
-                                    needsReview
-                                        ? '#E5B75A'
-                                        : isActive
-                                          ? '#CFBDFE'
-                                          : '#766B88'
-                                }
+                                fill={indicatorColor}
                             />
 
                             {/* Active Outline */}

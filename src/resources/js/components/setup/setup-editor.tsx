@@ -53,14 +53,16 @@ interface SetupEditorProps {
     configuration: SetupConfigurationFormData;
     revisionAnalysis?: SetupRevisionAnalysis;
     surfaceCondition: string;
+    needsRevision: boolean;
     isLoading?: boolean;
     isSaving?: boolean;
-    errors?: Record<string, unknown>;
+    errors?: Record<string, string>;
     backHref?: string;
     backLabel?: string;
     metadata?: SetupEditorMetadata;
     permissions?: { update: boolean; delete: boolean };
     editHref?: string;
+    reviseHref?: string;
     isDeleting?: boolean;
     actionError?: string | null;
     onTireChange?: (position: TirePosition, tireId: string | undefined) => void;
@@ -114,6 +116,7 @@ export default function SetupEditor({
     configuration,
     revisionAnalysis,
     surfaceCondition,
+    needsRevision = false,
     isLoading = false,
     isSaving = false,
     errors = {},
@@ -122,6 +125,7 @@ export default function SetupEditor({
     metadata,
     permissions,
     editHref,
+    reviseHref,
     isDeleting = false,
     actionError,
     onTireChange,
@@ -259,6 +263,7 @@ export default function SetupEditor({
                     location={location}
                     vehicle={vehicle}
                     surfaceCondition={surfaceCondition}
+                    needsRevision={needsRevision}
                     mode={mode}
                     title={title}
                     readOnly={readOnly}
@@ -267,6 +272,7 @@ export default function SetupEditor({
                     metadata={metadata}
                     permissions={permissions}
                     editHref={editHref}
+                    reviseHref={reviseHref}
                     isLoading={isLoadingEditor}
                     isSaving={isSaving}
                     isDeleting={isDeleting}
@@ -490,6 +496,7 @@ export default function SetupEditor({
                                 <TireConfiguration
                                     tires={location?.tires ?? tires}
                                     configuration={configuration}
+                                    errors={errors}
                                     disabled={readOnly}
                                     revisionAnalysis={revisionAnalysis?.tires}
                                     onChange={(position, tireId) => {

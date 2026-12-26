@@ -6,6 +6,7 @@ import {
     FiEdit2,
     FiLayers,
     FiMapPin,
+    FiPlusCircle,
     FiRefreshCw,
     FiSave,
     FiTag,
@@ -19,6 +20,29 @@ import { Location, Vehicle } from '@/types';
 import Button from '../button';
 import LinkButton from '../link-button';
 
+const eyebrowConfig = {
+    create: {
+        label: 'Create New Setup',
+        icon: FiPlusCircle,
+        className: 'border-primary/20 bg-primary/10 text-primary',
+    },
+    edit: {
+        label: 'Editing Setup',
+        icon: FiEdit2,
+        className: 'border-blue-400/20 bg-blue-400/10 text-blue-300',
+    },
+    revision: {
+        label: 'Revising Setup',
+        icon: FiRefreshCw,
+        className: 'border-warning/20 bg-warning/10 text-warning',
+    },
+    view: {
+        label: 'Rally Setup',
+        icon: BsWrenchAdjustable,
+        className: 'border-primary/20 bg-primary/10 text-primary',
+    },
+} as const;
+
 export interface SetupMetadata {
     author?: string;
     createdAt?: string;
@@ -29,6 +53,7 @@ export interface SetupHeroProps {
     location: Location | null;
     vehicle: Vehicle | null;
     surfaceCondition: string;
+    needsRevision: boolean;
     mode: 'create' | 'view' | 'edit' | 'revision';
     title: string;
     readOnly: boolean;
@@ -37,6 +62,7 @@ export interface SetupHeroProps {
     metadata?: SetupMetadata;
     permissions?: { update: boolean; delete: boolean };
     editHref?: string;
+    reviseHref?: string;
     isLoading?: boolean;
     isSaving?: boolean;
     isDeleting?: boolean;
@@ -49,6 +75,7 @@ export default function SetupHero({
     location,
     vehicle,
     surfaceCondition,
+    needsRevision = false,
     mode,
     title,
     readOnly,
@@ -57,6 +84,7 @@ export default function SetupHero({
     metadata,
     permissions,
     editHref,
+    reviseHref,
     isLoading,
     isSaving,
     isDeleting,
@@ -75,6 +103,9 @@ export default function SetupHero({
             timeStyle: 'short',
         }).format(date);
     }
+
+    const eyebrow = eyebrowConfig[mode];
+    const EyebrowIcon = eyebrow.icon;
 
     const vehicleName = vehicle
         ? [vehicle.manufacturer?.name, vehicle.name].filter(Boolean).join(' ')
@@ -130,17 +161,33 @@ export default function SetupHero({
                     {readOnly ? (
                         permissions?.update || permissions?.delete ? (
                             <div className="flex flex-wrap items-center gap-2">
-                                {permissions?.update && editHref && (
-                                    <LinkButton
-                                        href={editHref}
-                                        variant="primary"
-                                        appearance="surfaceLit"
-                                        size="md"
-                                    >
-                                        <FiEdit2 className="h-4 w-4" />
-                                        Edit Setup
-                                    </LinkButton>
-                                )}
+                                {permissions?.update &&
+                                    editHref &&
+                                    !needsRevision && (
+                                        <LinkButton
+                                            href={editHref}
+                                            variant="primary"
+                                            appearance="surfaceLit"
+                                            size="md"
+                                        >
+                                            <FiEdit2 className="h-4 w-4" />
+                                            Edit Setup
+                                        </LinkButton>
+                                    )}
+
+                                {permissions?.update &&
+                                    reviseHref &&
+                                    needsRevision && (
+                                        <LinkButton
+                                            href={reviseHref}
+                                            variant="warning"
+                                            appearance="surfaceLit"
+                                            size="md"
+                                        >
+                                            <BsWrenchAdjustable className="h-4 w-4" />
+                                            Revise Setup
+                                        </LinkButton>
+                                    )}
 
                                 {permissions?.delete && (
                                     <Button
@@ -201,9 +248,11 @@ export default function SetupHero({
                     {/* Setup Details */}
                     <div className="min-w-0">
                         {/* Eyebrow */}
-                        <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1.5 text-xs font-semibold tracking-widest text-primary uppercase backdrop-blur-md">
-                            <BsWrenchAdjustable />
-                            Rally Setup
+                        <div
+                            className={`mb-4 inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold tracking-widest uppercase backdrop-blur-md ${eyebrow.className}`}
+                        >
+                            <EyebrowIcon className="h-3.5 w-3.5" />
+                            {eyebrow.label}
                         </div>
 
                         {/* Title */}
