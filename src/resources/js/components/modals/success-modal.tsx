@@ -29,7 +29,7 @@ const SuccessModal: React.FC<SuccessModalProps> = ({
         <div className="fixed inset-0 z-50 overflow-y-auto">
             <div className="flex min-h-full items-center justify-center p-4 text-center">
                 {/* Backdrop */}
-                <div className="bg-opacity-50 fixed inset-0 bg-black transition-opacity" />
+                <div className="fixed inset-0 bg-black/50 transition-opacity" />
 
                 {/* Modal */}
                 <div className="relative transform overflow-hidden rounded-xl border border-surfaceContainerHigh bg-surfaceContainer shadow-xl transition-all sm:w-full sm:max-w-lg">

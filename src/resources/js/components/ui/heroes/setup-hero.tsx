@@ -17,6 +17,8 @@ import { LiaCarSideSolid } from 'react-icons/lia';
 
 import { Location, Vehicle } from '@/types';
 
+import { SURFACE_CONDITIONS_MAP } from '@/constants';
+
 import Button from '../button';
 import LinkButton from '../link-button';
 
@@ -280,9 +282,10 @@ export default function SetupHero({
 
                             {/* Surface Condition */}
                             <div className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-surfaceContainer/75 px-3 py-2 text-xs font-medium text-onSurface backdrop-blur-md">
-                                <FiLayers className="text-secondary" />
+                                {SURFACE_CONDITIONS_MAP[surfaceCondition]?.icon}
                                 <span className="capitalize">
-                                    {surfaceCondition}
+                                    {SURFACE_CONDITIONS_MAP[surfaceCondition]
+                                        ?.text || surfaceCondition}
                                 </span>
                             </div>
 

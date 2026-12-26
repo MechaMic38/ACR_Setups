@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 
+import { Head, router } from '@inertiajs/react';
+
 import type {
     Location,
     SettingValue,
@@ -30,8 +32,11 @@ import {
 
 import useAxiosForm from '@/hooks/use-axios-form';
 
+import SetupEditorLayout from '@/layouts/setup-editor-layout';
+
 import SuccessModal from '@/components/modals/success-modal';
 import SetupEditor from '@/components/setup/setup-editor';
+import SetupHero from '@/components/ui/heroes/setup-hero';
 
 interface SetupCreationProps {
     location_id: string;
@@ -255,48 +260,64 @@ export default function SetupCreation({
             onSuccess: (response) => {
                 setCreatedSetupId(response.data.id);
                 setShowSuccessModal(true);
+
+                // Auto-redirect after 3 seconds
+                setTimeout(() => {
+                    router.visit(webSetupRoutes.show.url(response.data.id));
+                }, 3000);
             },
         });
     };
 
     return (
-        <>
-            <SetupEditor
-                mode="create"
-                title="Configure setup"
-                vehicle={vehicle}
-                location={location}
-                tires={tires}
-                blueprint={blueprint}
-                definition={definition}
-                configuration={data.configuration}
-                surfaceCondition={surface_condition}
-                isLoading={isLoading}
-                isSaving={isSaving}
-                errors={errors as Record<string, string>}
-                backHref={webSetupWizardRoutes.options.url({
-                    query: { location_id, vehicle_id },
-                })}
-                backLabel="Back to options"
-                onTireChange={changeTire}
-                onSettingChange={changeSetting}
-                onReset={resetConfiguration}
-                onSave={submitSetup}
-            />
+        <SetupEditorLayout>
+            <Head title="Configure setup" />
+            <div className="min-h-[calc(100dvh-4rem)] bg-surface">
+                <SetupHero
+                    location={location}
+                    vehicle={vehicle}
+                    surfaceCondition={surface_condition}
+                    needsRevision={false}
+                    mode="create"
+                    title="Configure setup"
+                    readOnly={false}
+                    backLabel="Back to options"
+                    backHref={webSetupWizardRoutes.options.url({
+                        query: { location_id, vehicle_id },
+                    })}
+                    isLoading={isLoading}
+                    isSaving={isSaving}
+                    onReset={resetConfiguration}
+                    onSave={submitSetup}
+                />
+                <SetupEditor
+                    mode="create"
+                    readOnly={false}
+                    location={location}
+                    tires={tires}
+                    blueprint={blueprint}
+                    definition={definition}
+                    configuration={data.configuration}
+                    isLoading={isLoading}
+                    errors={errors as Record<string, string>}
+                    onTireChange={changeTire}
+                    onSettingChange={changeSetting}
+                />
 
-            <SuccessModal
-                isOpen={showSuccessModal}
-                title="Setup created successfully!"
-                message="Your setup has been saved and is now available."
-                redirectUrl={
-                    createdSetupId
-                        ? webSetupRoutes.show.url(createdSetupId)
-                        : undefined
-                }
-                redirectMessage="View setup now"
-                onRedirect={() => setShowSuccessModal(false)}
-                duration={3000}
-            />
-        </>
+                <SuccessModal
+                    isOpen={showSuccessModal}
+                    title="Setup created successfully!"
+                    message="Your setup has been saved and is now available."
+                    redirectUrl={
+                        createdSetupId
+                            ? webSetupRoutes.show.url(createdSetupId)
+                            : undefined
+                    }
+                    redirectMessage="View setup now"
+                    onRedirect={() => setShowSuccessModal(false)}
+                    duration={3000}
+                />
+            </div>
+        </SetupEditorLayout>
     );
 }

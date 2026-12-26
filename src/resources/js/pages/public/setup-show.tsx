@@ -17,6 +17,7 @@ import SetupEditorLayout from '@/layouts/setup-editor-layout';
 import SetupDeleteModal from '@/components/modals/setup/setup-delete-modal';
 import SuccessModal from '@/components/modals/success-modal';
 import SetupEditor from '@/components/setup/setup-editor';
+import SetupHero from '@/components/ui/heroes/setup-hero';
 
 interface SetupShowProps {
     setup_id: string;
@@ -97,77 +98,89 @@ export default function SetupShow({ setup_id }: SetupShowProps) {
         )
         .map(String)
         .join(' ');
+
     const gameVersion = setup
         ? setup.game_version.name || `Version ${setup.game_version.number}`
         : '';
 
     return (
-        <>
-            <SetupEditor
-                mode="view"
-                title="Setup details"
-                vehicle={vehicle}
-                location={location}
-                tires={tires}
-                blueprint={blueprint}
-                definition={definition}
-                configuration={
-                    setup?.configuration ??
-                    ({
-                        tires: {},
-                        settings: {},
-                    } satisfies SetupConfigurationFormData)
-                }
-                surfaceCondition={setup?.surfaceCondition ?? ''}
-                needsRevision={setup?.needsRevision ?? false}
-                isLoading={isLoading}
-                metadata={{
-                    author: setup?.user.username,
-                    createdAt: setup?.createdAt,
-                    gameVersion,
-                }}
-                permissions={setup?.permissions}
-                editHref={
-                    setup?.permissions.update
-                        ? webSetupEditRoutes.configuration.url(setup.id)
-                        : undefined
-                }
-                reviseHref={
-                    setup?.permissions.update
-                        ? webSetupRevisionRoutes.configuration.url(setup.id)
-                        : undefined
-                }
-                onDelete={onDeleteSetup}
-                isDeleting={isDeleting}
-                actionError={deleteError || null}
-            />
+        <SetupEditorLayout>
+            <Head title="Setup details" />
+            <div className="min-h-[calc(100dvh-4rem)] bg-surface">
+                <SetupHero
+                    location={location}
+                    vehicle={vehicle}
+                    surfaceCondition={setup?.surfaceCondition ?? ''}
+                    needsRevision={setup?.needsRevision ?? false}
+                    mode="view"
+                    title="Setup details"
+                    readOnly={true}
+                    metadata={{
+                        author: setup?.user.username,
+                        createdAt: setup?.createdAt,
+                        gameVersion: gameVersion,
+                    }}
+                    permissions={setup?.permissions}
+                    editHref={
+                        setup?.permissions.update
+                            ? webSetupEditRoutes.configuration.url(setup.id)
+                            : undefined
+                    }
+                    reviseHref={
+                        setup?.permissions.update
+                            ? webSetupRevisionRoutes.configuration.url(setup.id)
+                            : undefined
+                    }
+                    isLoading={isLoading}
+                    isDeleting={isDeleting}
+                    onDelete={onDeleteSetup}
+                />
 
-            {/* Delete Setup Modal */}
-            <SetupDeleteModal
-                isOpen={isDeleteOpen}
-                setupId={setup?.id || null}
-                onClose={() => setIsDeleteOpen(false)}
-                onSuccess={() => {
-                    setIsDeleteOpen(false);
-                    setShowSuccessModal(true);
+                <SetupEditor
+                    mode="view"
+                    readOnly={true}
+                    location={location}
+                    tires={tires}
+                    blueprint={blueprint}
+                    definition={definition}
+                    configuration={
+                        setup?.configuration ??
+                        ({
+                            tires: {},
+                            settings: {},
+                        } satisfies SetupConfigurationFormData)
+                    }
+                    isLoading={isLoading}
+                    actionError={deleteError || null}
+                />
 
-                    // Auto-redirect after 3 seconds
-                    setTimeout(() => {
-                        router.visit(webProfileSetupsRoutes.index.url());
-                    }, 3000);
-                }}
-            />
+                {/* Delete Setup Modal */}
+                <SetupDeleteModal
+                    isOpen={isDeleteOpen}
+                    setupId={setup?.id || null}
+                    onClose={() => setIsDeleteOpen(false)}
+                    onSuccess={() => {
+                        setIsDeleteOpen(false);
+                        setShowSuccessModal(true);
 
-            {/* Success Modal */}
-            <SuccessModal
-                isOpen={showSuccessModal}
-                title="Setup Deleted Successfully!"
-                message="Your setup has been deleted and is no longer available. Redirecting to your setup page..."
-                redirectUrl={webProfileSetupsRoutes.index.url()}
-                redirectMessage="Go back to setups"
-                onRedirect={() => setShowSuccessModal(false)}
-                duration={3000}
-            />
-        </>
+                        // Auto-redirect after 3 seconds
+                        setTimeout(() => {
+                            router.visit(webProfileSetupsRoutes.index.url());
+                        }, 3000);
+                    }}
+                />
+
+                {/* Success Modal */}
+                <SuccessModal
+                    isOpen={showSuccessModal}
+                    title="Setup Deleted Successfully!"
+                    message="Your setup has been deleted and is no longer available. Redirecting to your setup page..."
+                    redirectUrl={webProfileSetupsRoutes.index.url()}
+                    redirectMessage="Go back to setups"
+                    onRedirect={() => setShowSuccessModal(false)}
+                    duration={3000}
+                />
+            </div>
+        </SetupEditorLayout>
     );
 }
