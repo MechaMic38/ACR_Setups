@@ -113,7 +113,8 @@ export default function SetupShow({ setup_id }: SetupShowProps) {
                     surfaceCondition={setup?.surfaceCondition ?? ''}
                     needsRevision={setup?.needsRevision ?? false}
                     mode="view"
-                    title="Setup details"
+                    title={setup?.title ?? 'Setup details'}
+                    description={setup?.description ?? ''}
                     readOnly={true}
                     metadata={{
                         author: setup?.user.username,

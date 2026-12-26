@@ -20,6 +20,8 @@ import useAxiosForm from '@/hooks/use-axios-form';
 
 export interface SetupPageResponse {
     id: string;
+    title: string;
+    description: string | null;
     surfaceCondition: string;
     createdAt: string;
     user: {

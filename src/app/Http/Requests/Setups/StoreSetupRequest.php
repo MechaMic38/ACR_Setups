@@ -34,6 +34,8 @@ class StoreSetupRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'title' => ['required', 'string', 'max:50'],
+            'description' => ['nullable', 'string', 'max:500'],
             'surface_condition' => ['required', 'string', new Enum(SurfaceConditionEnum::class)],
             // Relationships
             'location_id' => ['required', 'string', 'exists:locations,id'],

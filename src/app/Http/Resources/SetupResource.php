@@ -21,6 +21,8 @@ class SetupResource extends JsonResource
 
         return [
             'id' => $this->id,
+            'title' => $this->title,
+            'description' => $this->description,
             'surfaceCondition' => $this->surface_condition,
             'createdAt' => Carbon::parse($this->created_at)->toDateTimeLocalString(),
             'user' => $this->whenLoaded('user', function () {

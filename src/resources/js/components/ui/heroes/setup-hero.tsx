@@ -1,10 +1,12 @@
+import { useState } from 'react';
+
 import { Link } from '@inertiajs/react';
 import { BsWrenchAdjustable } from 'react-icons/bs';
 import {
+    FiArrowUpRight,
     FiCalendar,
     FiChevronLeft,
     FiEdit2,
-    FiLayers,
     FiMapPin,
     FiPlusCircle,
     FiRefreshCw,
@@ -13,11 +15,12 @@ import {
     FiTrash2,
     FiUser,
 } from 'react-icons/fi';
-import { LiaCarSideSolid } from 'react-icons/lia';
 
 import { Location, Vehicle } from '@/types';
 
 import { SURFACE_CONDITIONS_MAP } from '@/constants';
+
+import SetupDescriptionModal from '@/components/modals/setup/setup-description-modal';
 
 import Button from '../button';
 import LinkButton from '../link-button';
@@ -58,6 +61,7 @@ export interface SetupHeroProps {
     needsRevision: boolean;
     mode: 'create' | 'view' | 'edit' | 'revision';
     title: string;
+    description?: string;
     readOnly: boolean;
     backHref?: string;
     backLabel?: string;
@@ -71,6 +75,7 @@ export interface SetupHeroProps {
     onReset?: () => void;
     onSave?: () => void;
     onDelete?: () => void;
+    onEditDetails?: () => void;
 }
 
 export default function SetupHero({
@@ -80,6 +85,7 @@ export default function SetupHero({
     needsRevision = false,
     mode,
     title,
+    description,
     readOnly,
     backHref,
     backLabel,
@@ -93,7 +99,10 @@ export default function SetupHero({
     onReset,
     onSave,
     onDelete,
+    onEditDetails,
 }: SetupHeroProps) {
+    const [isDescriptionOpen, setIsDescriptionOpen] = useState(false);
+
     function formatCreatedAt(value?: string): string | undefined {
         if (!value) return undefined;
 
@@ -116,241 +125,280 @@ export default function SetupHero({
     const formattedCreatedAt = formatCreatedAt(metadata?.createdAt);
 
     return (
-        <header className="relative isolate overflow-hidden border-b border-surfaceContainerHigh bg-surfaceContainer">
-            {/* Background Image */}
-            {location?.imgBgPath && (
-                <img
-                    src={location.imgBgPath}
-                    alt=""
-                    className="absolute inset-0 h-full w-full object-cover opacity-40"
-                />
-            )}
+        <>
+            <header className="relative isolate overflow-hidden border-b border-surfaceContainerHigh bg-surfaceContainer">
+                {/* Background Image */}
+                {location?.imgBgPath && (
+                    <img
+                        src={location.imgBgPath}
+                        alt=""
+                        className="absolute inset-0 h-full w-full object-cover opacity-40"
+                    />
+                )}
 
-            {/* Background Overlays */}
-            <div className="absolute inset-0 bg-black/25" />
+                {/* Background Overlays */}
+                <div className="absolute inset-0 bg-black/25" />
 
-            <div className="absolute inset-0 bg-linear-to-r from-surfaceContainer/80 via-surfaceContainer/50 to-surfaceContainer/20" />
+                <div className="absolute inset-0 bg-linear-to-r from-surfaceContainer/80 via-surfaceContainer/50 to-surfaceContainer/20" />
 
-            <div className="absolute inset-0 bg-linear-to-t from-surfaceContainer via-transparent to-surfaceContainer/20" />
+                <div className="absolute inset-0 bg-linear-to-t from-surfaceContainer via-transparent to-surfaceContainer/20" />
 
-            {/* Ambient Effects */}
-            <div className="pointer-events-none absolute inset-0 overflow-hidden">
-                <div className="ambient-drift absolute -top-56 left-[15%] h-[500px] w-[700px] rounded-full bg-primary/15 blur-[120px]" />
+                {/* Ambient Effects */}
+                <div className="pointer-events-none absolute inset-0 overflow-hidden">
+                    <div className="ambient-drift absolute -top-56 left-[15%] h-[500px] w-[700px] rounded-full bg-primary/15 blur-[120px]" />
 
-                <div className="ambient-drift-reverse absolute top-0 -right-40 h-[450px] w-[450px] rounded-full bg-secondary/15 blur-[120px]" />
+                    <div className="ambient-drift-reverse absolute top-0 -right-40 h-[450px] w-[450px] rounded-full bg-secondary/15 blur-[120px]" />
 
-                <div className="welcome-grid absolute inset-0" />
-            </div>
-
-            {/* Content */}
-            <div className="relative mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-7 lg:px-8">
-                {/* Top Bar: Navigation and Actions */}
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    {/* Back Navigation */}
-                    <div className="min-h-6">
-                        {backHref && (
-                            <Link
-                                href={backHref}
-                                className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-surfaceContainer/60 px-3 py-1.5 text-xs font-medium text-onSurface/70 backdrop-blur-sm transition-colors hover:border-primary/30 hover:text-primary"
-                            >
-                                <FiChevronLeft className="h-3.5 w-3.5" />
-                                {backLabel}
-                            </Link>
-                        )}
-                    </div>
-
-                    {/* Actions */}
-                    {readOnly ? (
-                        permissions?.update || permissions?.delete ? (
-                            <div className="flex flex-wrap items-center gap-2">
-                                {permissions?.update &&
-                                    editHref &&
-                                    !needsRevision && (
-                                        <LinkButton
-                                            href={editHref}
-                                            variant="primary"
-                                            appearance="surfaceLit"
-                                            size="md"
-                                        >
-                                            <FiEdit2 className="h-4 w-4" />
-                                            Edit Setup
-                                        </LinkButton>
-                                    )}
-
-                                {permissions?.update &&
-                                    reviseHref &&
-                                    needsRevision && (
-                                        <LinkButton
-                                            href={reviseHref}
-                                            variant="warning"
-                                            appearance="surfaceLit"
-                                            size="md"
-                                        >
-                                            <BsWrenchAdjustable className="h-4 w-4" />
-                                            Revise Setup
-                                        </LinkButton>
-                                    )}
-
-                                {permissions?.delete && (
-                                    <Button
-                                        type="button"
-                                        onClick={onDelete}
-                                        disabled={!onDelete || isDeleting}
-                                        variant="danger"
-                                        appearance="surfaceLit"
-                                        size="md"
-                                    >
-                                        <FiTrash2 className="h-4 w-4" />
-                                        {isDeleting
-                                            ? 'Deleting...'
-                                            : 'Delete Setup'}
-                                    </Button>
-                                )}
-                            </div>
-                        ) : null
-                    ) : (
-                        <div className="flex flex-wrap items-center gap-2">
-                            <Button
-                                type="button"
-                                onClick={onReset}
-                                disabled={isSaving || isLoading}
-                                variant="secondary"
-                                appearance="surfaceLit"
-                                size="md"
-                            >
-                                <FiRefreshCw className="h-4 w-4" />
-                                {mode === 'edit' || mode === 'revision'
-                                    ? 'Discard Changes'
-                                    : 'Reset All'}
-                            </Button>
-
-                            <Button
-                                type="button"
-                                onClick={onSave}
-                                disabled={isLoading || isSaving}
-                                variant="primary"
-                                appearance="solid"
-                                size="md"
-                            >
-                                <FiSave className="h-4 w-4" />
-                                {isSaving
-                                    ? 'Saving...'
-                                    : mode === 'revision'
-                                      ? 'Apply Revision'
-                                      : mode === 'edit'
-                                        ? 'Save Changes'
-                                        : 'Save Setup'}
-                            </Button>
-                        </div>
-                    )}
+                    <div className="welcome-grid absolute inset-0" />
                 </div>
 
-                {/* Main Setup Information */}
-                <div className="mt-7 grid grid-cols-1 items-end gap-7 lg:grid-cols-[minmax(0,1fr)_300px]">
-                    {/* Setup Details */}
-                    <div className="min-w-0">
-                        {/* Eyebrow */}
-                        <div
-                            className={`mb-4 inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold tracking-widest uppercase backdrop-blur-md ${eyebrow.className}`}
-                        >
-                            <EyebrowIcon className="h-3.5 w-3.5" />
-                            {eyebrow.label}
+                {/* Content */}
+                <div className="relative mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-7 lg:px-8">
+                    {/* Top Bar: Navigation and Actions */}
+                    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                        {/* Back Navigation */}
+                        <div className="min-h-6">
+                            {backHref && (
+                                <Link
+                                    href={backHref}
+                                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-surfaceContainer/60 px-3 py-1.5 text-xs font-medium text-onSurface/70 backdrop-blur-sm transition-colors hover:border-primary/30 hover:text-primary"
+                                >
+                                    <FiChevronLeft className="h-3.5 w-3.5" />
+                                    {backLabel}
+                                </Link>
+                            )}
                         </div>
 
-                        {/* Title */}
-                        <h1 className="text-3xl leading-tight font-black tracking-tight text-onSurface sm:text-4xl lg:text-5xl">
-                            {title}
-                        </h1>
+                        {/* Actions */}
+                        {readOnly ? (
+                            permissions?.update || permissions?.delete ? (
+                                <div className="flex flex-wrap items-center gap-2">
+                                    {permissions?.update &&
+                                        editHref &&
+                                        !needsRevision && (
+                                            <LinkButton
+                                                href={editHref}
+                                                variant="primary"
+                                                appearance="surfaceLit"
+                                                size="md"
+                                            >
+                                                <FiEdit2 className="h-4 w-4" />
+                                                Edit Setup
+                                            </LinkButton>
+                                        )}
 
-                        {/* Vehicle Name */}
-                        {vehicleName && (
-                            <div className="mt-3 flex items-center gap-2 text-base font-semibold text-onSurface/75 sm:text-lg">
-                                <LiaCarSideSolid className="shrink-0 text-xl text-primary" />
-                                <span className="truncate">{vehicleName}</span>
+                                    {permissions?.update &&
+                                        reviseHref &&
+                                        needsRevision && (
+                                            <LinkButton
+                                                href={reviseHref}
+                                                variant="warning"
+                                                appearance="surfaceLit"
+                                                size="md"
+                                            >
+                                                <BsWrenchAdjustable className="h-4 w-4" />
+                                                Revise Setup
+                                            </LinkButton>
+                                        )}
+
+                                    {permissions?.delete && (
+                                        <Button
+                                            type="button"
+                                            onClick={onDelete}
+                                            disabled={!onDelete || isDeleting}
+                                            variant="danger"
+                                            appearance="surfaceLit"
+                                            size="md"
+                                        >
+                                            <FiTrash2 className="h-4 w-4" />
+                                            {isDeleting
+                                                ? 'Deleting...'
+                                                : 'Delete Setup'}
+                                        </Button>
+                                    )}
+                                </div>
+                            ) : null
+                        ) : (
+                            <div className="flex flex-wrap items-center gap-2">
+                                <Button
+                                    type="button"
+                                    onClick={onReset}
+                                    disabled={isSaving || isLoading}
+                                    variant="secondary"
+                                    appearance="surfaceLit"
+                                    size="md"
+                                >
+                                    <FiRefreshCw className="h-4 w-4" />
+                                    {mode === 'edit' || mode === 'revision'
+                                        ? 'Discard Changes'
+                                        : 'Reset All'}
+                                </Button>
+
+                                <Button
+                                    type="button"
+                                    onClick={onSave}
+                                    disabled={isLoading || isSaving}
+                                    variant="primary"
+                                    appearance="solid"
+                                    size="md"
+                                >
+                                    <FiSave className="h-4 w-4" />
+                                    {isSaving
+                                        ? 'Saving...'
+                                        : mode === 'revision'
+                                          ? 'Apply Revision'
+                                          : mode === 'edit'
+                                            ? 'Save Changes'
+                                            : 'Save Setup'}
+                                </Button>
                             </div>
                         )}
-
-                        {/* Metadata */}
-                        <div className="mt-6 flex flex-wrap items-center gap-2">
-                            {/* Location */}
-                            {location && (
-                                <div className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-surfaceContainer/75 px-3 py-2 text-xs font-medium text-onSurface backdrop-blur-md">
-                                    <FiMapPin className="text-primary" />
-                                    {location.name}
-                                </div>
-                            )}
-
-                            {/* Surface Condition */}
-                            <div className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-surfaceContainer/75 px-3 py-2 text-xs font-medium text-onSurface backdrop-blur-md">
-                                {SURFACE_CONDITIONS_MAP[surfaceCondition]?.icon}
-                                <span className="capitalize">
-                                    {SURFACE_CONDITIONS_MAP[surfaceCondition]
-                                        ?.text || surfaceCondition}
-                                </span>
-                            </div>
-
-                            {/* Game Version */}
-                            {metadata?.gameVersion && (
-                                <div className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-surfaceContainer/75 px-3 py-2 text-xs font-medium text-onSurface backdrop-blur-md">
-                                    <FiTag className="text-tertiary" />
-                                    {metadata.gameVersion}
-                                </div>
-                            )}
-
-                            {/* Author */}
-                            {metadata?.author && (
-                                <div className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-surfaceContainer/75 px-3 py-2 text-xs font-medium text-onSurface backdrop-blur-md">
-                                    <FiUser className="text-primary" />
-                                    {metadata.author}
-                                </div>
-                            )}
-
-                            {/* Creation Date */}
-                            {formattedCreatedAt && (
-                                <div className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-surfaceContainer/75 px-3 py-2 text-xs font-medium text-onSurface backdrop-blur-md">
-                                    <FiCalendar className="text-secondary" />
-                                    <time dateTime={metadata?.createdAt}>
-                                        {formattedCreatedAt}
-                                    </time>
-                                </div>
-                            )}
-                        </div>
                     </div>
 
-                    {/* Vehicle Image */}
-                    {vehicle?.imgPath && (
-                        <div className="relative ml-auto w-full max-w-[360px] lg:max-w-none">
-                            {/* Image Glow */}
-                            <div className="ambient-pulse pointer-events-none absolute -inset-5 rounded-3xl bg-primary/15 blur-2xl" />
+                    {/* Main Setup Information */}
+                    <div className="mt-7 grid grid-cols-1 items-end gap-7 lg:grid-cols-[minmax(0,1fr)_300px]">
+                        {/* Setup Details */}
+                        <div className="min-w-0">
+                            {/* Eyebrow */}
+                            <div
+                                className={`mb-4 inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold tracking-widest uppercase backdrop-blur-md ${eyebrow.className}`}
+                            >
+                                <EyebrowIcon className="h-3.5 w-3.5" />
+                                {eyebrow.label}
+                            </div>
 
-                            {/* Image Container */}
-                            <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-surfaceContainer/70 p-1.5 shadow-2xl backdrop-blur-md">
-                                <div className="relative h-36 overflow-hidden rounded-xl sm:h-40">
-                                    <img
-                                        src={vehicle.imgPath}
-                                        alt=""
-                                        className="h-full w-full object-cover"
-                                    />
+                            {/* Title and Details Action */}
+                            <div className="flex items-start gap-3">
+                                <h1 className="min-w-0 flex-1 text-3xl leading-tight font-black tracking-tight break-words text-onSurface sm:text-4xl lg:text-5xl">
+                                    {title}
+                                </h1>
 
-                                    {/* Image Overlay */}
-                                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+                                {onEditDetails && (
+                                    <button
+                                        type="button"
+                                        onClick={onEditDetails}
+                                        aria-label="Edit setup title and description"
+                                        title="Edit setup details"
+                                        className="mt-1 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-surfaceContainer/70 text-onSurface/70 shadow-sm backdrop-blur-md transition-colors hover:border-primary/40 hover:bg-primary/10 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:h-10 sm:w-10"
+                                    >
+                                        <FiEdit2 className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />
+                                    </button>
+                                )}
+                            </div>
 
-                                    {/* Vehicle Label */}
-                                    <div className="absolute right-4 bottom-3 left-4">
-                                        <p className="text-[10px] font-bold tracking-[0.2em] text-white/60 uppercase">
-                                            Selected Vehicle
-                                        </p>
+                            {/* Description Preview */}
+                            {description?.trim() && (
+                                <div className="mt-4 max-w-3xl">
+                                    <p className="line-clamp-2 text-sm leading-relaxed whitespace-pre-line text-onSurface/70 sm:text-base">
+                                        {description}
+                                    </p>
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            setIsDescriptionOpen(true)
+                                        }
+                                        className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-primary transition-colors hover:text-primary/80 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                                    >
+                                        Read full description
+                                        <FiArrowUpRight className="h-3.5 w-3.5" />
+                                    </button>
+                                </div>
+                            )}
 
-                                        <p className="mt-1 truncate text-sm font-bold text-white">
-                                            {vehicleName}
-                                        </p>
+                            {/* Metadata */}
+                            <div className="mt-6 flex flex-wrap items-center gap-2">
+                                {/* Location */}
+                                {location && (
+                                    <div className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-surfaceContainer/75 px-3 py-2 text-xs font-medium text-onSurface backdrop-blur-md">
+                                        <FiMapPin className="text-primary" />
+                                        {location.name}
+                                    </div>
+                                )}
+
+                                {/* Surface Condition */}
+                                <div className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-surfaceContainer/75 px-3 py-2 text-xs font-medium text-onSurface backdrop-blur-md">
+                                    {
+                                        SURFACE_CONDITIONS_MAP[surfaceCondition]
+                                            ?.icon
+                                    }
+                                    <span className="capitalize">
+                                        {SURFACE_CONDITIONS_MAP[
+                                            surfaceCondition
+                                        ]?.text || surfaceCondition}
+                                    </span>
+                                </div>
+
+                                {/* Game Version */}
+                                {metadata?.gameVersion && (
+                                    <div className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-surfaceContainer/75 px-3 py-2 text-xs font-medium text-onSurface backdrop-blur-md">
+                                        <FiTag className="text-tertiary" />
+                                        {metadata.gameVersion}
+                                    </div>
+                                )}
+
+                                {/* Author */}
+                                {metadata?.author && (
+                                    <div className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-surfaceContainer/75 px-3 py-2 text-xs font-medium text-onSurface backdrop-blur-md">
+                                        <FiUser className="text-primary" />
+                                        {metadata.author}
+                                    </div>
+                                )}
+
+                                {/* Creation Date */}
+                                {formattedCreatedAt && (
+                                    <div className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-surfaceContainer/75 px-3 py-2 text-xs font-medium text-onSurface backdrop-blur-md">
+                                        <FiCalendar className="text-secondary" />
+                                        <time dateTime={metadata?.createdAt}>
+                                            {formattedCreatedAt}
+                                        </time>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+
+                        {/* Vehicle Image */}
+                        {vehicle?.imgPath && (
+                            <div className="relative ml-auto w-full max-w-[360px] lg:max-w-none">
+                                {/* Image Glow */}
+                                <div className="ambient-pulse pointer-events-none absolute -inset-5 rounded-3xl bg-primary/15 blur-2xl" />
+
+                                {/* Image Container */}
+                                <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-surfaceContainer/70 p-1.5 shadow-2xl backdrop-blur-md">
+                                    <div className="relative h-36 overflow-hidden rounded-xl sm:h-40">
+                                        <img
+                                            src={vehicle.imgPath}
+                                            alt=""
+                                            className="h-full w-full object-cover"
+                                        />
+
+                                        {/* Image Overlay */}
+                                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+
+                                        {/* Vehicle Label */}
+                                        <div className="absolute right-4 bottom-3 left-4">
+                                            <p className="text-[10px] font-bold tracking-[0.2em] text-white/60 uppercase">
+                                                Selected Vehicle
+                                            </p>
+
+                                            <p className="mt-1 truncate text-sm font-bold text-white">
+                                                {vehicleName}
+                                            </p>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                    )}
+                        )}
+                    </div>
                 </div>
-            </div>
-        </header>
+            </header>
+
+            {/* Full Description Modal */}
+            <SetupDescriptionModal
+                title={title}
+                description={description}
+                isOpen={isDescriptionOpen}
+                onClose={() => setIsDescriptionOpen(false)}
+            />
+        </>
     );
 }

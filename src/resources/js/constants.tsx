@@ -157,3 +157,6 @@ export const SETUP_DEFINITION_GROUP_ORDER = [
     'Brakes',
     'Other',
 ];
+
+export const SETUP_TITLE_MAX_LENGTH = 80;
+export const SETUP_DESCRIPTION_MAX_LENGTH = 500;

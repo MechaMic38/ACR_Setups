@@ -16,6 +16,8 @@ use MongoDB\Laravel\Eloquent\Model;
  * Eloquent model for setups.
  *
  * @property string $id The unique identifier for the setup.
+ * @property string $title The title assigned to the setup by the user that created it.
+ * @property string $description The description assigned to the setup by the user that created it.
  * @property string $surface_condition The condition of the surface.
  * @property string $location_id The ID of the location associated with the setup.
  * @property string $vehicle_id The ID of the vehicle associated with the setup.
@@ -27,6 +29,8 @@ use MongoDB\Laravel\Eloquent\Model;
  */
 #[Table(name: 'setups')]
 #[Fillable([
+    'title',
+    'description',
     'surface_condition',
     'needs_revision',
     'location_id',
