@@ -97,7 +97,7 @@ export default function AdminLayout({ children }: PropsWithChildren) {
             {/* Mobile sidebar overlay */}
             {mobileSidebarOpen && (
                 <div
-                    className="bg-opacity-50 fixed inset-0 z-40 bg-black lg:hidden"
+                    className="fixed inset-0 z-40 bg-black/50 lg:hidden"
                     onClick={() => setMobileSidebarOpen(false)}
                 />
             )}

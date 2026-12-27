@@ -67,6 +67,7 @@ export interface SetupHeroProps {
     backLabel?: string;
     metadata?: SetupMetadata;
     permissions?: { update: boolean; delete: boolean };
+    userHref?: string;
     editHref?: string;
     reviseHref?: string;
     isLoading?: boolean;
@@ -91,6 +92,7 @@ export default function SetupHero({
     backLabel,
     metadata,
     permissions,
+    userHref,
     editHref,
     reviseHref,
     isLoading,
@@ -274,15 +276,17 @@ export default function SetupHero({
                                 </h1>
 
                                 {onEditDetails && (
-                                    <button
+                                    <Button
                                         type="button"
+                                        variant="primary"
+                                        appearance="surfaceLit"
                                         onClick={onEditDetails}
                                         aria-label="Edit setup title and description"
-                                        title="Edit setup details"
-                                        className="mt-1 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-surfaceContainer/70 text-onSurface/70 shadow-sm backdrop-blur-md transition-colors hover:border-primary/40 hover:bg-primary/10 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:h-10 sm:w-10"
+                                        title="Edit setup title and description"
+                                        className="mt-1 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-surfaceContainer/70 p-0 text-onSurface/70 shadow-sm backdrop-blur-md transition-colors hover:border-primary/40 hover:bg-primary/10 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:h-10 sm:w-10"
                                     >
-                                        <FiEdit2 className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />
-                                    </button>
+                                        <FiEdit2 />
+                                    </Button>
                                 )}
                             </div>
 
@@ -297,7 +301,7 @@ export default function SetupHero({
                                         onClick={() =>
                                             setIsDescriptionOpen(true)
                                         }
-                                        className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-primary transition-colors hover:text-primary/80 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                                        className="mt-2 inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-primary transition-colors hover:text-primary/80 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                                     >
                                         Read full description
                                         <FiArrowUpRight className="h-3.5 w-3.5" />
@@ -338,10 +342,13 @@ export default function SetupHero({
 
                                 {/* Author */}
                                 {metadata?.author && (
-                                    <div className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-surfaceContainer/75 px-3 py-2 text-xs font-medium text-onSurface backdrop-blur-md">
+                                    <Link
+                                        href={userHref}
+                                        className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-surfaceContainer/75 px-3 py-2 text-xs font-medium text-onSurface backdrop-blur-md"
+                                    >
                                         <FiUser className="text-primary" />
                                         {metadata.author}
-                                    </div>
+                                    </Link>
                                 )}
 
                                 {/* Creation Date */}

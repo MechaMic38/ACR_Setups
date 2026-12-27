@@ -91,7 +91,7 @@ export default function TireConfiguration({
                     <div className="absolute top-1/2 left-1/2 h-80 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/5 blur-[100px]" />
                 </div>
 
-                <div className="relative grid grid-cols-2 gap-y-4 lg:grid-cols-[minmax(0,1fr)_220px_minmax(0,1fr)] lg:grid-rows-[1fr_1fr]">
+                <div className="relative grid grid-cols-2 gap-y-4 lg:grid-cols-[minmax(0,1fr)_150px_minmax(0,1fr)] lg:grid-rows-[1fr_1fr]">
                     {/* Vehicle Diagram */}
                     <div className="col-span-2 flex items-center justify-center lg:col-span-1 lg:col-start-2 lg:row-span-2 lg:row-start-1">
                         <VehicleDiagram

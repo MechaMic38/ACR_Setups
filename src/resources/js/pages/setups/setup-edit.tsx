@@ -6,6 +6,7 @@ import type { SettingValue, TirePosition } from '@/types';
 
 import * as webProfileSetupRoutes from '@/routes/profile/setups';
 import * as webSetupRoutes from '@/routes/setups';
+import * as webUserSetupRoutes from '@/routes/users/setups';
 
 import * as apiSetupRoutes from '@/routes/api/setups';
 
@@ -231,7 +232,8 @@ export default function SetupEdit({ setup_id }: SetupEditProps) {
                     }
                     needsRevision={setup?.needsRevision ?? false}
                     mode="edit"
-                    title="Edit setup"
+                    title={setup?.title ?? 'Edit Setup'}
+                    description={setup?.description ?? ''}
                     readOnly={false}
                     metadata={{
                         author: setup?.user.username,
@@ -240,6 +242,11 @@ export default function SetupEdit({ setup_id }: SetupEditProps) {
                     }}
                     permissions={setup?.permissions}
                     backLabel="Back to setup"
+                    userHref={
+                        setup?.user
+                            ? webUserSetupRoutes.index.url(setup?.user.id)
+                            : undefined
+                    }
                     backHref={
                         setup ? webSetupRoutes.show.url(setup.id) : undefined
                     }

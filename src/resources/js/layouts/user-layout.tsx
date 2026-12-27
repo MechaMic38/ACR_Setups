@@ -81,7 +81,7 @@ export default function UserLayout({
             {/* Mobile sidebar overlay */}
             {mobileMenuOpen && (
                 <div
-                    className="bg-opacity-50 fixed inset-0 z-40 bg-black lg:hidden"
+                    className="fixed inset-0 z-40 bg-black/50 lg:hidden"
                     onClick={() => setMobileMenuOpen(false)}
                 />
             )}

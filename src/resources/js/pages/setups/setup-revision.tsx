@@ -11,6 +11,7 @@ import type {
 import type { SetupRevisionAnalysis } from '@/types/setup-revision';
 
 import * as webSetupRoutes from '@/routes/setups';
+import * as webUserSetupRoutes from '@/routes/users/setups';
 import * as webVehicleRoutes from '@/routes/vehicles';
 
 import * as apiDefinitionRoutes from '@/routes/api/setup-definitions';
@@ -363,7 +364,8 @@ export default function SetupRevisionPage({
                     surfaceCondition={setup?.surfaceCondition ?? ''}
                     needsRevision={setup?.needsRevision ?? false}
                     mode="revision"
-                    title="Revise setup"
+                    title={setup?.title ?? 'Revise Setup'}
+                    description={setup?.description ?? ''}
                     readOnly={false}
                     metadata={{
                         author: setup?.user.username,
@@ -372,6 +374,11 @@ export default function SetupRevisionPage({
                     }}
                     permissions={setup?.permissions}
                     backLabel="Back to setup"
+                    userHref={
+                        setup?.user
+                            ? webUserSetupRoutes.index.url(setup?.user.id)
+                            : undefined
+                    }
                     backHref={
                         setup ? webSetupRoutes.show.url(setup.id) : undefined
                     }

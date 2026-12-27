@@ -5,6 +5,7 @@ import { Head, Link, router } from '@inertiajs/react';
 import * as webProfileSetupsRoutes from '@/routes/profile/setups';
 import * as webSetupEditRoutes from '@/routes/setups/edit';
 import * as webSetupRevisionRoutes from '@/routes/setups/revise';
+import * as webUserSetupRoutes from '@/routes/users/setups';
 import * as webVehicleRoutes from '@/routes/vehicles';
 
 import type { SetupConfigurationFormData } from '@/lib/setup-configuration';
@@ -15,6 +16,7 @@ import useSetupData from '@/hooks/use-setup-data';
 import SetupEditorLayout from '@/layouts/setup-editor-layout';
 
 import SetupDeleteModal from '@/components/modals/setup/setup-delete-modal';
+import { SetupDetailsModal } from '@/components/modals/setup/setup-details-modal';
 import SuccessModal from '@/components/modals/success-modal';
 import SetupEditor from '@/components/setup/setup-editor';
 import SetupHero from '@/components/ui/heroes/setup-hero';
@@ -67,6 +69,7 @@ export default function SetupShow({ setup_id }: SetupShowProps) {
     } = useAxiosForm<unknown>([]);
 
     const [showSuccessModal, setShowSuccessModal] = useState(false);
+    const [showDetailsModal, setShowDetailsModal] = useState(false);
     const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
     const onDeleteSetup = () => {
@@ -122,6 +125,11 @@ export default function SetupShow({ setup_id }: SetupShowProps) {
                         gameVersion: gameVersion,
                     }}
                     permissions={setup?.permissions}
+                    userHref={
+                        setup?.user
+                            ? webUserSetupRoutes.index.url(setup?.user.id)
+                            : undefined
+                    }
                     editHref={
                         setup?.permissions.update
                             ? webSetupEditRoutes.configuration.url(setup.id)
@@ -135,6 +143,7 @@ export default function SetupShow({ setup_id }: SetupShowProps) {
                     isLoading={isLoading}
                     isDeleting={isDeleting}
                     onDelete={onDeleteSetup}
+                    onEditDetails={() => setShowDetailsModal(true)}
                 />
 
                 <SetupEditor
@@ -153,6 +162,14 @@ export default function SetupShow({ setup_id }: SetupShowProps) {
                     }
                     isLoading={isLoading}
                     actionError={deleteError || null}
+                />
+
+                <SetupDetailsModal
+                    isOpen={showDetailsModal}
+                    title={setup?.title || ''}
+                    description={setup?.description || ''}
+                    onClose={() => setShowDetailsModal(false)}
+                    onSave={() => {}}
                 />
 
                 {/* Delete Setup Modal */}

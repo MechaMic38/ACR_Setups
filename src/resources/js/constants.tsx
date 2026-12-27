@@ -158,5 +158,5 @@ export const SETUP_DEFINITION_GROUP_ORDER = [
     'Other',
 ];
 
-export const SETUP_TITLE_MAX_LENGTH = 80;
-export const SETUP_DESCRIPTION_MAX_LENGTH = 500;
+export const SETUP_TITLE_MAX_LENGTH = 50;
+export const SETUP_DESCRIPTION_MAX_LENGTH = 1000;
