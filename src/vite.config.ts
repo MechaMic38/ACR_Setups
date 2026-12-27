@@ -5,65 +5,68 @@ import tailwindcss from '@tailwindcss/vite';
 import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 import laravel from 'laravel-vite-plugin';
 import { bunny } from 'laravel-vite-plugin/fonts';
-import { defineConfig, lazyPlugins } from 'vite-plus';
+import { defineConfig, lazyPlugins, loadEnv } from 'vite-plus';
 
-export default defineConfig({
-    plugins: lazyPlugins(() => [
-        laravel({
-            input: ['resources/css/app.css', 'resources/js/app.tsx'],
-            refresh: true,
-            fonts: [
-                bunny('Instrument Sans', {
-                    weights: [400, 500, 600],
-                }),
+export default defineConfig(({ mode }) => {
+    const env = loadEnv(mode, process.cwd(), 'VITE_');
+
+    return {
+        plugins: lazyPlugins(() => [
+            laravel({
+                input: ['resources/css/app.css', 'resources/js/app.tsx'],
+                refresh: true,
+                fonts: [
+                    bunny('Instrument Sans', {
+                        weights: [400, 500, 600],
+                    }),
+                ],
+            }),
+            inertia(),
+            react(),
+            babel({
+                presets: [reactCompilerPreset()],
+            }),
+            tailwindcss(),
+            wayfinder({
+                formVariants: true,
+            }),
+        ]),
+        server: {
+            host: '0.0.0.0',
+            port: 5173,
+            strictPort: true,
+            hmr: {
+                host: env.VITE_HMR_HOST || 'localhost',
+            },
+            watch: {
+                ignored: [
+                    '**/.agents/**',
+                    '**/.claude/**',
+                    '**/.cursor/**',
+                    '**/.junie/**',
+                    '**/vendor/**',
+                    '**/storage/**',
+                ],
+            },
+        },
+        lint: {
+            ignorePatterns: [
+                'vendor/**',
+                'node_modules/**',
+                'public/**',
+                'bootstrap/ssr/**',
+                'tailwind.config.js',
+                'resources/js/actions/**',
+                'resources/js/components/ui/*',
+                'resources/js/routes/**',
+                'resources/js/wayfinder/**',
             ],
-        }),
-        inertia(),
-        react(),
-        babel({
-            presets: [reactCompilerPreset()],
-        }),
-        tailwindcss(),
-        wayfinder({
-            formVariants: true,
-        }),
-    ]),
-    server: {
-        // host: '0.0.0.0',
-        // port: 5173,
-        // strictPort: true,
-        hmr: {
-            host: 'localhost',
+            options: {
+                denyWarnings: true,
+                typeAware: true,
+            },
         },
-        watch: {
-            ignored: [
-                '**/.agents/**',
-                '**/.claude/**',
-                '**/.cursor/**',
-                '**/.junie/**',
-                '**/vendor/**',
-                '**/storage/**',
-            ],
-        },
-    },
-    lint: {
-        ignorePatterns: [
-            'vendor/**',
-            'node_modules/**',
-            'public/**',
-            'bootstrap/ssr/**',
-            'tailwind.config.js',
-            'resources/js/actions/**',
-            'resources/js/components/ui/*',
-            'resources/js/routes/**',
-            'resources/js/wayfinder/**',
-        ],
-        options: {
-            denyWarnings: true,
-            typeAware: true,
-        },
-    },
-    /* fmt: {
+        /* fmt: {
         printWidth: 80,
         tabWidth: 4,
         singleQuote: true,
@@ -81,4 +84,5 @@ export default defineConfig({
             stylesheet: 'resources/css/app.css',
         },
     }, */
+    };
 });

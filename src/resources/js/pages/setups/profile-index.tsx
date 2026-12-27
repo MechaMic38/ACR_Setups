@@ -28,10 +28,10 @@ import ActiveFilters, {
     ActiveFilter,
 } from '@/components/ui/filters/active-filters';
 import FilterPanel from '@/components/ui/filters/filter-panel';
+import SetupsProfileHero from '@/components/ui/heroes/setups-profile-hero';
 import LocationListbox from '@/components/ui/listboxes/location-list-box';
 import SurfaceConditionListbox from '@/components/ui/listboxes/surface-condition-list-box';
 import VehicleListbox from '@/components/ui/listboxes/vehicle-list-box';
-import SetupsProfileHero from '@/components/ui/heroes/setups-profile-hero';
 
 type SetupView = 'visible' | 'revision';
 
@@ -101,9 +101,9 @@ export default function ProfileSetupIndex({
     const [locations, setLocations] = useState<Location[]>([]);
 
     // Filter states
-    const [searchQuery, setSearchQuery] = useState('');
     const [filters, setFilters] = useState({
         page: page || 1,
+        title: '',
         vehicle_id: vehicle_id || '',
         location_id: location_id || '',
         surface_condition: null as string | null,
@@ -181,6 +181,7 @@ export default function ProfileSetupIndex({
     const fetchSetups = () => {
         const params: any = { needs_revision: false };
         if (filters.page) params['page'] = filters.page;
+        if (filters.title) params['title'] = filters.title;
         if (filters.vehicle_id) params['vehicle_id'] = filters.vehicle_id;
         if (filters.location_id) params['location_id'] = filters.location_id;
         if (filters.surface_condition)
@@ -223,6 +224,13 @@ export default function ProfileSetupIndex({
             case 'page':
                 setFilters((prev) => ({ ...prev, page: parseInt(value) }));
                 break;
+            case 'title':
+                setFilters((prev) => ({
+                    ...prev,
+                    title: value,
+                    page: 1,
+                }));
+                break;
             case 'vehicle_id':
                 setFilters((prev) => ({ ...prev, vehicle_id: value, page: 1 }));
                 break;
@@ -244,18 +252,18 @@ export default function ProfileSetupIndex({
     const clearFilters = () => {
         setFilters({
             page: 1,
+            title: '',
             vehicle_id: '',
             location_id: '',
             surface_condition: null,
         });
-        setSearchQuery('');
     };
 
     const hasActiveFilters = Boolean(
         filters.vehicle_id ||
         filters.location_id ||
         filters.surface_condition ||
-        searchQuery,
+        filters.title,
     );
 
     /**
@@ -403,9 +411,11 @@ export default function ProfileSetupIndex({
                         <>
                             {/* Search and Filter Bar */}
                             <FilterPanel
-                                searchQuery={searchQuery}
+                                searchQuery={filters.title}
                                 searchPlaceholder="Search setups by name..."
-                                onSearchChange={setSearchQuery}
+                                onSearchChange={(value) =>
+                                    onFilterChange('title', value)
+                                }
                                 isOpen={isFiltersOpen}
                                 onToggle={() =>
                                     setIsFiltersOpen((prev) => !prev)
@@ -491,11 +501,13 @@ export default function ProfileSetupIndex({
                                 onClear={clearFilters}
                             >
                                 {/* Search */}
-                                {searchQuery && (
+                                {filters.title && (
                                     <ActiveFilter
                                         label="Search"
-                                        value={searchQuery}
-                                        onRemove={() => setSearchQuery('')}
+                                        value={filters.title}
+                                        onRemove={() =>
+                                            onFilterChange('title', '')
+                                        }
                                     />
                                 )}
 

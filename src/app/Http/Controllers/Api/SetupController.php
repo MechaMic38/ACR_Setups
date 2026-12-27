@@ -36,6 +36,15 @@ class SetupController extends Controller
             ->when($request->vehicle_id, function ($query, $vehicleId) {
                 $query->where('vehicle_id', $vehicleId);
             })
+            // Filter by surface condition (exact match)
+            ->when($request->surface_condition, function ($query, $surfaceCondition) {
+                $query->where('surface_condition', $surfaceCondition);
+            })
+            // Filter by title
+            ->when($request->title, function ($query, $title) {
+                $query->whereLike('title', "%{$title}%");
+            })
+            ->latest()
             ->paginate($perPage);
 
         return SetupResource::collection($setups);
@@ -57,20 +66,28 @@ class SetupController extends Controller
                 'vehicle.category',
                 'vehicle.manufacturer',
             ])
+            // Filter by needs_revision (exact match)
             ->when($request->has('needs_revision'), function ($query) use ($request) {
                 $query->where(
                     'needs_revision',
                     $request->boolean('needs_revision')
                 );
             })
+            // Filter by location_id (exact match)
             ->when($request->location_id, function ($query, $locationId) {
                 $query->where('location_id', $locationId);
             })
+            // Filter by vehicle_id (exact match)
             ->when($request->vehicle_id, function ($query, $vehicleId) {
                 $query->where('vehicle_id', $vehicleId);
             })
+            // Filter by surface_condition (exact match)
             ->when($request->surface_condition, function ($query, $surfaceCondition) {
                 $query->where('surface_condition', $surfaceCondition);
+            })
+            // Filter by title
+            ->when($request->title, function ($query, $title) {
+                $query->whereLike('title', "%{$title}%");
             })
             ->latest()
             ->paginate($perPage);

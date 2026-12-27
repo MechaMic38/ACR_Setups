@@ -4,6 +4,6 @@ export default function ApplicationLogo(
     props: SVGAttributes<HTMLImageElement>,
 ) {
     return (
-        <img src="/images/logo_white.avif" alt="EAS WRC24 Logo" {...props} />
+        <img src="/images/logo.png" alt="EAS WRC24 Logo" {...props} />
     );
 }

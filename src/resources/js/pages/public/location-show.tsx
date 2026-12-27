@@ -26,9 +26,9 @@ import ActiveFilters, {
     ActiveFilter,
 } from '@/components/ui/filters/active-filters';
 import FilterPanel from '@/components/ui/filters/filter-panel';
+import LocationHero from '@/components/ui/heroes/location-hero';
 import SurfaceConditionListbox from '@/components/ui/listboxes/surface-condition-list-box';
 import VehicleListbox from '@/components/ui/listboxes/vehicle-list-box';
-import LocationHero from '@/components/ui/heroes/location-hero';
 
 interface LocationShowProps {
     location: Location;
@@ -62,10 +62,10 @@ export default function LocationShow({
         },
     });
     const [vehicles, setVehicles] = useState<Vehicle[]>([]);
-    const [searchQuery, setSearchQuery] = useState('');
 
     const [filters, setFilters] = useState({
         page: page || 1,
+        title: '',
         vehicle_id: vehicle_id || '',
         surface_condition: null as string | null,
     });
@@ -128,6 +128,7 @@ export default function LocationShow({
         const params: any = { location_id: location.id };
 
         if (filters.page) params['page'] = filters.page;
+        if (filters.title) params['title'] = filters.title;
         if (filters.vehicle_id) params['vehicle_id'] = filters.vehicle_id;
         if (filters.surface_condition)
             params['surface_condition'] = filters.surface_condition;
@@ -150,6 +151,13 @@ export default function LocationShow({
             case 'page':
                 setFilters((prev) => ({ ...prev, page: parseInt(value) }));
                 break;
+            case 'title':
+                setFilters((prev) => ({
+                    ...prev,
+                    title: value,
+                    page: 1,
+                }));
+                break;
             case 'vehicle_id':
                 setFilters((prev) => ({
                     ...prev,
@@ -168,10 +176,10 @@ export default function LocationShow({
     const clearFilters = () => {
         setFilters({
             page: 1,
+            title: '',
             vehicle_id: '',
             surface_condition: null,
         });
-        setSearchQuery('');
     };
 
     /**
@@ -190,7 +198,7 @@ export default function LocationShow({
     };
 
     const hasActiveFilters = Boolean(
-        filters.vehicle_id || filters.surface_condition || searchQuery,
+        filters.vehicle_id || filters.surface_condition || filters.title,
     );
 
     const selectedVehicle = vehicles.find(
@@ -209,9 +217,11 @@ export default function LocationShow({
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     {/* Search and Filter Bar */}
                     <FilterPanel
-                        searchQuery={searchQuery}
+                        searchQuery={filters.title}
                         searchPlaceholder="Search setups by name..."
-                        onSearchChange={setSearchQuery}
+                        onSearchChange={(value) =>
+                            onFilterChange('title', value)
+                        }
                         isOpen={isFiltersOpen}
                         onToggle={() => setIsFiltersOpen((prev) => !prev)}
                         hasActiveFilters={hasActiveFilters}
@@ -263,11 +273,11 @@ export default function LocationShow({
                         onClear={clearFilters}
                     >
                         {/* Search */}
-                        {searchQuery && (
+                        {filters.title && (
                             <ActiveFilter
                                 label="Search"
-                                value={searchQuery}
-                                onRemove={() => setSearchQuery('')}
+                                value={filters.title}
+                                onRemove={() => onFilterChange('title', '')}
                             />
                         )}
 

@@ -62,12 +62,14 @@ export default function VehicleShow({
         },
     });
     const [locations, setLocations] = useState<Location[]>([]);
-    const [searchQuery, setSearchQuery] = useState('');
+
     const [filters, setFilters] = useState({
         page: page || 1,
+        title: '',
         location_id: location_id || '',
         surface_condition: null as string | null,
     });
+
     const [isFiltersOpen, setIsFiltersOpen] = useState(false);
 
     const [isInitialLoading, setIsInitialLoading] = useState(true);
@@ -127,6 +129,7 @@ export default function VehicleShow({
         const params: any = { vehicle_id: vehicle.id };
 
         if (filters.page) params['page'] = filters.page;
+        if (filters.title) params['title'] = filters.title;
         if (filters.location_id) params['location_id'] = filters.location_id;
         if (filters.surface_condition)
             params['surface_condition'] = filters.surface_condition;
@@ -149,6 +152,13 @@ export default function VehicleShow({
             case 'page':
                 setFilters((prev) => ({ ...prev, page: parseInt(value) }));
                 break;
+            case 'title':
+                setFilters((prev) => ({
+                    ...prev,
+                    title: value,
+                    page: 1,
+                }));
+                break;
             case 'location_id':
                 setFilters((prev) => ({
                     ...prev,
@@ -167,10 +177,10 @@ export default function VehicleShow({
     const clearFilters = () => {
         setFilters({
             page: 1,
+            title: '',
             location_id: '',
             surface_condition: null,
         });
-        setSearchQuery('');
     };
 
     /**
@@ -189,7 +199,7 @@ export default function VehicleShow({
     };
 
     const hasActiveFilters = Boolean(
-        filters.location_id || filters.surface_condition || searchQuery,
+        filters.location_id || filters.surface_condition || filters.title,
     );
 
     const selectedLocation = locations.find(
@@ -208,9 +218,11 @@ export default function VehicleShow({
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     {/* Search and Filter Bar */}
                     <FilterPanel
-                        searchQuery={searchQuery}
+                        searchQuery={filters.title}
                         searchPlaceholder="Search setups by name..."
-                        onSearchChange={setSearchQuery}
+                        onSearchChange={(value) =>
+                            onFilterChange('title', value)
+                        }
                         isOpen={isFiltersOpen}
                         onToggle={() => setIsFiltersOpen((prev) => !prev)}
                         hasActiveFilters={hasActiveFilters}
@@ -262,11 +274,11 @@ export default function VehicleShow({
                         onClear={clearFilters}
                     >
                         {/* Search */}
-                        {searchQuery && (
+                        {filters.title && (
                             <ActiveFilter
                                 label="Search"
-                                value={searchQuery}
-                                onRemove={() => setSearchQuery('')}
+                                value={filters.title}
+                                onRemove={() => onFilterChange('title', '')}
                             />
                         )}
 

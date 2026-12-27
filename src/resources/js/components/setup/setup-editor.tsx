@@ -58,9 +58,11 @@ interface SetupEditorProps {
 
 function LoadingWorkspace() {
     return (
-        <div className="grid grid-cols-[minmax(0,1.65fr)_minmax(320px,0.85fr)] gap-5">
-            <div className="space-y-5 rounded-2xl border border-surfaceContainerHigh bg-surfaceContainer/45 p-5">
+        <div className="grid grid-cols-1 gap-5 min-[1600px]:grid-cols-[minmax(0,1.65fr)_minmax(320px,0.85fr)] min-[1600px]:items-start">
+            {/* Setup Editor Skeleton */}
+            <div className="order-2 space-y-5 rounded-2xl border border-surfaceContainerHigh bg-surfaceContainer/45 p-5 min-[1600px]:order-1">
                 <div className="h-8 w-1/3 animate-pulse rounded bg-surfaceContainerHigh" />
+
                 {[0, 1, 2].map((item) => (
                     <div
                         key={item}
@@ -68,7 +70,15 @@ function LoadingWorkspace() {
                     />
                 ))}
             </div>
-            <div className="h-[32rem] animate-pulse rounded-2xl border border-surfaceContainerHigh bg-surfaceContainer/45" />
+
+            {/* Supporting Panels Skeleton */}
+            <div className="order-1 grid min-w-0 grid-cols-1 gap-5 min-[1300px]:grid-cols-[minmax(0,1.35fr)_minmax(320px,0.85fr)] min-[1600px]:order-2 min-[1600px]:grid-cols-1">
+                {/* Tires */}
+                <div className="h-[32rem] animate-pulse rounded-2xl border border-surfaceContainerHigh bg-surfaceContainer/45" />
+
+                {/* Settings Inspector */}
+                <div className="hidden h-80 animate-pulse rounded-2xl border border-surfaceContainerHigh bg-surfaceContainer/45 min-[768px]:block" />
+            </div>
         </div>
     );
 }
@@ -301,7 +311,7 @@ export default function SetupEditor({
                                                 isActive ? 'page' : undefined
                                             }
                                             aria-label={`${SETUP_DEFINITION_GROUPS[group.key]?.text || group.name}${getGroupRevisionIssueCount(group, revisionAnalysis) > 0 ? `, ${getGroupRevisionIssueCount(group, revisionAnalysis)} settings to review` : ''}`}
-                                            className={`flex shrink-0 items-center rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors ${
+                                            className={`flex shrink-0 cursor-pointer items-center rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors ${
                                                 isActive
                                                     ? 'bg-primary text-surfaceContainer shadow-sm'
                                                     : 'text-onSurface/65 hover:bg-surface hover:text-onSurface'
@@ -349,7 +359,7 @@ export default function SetupEditor({
                                                 (enabled) => !enabled,
                                             )
                                         }
-                                        className={`inline-flex shrink-0 items-center justify-center self-stretch rounded-xl border px-3 transition focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surfaceContainer focus-visible:outline-none ${
+                                        className={`inline-flex shrink-0 cursor-pointer items-center justify-center self-stretch rounded-xl border px-3 transition focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surfaceContainer focus-visible:outline-none ${
                                             symmetryEnabled
                                                 ? 'border-primary/50 bg-primary/15 text-primary hover:bg-primary/20'
                                                 : 'border-surfaceContainerHigh bg-surfaceContainer/55 text-outline hover:border-primary/40 hover:text-primary'
