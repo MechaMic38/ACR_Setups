@@ -6,6 +6,8 @@ import {
     DialogDescription,
     DialogPanel,
     DialogTitle,
+    Field,
+    Label,
     Transition,
     TransitionChild,
 } from '@headlessui/react';
@@ -16,6 +18,11 @@ import {
     SETUP_TITLE_MAX_LENGTH,
 } from '@/constants';
 
+import InputError from '@/components/form/input-error';
+import TextInput from '@/components/form/text-input';
+import TextArea from '@/components/form/textarea';
+import Button from '@/components/ui/button';
+
 export interface SetupDetails {
     title: string;
     description: string;
@@ -23,12 +30,16 @@ export interface SetupDetails {
 
 export interface SetupDetailsModalProps extends SetupDetails {
     isOpen: boolean;
+    isSaving?: boolean;
+    errors?: Record<string, string>;
     onClose: () => void;
     onSave: (details: SetupDetails) => void;
 }
 
 export function SetupDetailsModal({
     isOpen,
+    isSaving,
+    errors,
     title,
     description,
     onClose,
@@ -36,7 +47,6 @@ export function SetupDetailsModal({
 }: SetupDetailsModalProps) {
     const [draftTitle, setDraftTitle] = useState(title);
     const [draftDescription, setDraftDescription] = useState(description);
-    const [titleError, setTitleError] = useState<string | null>(null);
 
     // Start each editing session from the latest values held by the page.
     useEffect(() => {
@@ -44,21 +54,13 @@ export function SetupDetailsModal({
 
         setDraftTitle(title);
         setDraftDescription(description);
-        setTitleError(null);
     }, [isOpen, title, description]);
 
     const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
 
-        const normalizedTitle = draftTitle.trim();
-
-        if (!normalizedTitle) {
-            setTitleError('Please provide a title for your setup.');
-            return;
-        }
-
         onSave({
-            title: normalizedTitle,
+            title: draftTitle.trim(),
             description: draftDescription.trim(),
         });
     };
@@ -107,24 +109,21 @@ export function SetupDetailsModal({
                                             type="button"
                                             onClick={onClose}
                                             aria-label="Close setup details"
-                                            className="shrink-0 rounded-lg p-2 text-onSurface/55 transition-colors hover:bg-surfaceContainerHigh hover:text-onSurface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                                            className="shrink-0 cursor-pointer rounded-lg p-2 text-onSurface/55 transition-colors hover:bg-surfaceContainerHigh hover:text-onSurface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                                         >
                                             <FiX className="h-5 w-5" />
                                         </button>
                                     </div>
 
                                     <div className="space-y-5 px-5 py-6 sm:px-7">
-                                        <div>
+                                        <Field>
                                             <div className="mb-2 flex items-center justify-between gap-3">
-                                                <label
-                                                    htmlFor="setup-title"
-                                                    className="text-sm font-semibold text-onSurface"
-                                                >
+                                                <Label className="text-sm font-semibold text-onSurface">
                                                     Title{' '}
                                                     <span className="text-error">
                                                         *
                                                     </span>
-                                                </label>
+                                                </Label>
                                                 <span
                                                     className={`text-xs tabular-nums ${draftTitle.length > SETUP_TITLE_MAX_LENGTH - 10 ? 'text-warning' : 'text-onSurface/45'}`}
                                                 >
@@ -133,60 +132,34 @@ export function SetupDetailsModal({
                                                 </span>
                                             </div>
 
-                                            <input
-                                                id="setup-title"
+                                            <TextInput
                                                 type="text"
+                                                name="title"
+                                                placeholder="Give your setup a descriptive name"
+                                                required
                                                 value={draftTitle}
-                                                maxLength={
-                                                    SETUP_TITLE_MAX_LENGTH
-                                                }
-                                                autoComplete="off"
                                                 onChange={(event) => {
                                                     setDraftTitle(
                                                         event.target.value,
                                                     );
-                                                    if (titleError)
-                                                        setTitleError(null);
                                                 }}
-                                                aria-invalid={Boolean(
-                                                    titleError,
-                                                )}
-                                                aria-describedby={
-                                                    titleError
-                                                        ? 'setup-title-error'
-                                                        : undefined
-                                                }
-                                                className={`w-full rounded-xl border bg-surface px-4 py-3 text-sm text-onSurface transition-colors outline-none placeholder:text-onSurface/35 focus:ring-2 focus:ring-primary/20 ${titleError ? 'border-error focus:border-error' : 'border-surfaceContainerHigh focus:border-primary'}`}
-                                                placeholder="Give your setup a descriptive name"
+                                                error={errors?.['title']}
                                             />
 
-                                            {titleError ? (
-                                                <p
-                                                    id="setup-title-error"
-                                                    className="mt-2 text-xs text-error"
-                                                >
-                                                    {titleError}
-                                                </p>
-                                            ) : (
-                                                <p className="mt-2 text-xs text-onSurface/45">
-                                                    Choose a concise name that
-                                                    makes your setup easy to
-                                                    identify.
-                                                </p>
-                                            )}
-                                        </div>
+                                            <InputError
+                                                className="text-xs"
+                                                message={errors?.['title']}
+                                            />
+                                        </Field>
 
-                                        <div>
+                                        <Field>
                                             <div className="mb-2 flex items-center justify-between gap-3">
-                                                <label
-                                                    htmlFor="setup-description"
-                                                    className="text-sm font-semibold text-onSurface"
-                                                >
+                                                <Label className="text-sm font-semibold text-onSurface">
                                                     Description{' '}
                                                     <span className="font-normal text-onSurface/45">
                                                         (optional)
                                                     </span>
-                                                </label>
+                                                </Label>
                                                 <span className="text-xs text-onSurface/45 tabular-nums">
                                                     {draftDescription.length} /{' '}
                                                     {
@@ -195,43 +168,50 @@ export function SetupDetailsModal({
                                                 </span>
                                             </div>
 
-                                            <textarea
-                                                id="setup-description"
+                                            <TextArea
+                                                name="description"
+                                                placeholder="Describe how the setup behaves, what it is optimized for, or share useful tips with other drivers..."
                                                 value={draftDescription}
-                                                maxLength={
-                                                    SETUP_DESCRIPTION_MAX_LENGTH
-                                                }
                                                 rows={5}
                                                 onChange={(event) =>
                                                     setDraftDescription(
                                                         event.target.value,
                                                     )
                                                 }
-                                                className="w-full resize-y rounded-xl border border-surfaceContainerHigh bg-surface px-4 py-3 text-sm leading-relaxed text-onSurface transition-colors outline-none placeholder:text-onSurface/35 focus:border-primary focus:ring-2 focus:ring-primary/20"
-                                                placeholder="Describe how the setup behaves, what it is optimized for, or share useful tips with other drivers..."
+                                                error={errors?.['description']}
                                             />
-                                            <p className="mt-2 text-xs text-onSurface/45">
-                                                Up to{' '}
-                                                {SETUP_DESCRIPTION_MAX_LENGTH}{' '}
-                                                characters.
-                                            </p>
-                                        </div>
+
+                                            <InputError
+                                                className="text-xs"
+                                                message={
+                                                    errors?.['description']
+                                                }
+                                            />
+                                        </Field>
                                     </div>
 
                                     <div className="flex flex-col-reverse gap-2 border-t border-surfaceContainerHigh bg-surface/40 px-5 py-4 sm:flex-row sm:justify-end sm:px-7">
-                                        <button
+                                        <Button
                                             type="button"
+                                            disabled={isSaving}
                                             onClick={onClose}
-                                            className="rounded-xl border border-surfaceContainerHigh bg-surfaceContainer px-5 py-2.5 text-sm font-semibold text-onSurface transition-colors hover:bg-surfaceContainerHigh focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                                            variant="secondary"
+                                            appearance="ghost"
+                                            size="md"
                                         >
                                             Cancel
-                                        </button>
-                                        <button
+                                        </Button>
+                                        <Button
                                             type="submit"
-                                            className="rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-onPrimary shadow-sm transition-colors hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                                            disabled={isSaving}
+                                            variant="primary"
+                                            appearance="solid"
+                                            size="md"
                                         >
-                                            Apply Details
-                                        </button>
+                                            {isSaving
+                                                ? 'Saving...'
+                                                : 'Apply Details'}
+                                        </Button>
                                     </div>
                                 </form>
                             </DialogPanel>

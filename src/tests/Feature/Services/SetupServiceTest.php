@@ -69,6 +69,30 @@ it('updates a setup and its configuration', function () {
         ->withConfiguration()
         ->create();
 
+    // Act
+    $updatedSetup = app(SetupService::class)->updateSetup(
+        $setup,
+        [
+            'needs_revision' => true,
+            'title' => 'Updated Title',
+            'description' => 'Updated Description',
+        ]
+    );
+
+    // Assert
+    $updatedSetup = $updatedSetup->fresh();
+
+    expect($updatedSetup->needs_revision)->toBeTrue()
+        ->and($updatedSetup->title)->toBe('Updated Title')
+        ->and($updatedSetup->description)->toBe('Updated Description');
+});
+
+it('updates a setup configuration', function () {
+    // Arrange
+    $setup = Setup::factory()
+        ->withConfiguration()
+        ->create();
+
     $configuration = [
         'tires' => [
             'FrontLeft' => 'UpdatedCompound',
@@ -82,17 +106,15 @@ it('updates a setup and its configuration', function () {
     ];
 
     // Act
-    $updatedSetup = app(SetupService::class)->updateSetup(
+    $updatedSetup = app(SetupService::class)->updateConfiguration(
         $setup,
-        ['needs_revision' => true],
         $configuration
     );
 
     // Assert
     $updatedSetup = $updatedSetup->fresh();
 
-    expect($updatedSetup->needs_revision)->toBeTrue()
-        ->and($updatedSetup->configuration->tires)->toBe($configuration['tires'])
+    expect($updatedSetup->configuration->tires)->toBe($configuration['tires'])
         ->and($updatedSetup->configuration->settings)->toBe($configuration['settings']);
 });
 

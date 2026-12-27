@@ -49,29 +49,41 @@ class SetupService extends Service
     }
 
     /**
-     * Updates an existing setup and its associated configuration.
+     * Updates an existing setup data.
      *
      * @param \App\Models\Setup $setup The setup instance to be updated.
      * @param array $data The new data for the setup.
-     * @param array $configuration The new configuration data for the setup.
      *
      * @return \App\Models\Setup The updated setup instance.
      */
     public function updateSetup(
         Setup $setup,
         array $data,
+    ): Setup
+    {
+        // Update the setup record
+        $setup->update($data);
+
+        return $setup;
+    }
+
+    /**
+     * Updates the configuration associated with a setup.
+     *
+     * @param \App\Models\Setup $setup The setup instance to be updated.
+     * @param array $configuration The new configuration data for the setup.
+     *
+     * @return \App\Models\Setup The updated setup instance.
+     */
+    public function updateConfiguration(
+        Setup $setup,
         array $configuration
     ): Setup
     {
-        return DB::transaction(function () use ($setup, $data, $configuration) {
-            // Update the setup record
-            $setup->update($data);
+        // Update the setup configuration record
+        $setup->configuration->update($configuration);
 
-            // Update the setup configuration record
-            $setup->configuration->update($configuration);
-
-            return $setup;
-        });
+        return $setup;
     }
 
     /**

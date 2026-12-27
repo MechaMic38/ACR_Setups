@@ -3,8 +3,11 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Setups\UpdateSetupConfigurationRequest;
 use App\Http\Resources\SetupConfigurationResource;
+use App\Http\Resources\SetupResource;
 use App\Models\Setup;
+use App\Services\SetupService;
 
 class SetupConfigurationController extends Controller
 {
@@ -18,5 +21,18 @@ class SetupConfigurationController extends Controller
         }
 
         return new SetupConfigurationResource($setup->configuration);
+    }
+
+    public function update(UpdateSetupConfigurationRequest $request, Setup $setup, SetupService $setupService)
+    {
+        $data = $request->validated();
+
+        $configuration = $data['configuration'];
+        $setup = $setupService->updateConfiguration(
+            $setup,
+            $configuration
+        );
+
+        return new SetupResource($setup);
     }
 }

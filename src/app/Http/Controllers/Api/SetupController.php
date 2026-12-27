@@ -106,12 +106,9 @@ class SetupController extends Controller
     {
         $data = $request->validated();
 
-        $configuration = $data['configuration'];
-        $data = collect($data)->except('configuration')->toArray();
         $setup = $setupService->updateSetup(
             $setup,
             $data,
-            $configuration
         );
 
         return new SetupResource($setup);

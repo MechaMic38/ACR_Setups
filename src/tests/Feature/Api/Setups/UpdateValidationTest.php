@@ -1,9 +1,8 @@
 <?php
 
-use App\Models\Location;
 use Tests\Support\SetupTestData;
 
-it('requires a complete payload when updating a setup', function () {
+it('requires a complete payload when updating a setup metadata', function () {
     $context = SetupTestData::createStoreContext();
 
     $setup = SetupTestData::createSetup(
@@ -16,12 +15,11 @@ it('requires a complete payload when updating a setup', function () {
         ->patchJson(route('api.setups.update', $setup), [])
         ->assertUnprocessable()
         ->assertJsonValidationErrors([
-            'surface_condition',
-            'configuration',
+            'title',
         ]);
 });
 
-it('rejects invalid surface conditions when updating a setup', function () {
+it('requires a complete payload when updating a setup configuration', function () {
     $context = SetupTestData::createStoreContext();
 
     $setup = SetupTestData::createSetup(
@@ -30,13 +28,12 @@ it('rejects invalid surface conditions when updating a setup', function () {
         vehicle: $context['vehicle'],
     );
 
-    $payload = SetupTestData::validStorePayload($context);
-    $payload['surface_condition'] = 'InvalidSurface';
-
     $this->actingAs($context['user'], 'sanctum')
-        ->patchJson(route('api.setups.update', $setup), $payload)
+        ->patchJson(route('api.setups.configuration.update', $setup), [])
         ->assertUnprocessable()
-        ->assertJsonValidationErrors('surface_condition');
+        ->assertJsonValidationErrors([
+            'configuration',
+        ]);
 });
 
 it('validates tires against the setup existing location', function () {
@@ -48,13 +45,13 @@ it('validates tires against the setup existing location', function () {
         vehicle: $context['vehicle'],
     );
 
-    $payload = SetupTestData::validStorePayload($context);
+    $payload = ['configuration' => SetupTestData::validConfiguration()];
 
     $payload['configuration']['tires']['FrontLeft'] =
         'UnsupportedCompound';
 
     $this->actingAs($context['user'], 'sanctum')
-        ->patchJson(route('api.setups.update', $setup), $payload)
+        ->patchJson(route('api.setups.configuration.update', $setup), $payload)
         ->assertUnprocessable()
         ->assertJsonValidationErrors('tires.FrontLeft');
 });

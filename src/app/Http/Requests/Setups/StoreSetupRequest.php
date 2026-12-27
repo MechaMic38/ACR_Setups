@@ -34,12 +34,15 @@ class StoreSetupRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'title' => ['required', 'string', 'min:1', 'max:50'],
-            'description' => ['nullable', 'string', 'max:1000'],
+            // Metadata
+            ...$this->metadataRules(),
+
             'surface_condition' => ['required', 'string', new Enum(SurfaceConditionEnum::class)],
+
             // Relationships
             'location_id' => ['required', 'string', 'exists:locations,id'],
             'vehicle_id' => ['required', 'string', 'exists:vehicles,id'],
+
             // Configuration
             ...$this->configurationRules(),
         ];

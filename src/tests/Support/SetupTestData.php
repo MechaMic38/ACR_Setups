@@ -99,6 +99,8 @@ final class SetupTestData
     public static function validStorePayload(array $context): array
     {
         return [
+            'title' => 'Setup Title',
+            'description' => 'Setup Description',
             'surface_condition' => SurfaceConditionEnum::cases()[0]->value,
             'location_id' => $context['location']->id,
             'vehicle_id' => $context['vehicle']->id,

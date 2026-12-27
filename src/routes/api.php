@@ -98,6 +98,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::patch('/setups/{setup}', [SetupController::class, 'update'])->name('api.setups.update');
     Route::delete('/setups/{setup}', [SetupController::class, 'destroy'])->name('api.setups.destroy');
 
+    // Setup Configurations
+    Route::patch('/setups/{setup}/configuration', [SetupConfigurationController::class, 'update'])->name('api.setups.configuration.update');
+
     // Setup revisions
     Route::get('/setups/{setup}/revision', [SetupRevisionController::class, 'show'])->name('api.setups.revision.show');
     Route::patch('/setups/{setup}/revision', [SetupRevisionController::class, 'revise'])->name('api.setups.revision.revise');

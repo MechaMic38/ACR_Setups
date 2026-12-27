@@ -1,6 +1,5 @@
 <?php
 
-use App\Enums\SurfaceConditionEnum;
 use App\Models\Location;
 use App\Models\SetupBlueprint;
 use App\Models\User;
@@ -13,7 +12,36 @@ use Tests\Support\SetupTestData;
 |--------------------------------------------------------------------------
 */
 
-it('allows the owner to update a setup and its configuration', function () {
+it('allows the owner to update a setup metadata', function () {
+    $context = SetupTestData::createStoreContext();
+
+    $setup = SetupTestData::createSetup(
+        user: $context['user'],
+        location: $context['location'],
+        vehicle: $context['vehicle'],
+    );
+
+    $response = $this
+        ->actingAs($context['user'], 'sanctum')
+        ->patchJson(route('api.setups.update', $setup), [
+            'title' => 'Updated Title',
+            'description' => 'Updated Description'
+        ]);
+
+    $response
+        ->assertOk()
+        ->assertJsonPath('id', $setup->id)
+        ->assertJsonPath('permissions.update', true)
+        ->assertJsonPath('permissions.delete', true);
+
+    // Reload everything from MongoDB.
+    $setup->refresh();
+
+    expect($setup->title)->toEqual('Updated Title');
+    expect($setup->description)->toEqual('Updated Description');
+});
+
+it('allows the owner to update the setup configuration', function () {
     $context = SetupTestData::createStoreContext();
 
     $setup = SetupTestData::createSetup(
@@ -28,34 +56,20 @@ it('allows the owner to update a setup and its configuration', function () {
     $configuration['settings']['Differentials.Rear.LSDPreload'] = 120;
     $configuration['settings']['Other.Lights.AdditionalLights'] = true;
 
-    // Select a different valid surface condition.
-    $currentSurface = $setup->getRawOriginal('surface_condition');
-
-    $newSurface = collect(SurfaceConditionEnum::cases())
-        ->map(fn ($case) => $case->value)
-        ->first(fn ($value) => $value !== $currentSurface);
-
-    expect($newSurface)->not->toBeNull();
-
     $response = $this
         ->actingAs($context['user'], 'sanctum')
-        ->patchJson(route('api.setups.update', $setup), [
-            'surface_condition' => $newSurface,
+        ->patchJson(route('api.setups.configuration.update', $setup), [
             'configuration' => $configuration,
         ]);
 
     $response
         ->assertOk()
         ->assertJsonPath('id', $setup->id)
-        ->assertJsonPath('surfaceCondition', $newSurface)
         ->assertJsonPath('permissions.update', true)
         ->assertJsonPath('permissions.delete', true);
 
     // Reload everything from MongoDB.
     $setup->refresh()->load('configuration');
-
-    expect($setup->getRawOriginal('surface_condition'))
-        ->toBe($newSurface);
 
     expect($setup->configuration->tires)
         ->toEqual($configuration['tires']);
@@ -64,7 +78,7 @@ it('allows the owner to update a setup and its configuration', function () {
         ->toEqual($configuration['settings']);
 });
 
-it('does not modify a setup when its updated configuration is invalid', function () {
+it('does not modify a setup configuration when its updated configuration is invalid', function () {
     $context = SetupTestData::createStoreContext();
 
     $setup = SetupTestData::createSetup(
@@ -75,7 +89,6 @@ it('does not modify a setup when its updated configuration is invalid', function
 
     $setup->load('configuration');
 
-    $originalSurface = $setup->getRawOriginal('surface_condition');
     $originalTires = $setup->configuration->tires;
     $originalSettings = $setup->configuration->settings;
 
@@ -87,8 +100,7 @@ it('does not modify a setup when its updated configuration is invalid', function
         '267/175x11 P Type1';
 
     $this->actingAs($context['user'], 'sanctum')
-        ->patchJson(route('api.setups.update', $setup), [
-            'surface_condition' => SurfaceConditionEnum::cases()[0]->value,
+        ->patchJson(route('api.setups.configuration.update', $setup), [
             'configuration' => $configuration,
         ])
         ->assertUnprocessable()
@@ -97,9 +109,6 @@ it('does not modify a setup when its updated configuration is invalid', function
         );
 
     $setup->refresh()->load('configuration');
-
-    expect($setup->getRawOriginal('surface_condition'))
-        ->toBe($originalSurface);
 
     expect($setup->configuration->tires)
         ->toEqual($originalTires);
@@ -150,14 +159,11 @@ it('does not allow changing setup relationship references', function () {
         ->for($otherVehicle)
         ->create();
 
-    $configuration = SetupTestData::validConfiguration();
-
     $this->actingAs($context['user'], 'sanctum')
         ->patchJson(route('api.setups.update', $setup), [
-            'surface_condition' => SurfaceConditionEnum::cases()[0]->value,
-            'configuration' => $configuration,
-
             // Attempts to replace existing references.
+            'title' => 'Title',
+            'description' => 'Description',
             'user_id' => $otherUser->id,
             'location_id' => $otherLocation->id,
             'vehicle_id' => $otherVehicle->id,

@@ -8,7 +8,7 @@ import * as webProfileSetupRoutes from '@/routes/profile/setups';
 import * as webSetupRoutes from '@/routes/setups';
 import * as webUserSetupRoutes from '@/routes/users/setups';
 
-import * as apiSetupRoutes from '@/routes/api/setups';
+import * as apiSetupConfigurationRoutes from '@/routes/api/setups/configuration';
 
 import {
     type SetupConfigurationFormData,
@@ -30,16 +30,10 @@ interface SetupEditProps {
 }
 
 interface SetupEditFormData {
-    location_id: string;
-    vehicle_id: string;
-    surface_condition: string;
     configuration: SetupConfigurationFormData;
 }
 
 const EMPTY_FORM: SetupEditFormData = {
-    location_id: '',
-    vehicle_id: '',
-    surface_condition: '',
     configuration: {
         tires: {},
         settings: {},
@@ -120,9 +114,6 @@ export default function SetupEdit({ setup_id }: SetupEditProps) {
         const savedConfiguration = cloneConfiguration(setup.configuration);
         setOriginalConfiguration(savedConfiguration);
         setData({
-            location_id: setup.location.id,
-            vehicle_id: setup.vehicle.id,
-            surface_condition: setup.surfaceCondition,
             configuration: cloneConfiguration(savedConfiguration),
         });
         setInitializedSetupId(setup.id);
@@ -177,7 +168,7 @@ export default function SetupEdit({ setup_id }: SetupEditProps) {
             return;
         }
 
-        updateSetup(apiSetupRoutes.update.url(setup.id), {
+        updateSetup(apiSetupConfigurationRoutes.update.url(setup.id), {
             onSuccess: () => {
                 setShowSuccessModal(true);
 
@@ -227,9 +218,7 @@ export default function SetupEdit({ setup_id }: SetupEditProps) {
                 <SetupHero
                     location={location}
                     vehicle={vehicle}
-                    surfaceCondition={
-                        data.surface_condition || setup?.surfaceCondition || ''
-                    }
+                    surfaceCondition={setup?.surfaceCondition || ''}
                     needsRevision={setup?.needsRevision ?? false}
                     mode="edit"
                     title={setup?.title ?? 'Edit Setup'}

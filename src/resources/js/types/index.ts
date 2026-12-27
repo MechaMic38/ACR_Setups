@@ -156,6 +156,8 @@ export interface SetupConfiguration {
 
 export interface Setup {
     id: string;
+    title: string;
+    description?: string;
     surfaceCondition: string;
     createdAt: string;
     vehicle: Vehicle;

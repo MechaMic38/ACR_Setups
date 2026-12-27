@@ -352,6 +352,7 @@ export default function SetupCreation({
                     isOpen={showDetailsModal}
                     title={data.title}
                     description={data.description}
+                    errors={errors}
                     onClose={() => setShowDetailsModal(false)}
                     onSave={applySetupDetails}
                 />

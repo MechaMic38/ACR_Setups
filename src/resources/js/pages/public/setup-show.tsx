@@ -1,12 +1,16 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { Head, Link, router } from '@inertiajs/react';
+
+import { Setup } from '@/types';
 
 import * as webProfileSetupsRoutes from '@/routes/profile/setups';
 import * as webSetupEditRoutes from '@/routes/setups/edit';
 import * as webSetupRevisionRoutes from '@/routes/setups/revise';
 import * as webUserSetupRoutes from '@/routes/users/setups';
 import * as webVehicleRoutes from '@/routes/vehicles';
+
+import * as apiSetupsRoutes from '@/routes/api/setups';
 
 import type { SetupConfigurationFormData } from '@/lib/setup-configuration';
 
@@ -16,7 +20,10 @@ import useSetupData from '@/hooks/use-setup-data';
 import SetupEditorLayout from '@/layouts/setup-editor-layout';
 
 import SetupDeleteModal from '@/components/modals/setup/setup-delete-modal';
-import { SetupDetailsModal } from '@/components/modals/setup/setup-details-modal';
+import {
+    SetupDetails,
+    SetupDetailsModal,
+} from '@/components/modals/setup/setup-details-modal';
 import SuccessModal from '@/components/modals/success-modal';
 import SetupEditor from '@/components/setup/setup-editor';
 import SetupHero from '@/components/ui/heroes/setup-hero';
@@ -63,17 +70,74 @@ export default function SetupShow({ setup_id }: SetupShowProps) {
         hasMissingAsset,
     } = useSetupData(setup_id);
     const {
-        delete: deleteSetup,
-        isProcessing: isDeleting,
-        errors: deleteErrors,
-    } = useAxiosForm<unknown>([]);
+        data: detailsData,
+        setData: setDetailsData,
+        patch: patchSetupDetails,
+        isProcessing: isUpdatingDetails,
+        errors: detailsErrors,
+        clearErrors: clearDetailsErrors,
+    } = useAxiosForm<Setup, SetupDetails>({
+        title: '',
+        description: '',
+    });
+
+    const [updatedDetails, setUpdatedDetails] = useState<SetupDetails | null>(
+        null,
+    );
+    const [pendingDetails, setPendingDetails] = useState<SetupDetails | null>(
+        null,
+    );
 
     const [showSuccessModal, setShowSuccessModal] = useState(false);
     const [showDetailsModal, setShowDetailsModal] = useState(false);
     const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
+    useEffect(() => {
+        if (!setup || !pendingDetails || isUpdatingDetails) {
+            return;
+        }
+
+        // Ensure the form state contains the latest submitted values.
+        if (
+            detailsData.title !== pendingDetails.title ||
+            detailsData.description !== pendingDetails.description
+        ) {
+            return;
+        }
+
+        const details = pendingDetails;
+
+        patchSetupDetails(apiSetupsRoutes.update.url(setup.id), {
+            onSuccess: () => {
+                setUpdatedDetails(details);
+                setShowDetailsModal(false);
+            },
+        });
+
+        // The request has now been dispatched. A failed request leaves
+        // the modal open, and the user can submit again.
+        setPendingDetails(null);
+    }, [
+        setup,
+        detailsData,
+        pendingDetails,
+        isUpdatingDetails,
+        patchSetupDetails,
+    ]);
+
     const onDeleteSetup = () => {
         setIsDeleteOpen(true);
+    };
+
+    const saveSetupDetails = (details: SetupDetails) => {
+        if (!setup || !setup.permissions.update || isUpdatingDetails) {
+            return;
+        }
+
+        clearDetailsErrors();
+
+        setDetailsData(details);
+        setPendingDetails(details);
     };
 
     if (hasStartedLoading && !setup && !isProcessingSetup) {
@@ -94,21 +158,19 @@ export default function SetupShow({ setup_id }: SetupShowProps) {
         );
     }
 
-    const deleteError = Object.values(deleteErrors ?? {})
-        .filter(
-            (message) =>
-                message !== undefined && message !== null && message !== '',
-        )
-        .map(String)
-        .join(' ');
-
     const gameVersion = setup
         ? setup.game_version.name || `Version ${setup.game_version.number}`
         : '';
 
+    const displayedTitle =
+        updatedDetails?.title ?? setup?.title ?? 'Setup details';
+
+    const displayedDescription =
+        updatedDetails?.description ?? setup?.description ?? '';
+
     return (
         <SetupEditorLayout>
-            <Head title="Setup details" />
+            <Head title={displayedTitle} />
             <div className="min-h-[calc(100dvh-4rem)] bg-surface">
                 <SetupHero
                     location={location}
@@ -116,8 +178,8 @@ export default function SetupShow({ setup_id }: SetupShowProps) {
                     surfaceCondition={setup?.surfaceCondition ?? ''}
                     needsRevision={setup?.needsRevision ?? false}
                     mode="view"
-                    title={setup?.title ?? 'Setup details'}
-                    description={setup?.description ?? ''}
+                    title={displayedTitle}
+                    description={displayedDescription}
                     readOnly={true}
                     metadata={{
                         author: setup?.user.username,
@@ -141,9 +203,12 @@ export default function SetupShow({ setup_id }: SetupShowProps) {
                             : undefined
                     }
                     isLoading={isLoading}
-                    isDeleting={isDeleting}
                     onDelete={onDeleteSetup}
-                    onEditDetails={() => setShowDetailsModal(true)}
+                    onEditDetails={
+                        setup?.permissions.update
+                            ? () => setShowDetailsModal(true)
+                            : undefined
+                    }
                 />
 
                 <SetupEditor
@@ -161,15 +226,20 @@ export default function SetupShow({ setup_id }: SetupShowProps) {
                         } satisfies SetupConfigurationFormData)
                     }
                     isLoading={isLoading}
-                    actionError={deleteError || null}
                 />
 
                 <SetupDetailsModal
                     isOpen={showDetailsModal}
-                    title={setup?.title || ''}
-                    description={setup?.description || ''}
-                    onClose={() => setShowDetailsModal(false)}
-                    onSave={() => {}}
+                    title={displayedTitle}
+                    description={displayedDescription}
+                    isSaving={isUpdatingDetails}
+                    errors={detailsErrors}
+                    onClose={() => {
+                        if (!isUpdatingDetails) {
+                            setShowDetailsModal(false);
+                        }
+                    }}
+                    onSave={saveSetupDetails}
                 />
 
                 {/* Delete Setup Modal */}

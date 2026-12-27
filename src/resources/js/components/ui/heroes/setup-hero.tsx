@@ -270,25 +270,26 @@ export default function SetupHero({
                             </div>
 
                             {/* Title and Details Action */}
-                            <div className="flex items-start gap-3">
-                                <h1 className="min-w-0 flex-1 text-3xl leading-tight font-black tracking-tight break-words text-onSurface sm:text-4xl lg:text-5xl">
-                                    {title}
-                                </h1>
+                            <h1 className="text-3xl leading-tight font-black tracking-tight break-words text-onSurface sm:text-4xl lg:text-5xl">
+                                {title}
 
                                 {onEditDetails && (
-                                    <Button
-                                        type="button"
-                                        variant="primary"
-                                        appearance="surfaceLit"
-                                        onClick={onEditDetails}
-                                        aria-label="Edit setup title and description"
-                                        title="Edit setup title and description"
-                                        className="mt-1 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-surfaceContainer/70 p-0 text-onSurface/70 shadow-sm backdrop-blur-md transition-colors hover:border-primary/40 hover:bg-primary/10 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:h-10 sm:w-10"
-                                    >
-                                        <FiEdit2 />
-                                    </Button>
+                                    <>
+                                        {' '}
+                                        <Button
+                                            type="button"
+                                            variant="primary"
+                                            appearance="surfaceLit"
+                                            onClick={onEditDetails}
+                                            aria-label="Edit setup title and description"
+                                            title="Edit setup title and description"
+                                            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-surfaceContainer/70 p-0 align-middle text-onSurface/70 shadow-sm backdrop-blur-md transition-colors hover:border-primary/40 hover:bg-primary/10 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:h-10 sm:w-10"
+                                        >
+                                            <FiEdit2 />
+                                        </Button>
+                                    </>
                                 )}
-                            </div>
+                            </h1>
 
                             {/* Description Preview */}
                             {description?.trim() && (
