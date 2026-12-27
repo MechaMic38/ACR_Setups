@@ -105,7 +105,7 @@ export default function SetupHero({
 }: SetupHeroProps) {
     const [isDescriptionOpen, setIsDescriptionOpen] = useState(false);
 
-    function formatCreatedAt(value?: string): string | undefined {
+    function formatDate(value?: string): string | undefined {
         if (!value) return undefined;
 
         const date = new Date(value);
@@ -113,7 +113,6 @@ export default function SetupHero({
 
         return new Intl.DateTimeFormat(undefined, {
             dateStyle: 'medium',
-            timeStyle: 'short',
         }).format(date);
     }
 
@@ -124,7 +123,7 @@ export default function SetupHero({
         ? [vehicle.manufacturer?.name, vehicle.name].filter(Boolean).join(' ')
         : undefined;
 
-    const formattedCreatedAt = formatCreatedAt(metadata?.createdAt);
+    const formattedCreatedAt = formatDate(metadata?.createdAt);
 
     return (
         <>

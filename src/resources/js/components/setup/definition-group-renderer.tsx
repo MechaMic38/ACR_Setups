@@ -202,11 +202,34 @@ function NestedDefinitionGroup({
         onSettingFocus,
     };
 
+    const isPrimaryLevel = depth === 1;
+
+    const sectionStyle = isPrimaryLevel
+        ? 'border-surfaceContainerHigh bg-surfaceContainer'
+        : 'border-surfaceContainerHigh/70 bg-surface/50';
+
+    const accentStyle = isPrimaryLevel ? 'bg-primary' : 'bg-tertiary';
+
+    const headingStyle = isPrimaryLevel
+        ? 'text-sm font-bold tracking-wider text-primary'
+        : 'text-xs font-semibold tracking-wider text-onSurface/65';
+
     return (
         <section
-            className="min-w-0 self-start rounded-2xl border border-surfaceContainerHigh bg-surfaceContainer p-4 shadow-sm"
+            className={`min-w-0 self-start rounded-xl border p-4 shadow-sm ${sectionStyle}`}
             style={placement}
         >
+            {/* Subgroup Header */}
+            <header className="mb-4 flex items-center gap-2.5 border-b border-surfaceContainerHigh pb-3">
+                <span
+                    aria-hidden="true"
+                    className={`h-5 w-1 shrink-0 rounded-full ${accentStyle}`}
+                />
+
+                <h3 className={`uppercase ${headingStyle}`}>{group.name}</h3>
+            </header>
+
+            {/* Subgroup Settings */}
             <div className="space-y-2.5">
                 {visibleChildren.map((child) => {
                     if (child.kind === 'setting') {
@@ -223,12 +246,6 @@ function NestedDefinitionGroup({
                     );
                 })}
             </div>
-
-            <header className="mt-3 border-t border-surfaceContainerHigh pt-3">
-                <h3 className="bg-surface pt-3 pb-3 text-center text-xl font-bold tracking-wide text-onSurface uppercase">
-                    {group.name}
-                </h3>
-            </header>
         </section>
     );
 }
@@ -278,7 +295,7 @@ export default function DefinitionGroupRenderer({
     return (
         <div className="space-y-4">
             <div
-                className="grid items-start gap-4"
+                className="setup-subgroup-grid grid items-start gap-4"
                 style={getSubgroupGridStyle(group.key)}
             >
                 {visibleChildren.map((child) => {

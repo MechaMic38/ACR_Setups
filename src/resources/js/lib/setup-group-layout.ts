@@ -90,19 +90,28 @@ export const SETUP_GROUP_LAYOUTS: Record<string, SubgroupLayout> = {
     },
 };
 
-export function getSubgroupGridStyle(groupKey: string) {
+export function getSubgroupGridStyle(groupKey: string): CSSProperties {
     const layout = SETUP_GROUP_LAYOUTS[groupKey];
 
     if (!layout) {
         return {
-            gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-        };
+            '--subgroup-grid-columns': 'repeat(2, minmax(0, 1fr))',
+            '--subgroup-grid-areas': 'none',
+            '--subgroup-grid-mobile-areas': 'none',
+        } as CSSProperties;
     }
 
     return {
-        gridTemplateColumns: `repeat(${layout.columns}, minmax(0, 1fr))`,
-        gridTemplateAreas: layout.areas.map((row) => `"${row}"`).join(' '),
-    };
+        '--subgroup-grid-columns': `repeat(${layout.columns}, minmax(0, 1fr))`,
+        '--subgroup-grid-areas': layout.areas
+            .map((row) => `"${row}"`)
+            .join(' '),
+
+        // Stack each named area into its own row on smaller screens.
+        '--subgroup-grid-mobile-areas': Object.values(layout.positions)
+            .map((area) => `"${area}"`)
+            .join(' '),
+    } as CSSProperties;
 }
 
 export function getSubgroupPlacement(

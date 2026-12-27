@@ -280,8 +280,8 @@ export default function SetupEditor({
                     </p>
                 </div>
             ) : (
-                <div className="grid grid-cols-[minmax(0,1.65fr)_minmax(320px,0.85fr)] items-start gap-5">
-                    <section className="min-w-0 space-y-4">
+                <div className="grid grid-cols-1 gap-5 min-[1600px]:grid-cols-[minmax(0,1.65fr)_minmax(320px,0.85fr)] min-[1600px]:items-start">
+                    <section className="order-2 min-w-0 space-y-4 min-[1600px]:order-1">
                         <div className="flex items-center gap-3">
                             <nav
                                 aria-label="Setup sections"
@@ -389,7 +389,7 @@ export default function SetupEditor({
                         )}
                     </section>
 
-                    <div className="flex flex-col gap-5">
+                    <div className="order-1 grid min-w-0 grid-cols-1 gap-5 min-[1300px]:grid-cols-[minmax(0,1fr)_minmax(320px,1fr)] min-[1600px]:order-2 min-[1600px]:grid-cols-1">
                         <TireConfiguration
                             tires={location?.tires ?? tires}
                             configuration={configuration}
@@ -401,11 +401,13 @@ export default function SetupEditor({
                             }}
                         />
 
-                        <SettingInspector
-                            path={activeSettingPath}
-                            definition={activeSetting}
-                            value={activeSettingValue}
-                        />
+                        <div className="hidden min-w-0 md:block">
+                            <SettingInspector
+                                path={activeSettingPath}
+                                definition={activeSetting}
+                                value={activeSettingValue}
+                            />
+                        </div>
                     </div>
                 </div>
             )}

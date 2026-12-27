@@ -31,7 +31,7 @@ export default function SetupCard({
     primaryAction,
 }: SetupCardProps) {
     return (
-        <div className="group overflow-hidden rounded-xl border border-surfaceContainerHigh bg-surfaceContainer transition-all duration-200 hover:border-primary/30 hover:shadow-lg">
+        <div className="group flex h-full flex-col overflow-hidden rounded-xl border border-surfaceContainerHigh bg-surfaceContainer transition-all duration-200 hover:border-primary/30 hover:shadow-lg">
             {/* Vehicle Image */}
             <div className="relative h-48 overflow-hidden bg-surfaceContainerHigh">
                 <img
@@ -65,7 +65,7 @@ export default function SetupCard({
             </div>
 
             {/* Setup Details */}
-            <div className="p-4">
+            <div className="flex flex-1 flex-col p-4">
                 <div className="mb-4 flex items-center justify-between">
                     <Link
                         href={webUserSetupRoutes.index.url(setup.user.id)}
@@ -85,6 +85,19 @@ export default function SetupCard({
                     <span className="text-xs text-onSurface/70">
                         {new Date(setup.createdAt).toLocaleDateString()}
                     </span>
+                </div>
+
+                {/* Setup Title and Description */}
+                <div className="mb-5">
+                    <h3 className="line-clamp-2 text-lg leading-snug font-bold text-onSurface">
+                        {setup.title}
+                    </h3>
+
+                    {setup.description && (
+                        <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-onSurface/60">
+                            {setup.description}
+                        </p>
+                    )}
                 </div>
 
                 {!hideVehicle && (
@@ -132,12 +145,16 @@ export default function SetupCard({
                     </div>
                 )}
 
-                <div className="flex flex-col gap-2">
+                <div className="mt-auto flex flex-col gap-2">
                     {primaryAction && (
                         <LinkButton
                             href={primaryAction.href}
                             className="w-full px-4 py-3"
-                            variant={primaryAction.tone === 'warning' ? 'warning' : 'primary'}
+                            variant={
+                                primaryAction.tone === 'warning'
+                                    ? 'warning'
+                                    : 'primary'
+                            }
                             appearance="soft"
                             size="lg"
                         >

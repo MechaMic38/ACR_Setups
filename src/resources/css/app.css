@@ -2,8 +2,26 @@
 
 @config '../../tailwind.config.js';
 
+@layer components {
+    .setup-subgroup-grid {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: var(--subgroup-grid-mobile-areas, none);
+    }
+
+    @media (min-width: 768px) {
+        .setup-subgroup-grid {
+            grid-template-columns: var(
+                --subgroup-grid-columns,
+                repeat(2, minmax(0, 1fr))
+            );
+            grid-template-areas: var(--subgroup-grid-areas, none);
+        }
+    }
+}
+
 @keyframes ambient-drift {
-    0%, 100% {
+    0%,
+    100% {
         transform: translate3d(-20px, 0, 0) scale(0.94);
         opacity: 0.45;
     }
@@ -15,7 +33,8 @@
 }
 
 @keyframes ambient-drift-reverse {
-    0%, 100% {
+    0%,
+    100% {
         transform: translate3d(10px, -10px, 0) scale(1.06);
         opacity: 0.25;
     }
@@ -27,7 +46,8 @@
 }
 
 @keyframes ambient-pulse {
-    0%, 100% {
+    0%,
+    100% {
         transform: scale(0.92);
         opacity: 0.18;
     }
@@ -39,7 +59,8 @@
 }
 
 @keyframes gradient-flow {
-    0%, 100% {
+    0%,
+    100% {
         background-position: 0% 50%;
     }
 
@@ -49,7 +70,8 @@
 }
 
 @keyframes grid-breathe {
-    0%, 100% {
+    0%,
+    100% {
         opacity: 0.12;
     }
 
@@ -82,23 +104,11 @@
 
 .welcome-grid {
     background-image:
-        linear-gradient(
-            to right,
-            rgb(207 189 254 / 4%) 1px,
-            transparent 1px
-        ),
-        linear-gradient(
-            to bottom,
-            rgb(207 189 254 / 4%) 1px,
-            transparent 1px
-        );
+        linear-gradient(to right, rgb(207 189 254 / 4%) 1px, transparent 1px),
+        linear-gradient(to bottom, rgb(207 189 254 / 4%) 1px, transparent 1px);
     background-size: 64px 64px;
 
-    mask-image: linear-gradient(
-        to bottom,
-        black,
-        transparent 90%
-    );
+    mask-image: linear-gradient(to bottom, black, transparent 90%);
 
     animation: grid-breathe 12s ease-in-out infinite;
 }
