@@ -56,8 +56,7 @@ class GoogleAuthController extends Controller
 
             // Register a new user.
             $user = User::create([
-                'username' => $googleUser->getName()
-                    ?? Str::before($email, '@'),
+                'username' => Str::before($email, '@'),
 
                 'email' => $email,
                 'google_id' => $googleId,

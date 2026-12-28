@@ -54,7 +54,7 @@ export default function Login({
 
             {/* Status Message */}
             {status && (
-                <div className="mb-6 flex items-center rounded-xl border border-green-400 bg-green-100 px-4 py-3 text-green-700">
+                <div className="mb-6 flex items-center rounded-xl border border-successContainer bg-successContainer/10 px-4 py-3 text-onSuccessContainer">
                     <FiAlertCircle className="mr-2" />
                     <span className="text-sm">{status}</span>
                 </div>

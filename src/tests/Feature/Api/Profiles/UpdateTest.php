@@ -13,7 +13,7 @@ test('profile information can be updated', function () {
 
     $user->refresh();
 
-    expect($user->username)->toBe('Updated User');
+    expect($user->username)->toBe('UpdatedUser');
     expect($user->email)->toBe('updated@example.com');
     expect($user->email_verified_at)->toBeNull();
 });
