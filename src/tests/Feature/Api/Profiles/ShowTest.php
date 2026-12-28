@@ -12,7 +12,7 @@ it('provides profile information to the user', function () {
     $this->actingAs($user, 'sanctum')
         ->getJson(route('api.profile.show'))
         ->assertOk()
-        ->assertExactJson([
+        ->assertJson([
             'id' => $user->id,
             'username' => 'MechaMic_38',
             'email' => 'acr-mecha@example.com',

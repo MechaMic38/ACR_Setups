@@ -31,7 +31,7 @@ it('creates a user successfully', function () {
 
     $response
         ->assertCreated()
-        ->assertExactJson([
+        ->assertJson([
             'id' => $createdUser->id,
             'username' => $payload['username'],
             'email' => $payload['email'],

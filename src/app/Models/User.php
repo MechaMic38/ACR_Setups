@@ -57,6 +57,9 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
      */
     protected $attributes = [
         'role' => 'user',
+        'usage' => [
+            'setups_count' => 0,
+        ],
     ];
 
     /**

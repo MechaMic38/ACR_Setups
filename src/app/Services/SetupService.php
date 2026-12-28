@@ -2,11 +2,13 @@
 
 namespace App\Services;
 
+use App\Exceptions\SetupLimitReachedException;
 use App\Models\Setup;
 use App\Models\SetupBlueprint;
 use App\Models\User;
 use App\Models\Vehicle;
 use Illuminate\Support\Facades\DB;
+use LogicException;
 
 class SetupService extends Service
 {
@@ -38,6 +40,9 @@ class SetupService extends Service
         $data['blueprint_id'] = $blueprint ? $blueprint->id : null;
 
         return DB::transaction(function () use ($data, $configuration, $user) {
+            // Reserve a setup slot
+            $this->reserveSetupSlot($user);
+
             // Create a new setup record
             $setup = $user->setups()->create($data);
 
@@ -137,7 +142,14 @@ class SetupService extends Service
     public function deleteSetup(Setup $setup): void
     {
         DB::transaction(function () use ($setup) {
+            // Get the setup owner
+            $user = User::query()->findOrFail($setup->user_id);
+
+            // Delete setup records
             $this->deleteSetupRecords($setup);
+
+            // Release the setup slot
+            $this->releaseSetupSlots($user);
         });
     }
 
@@ -153,9 +165,14 @@ class SetupService extends Service
      */
     public function deleteSetupsForUser(User $user): void
     {
-        foreach ($user->setups()->get() as $setup) {
+        $setups = $user->setups()->get();
+
+        foreach ($setups as $setup) {
             $this->deleteSetupRecords($setup);
         }
+
+        // Release all setup slots
+        $this->releaseSetupSlots($user, $setups->count());
     }
 
     /**
@@ -176,5 +193,37 @@ class SetupService extends Service
         // Load vehicle
         $vehicle = Vehicle::findOrFail($vehicleId);
         return $vehicle->setupBlueprint;
+    }
+
+    private function reserveSetupSlot(User $user): void
+    {
+        $limit = config('setups.limits.default');
+
+        $updated = User::query()
+            ->whereKey($user->getKey())
+            ->where('usage.setups_count', '<', $limit)
+            ->increment('usage.setups_count');
+
+        if ($updated !== 1) {
+            throw new SetupLimitReachedException();
+        }
+    }
+
+    private function releaseSetupSlots(User $user, int $amount = 1): void
+    {
+        if ($amount === 0) {
+            return;
+        }
+
+        $updated = User::query()
+            ->whereKey($user->getKey())
+            ->where('usage.setups_count', '>=', $amount)
+            ->decrement('usage.setups_count', $amount);
+
+        if ($updated !== 1) {
+            throw new LogicException(
+                "Unable to release {$amount} setup slots for user {$user->getKey()}."
+            );
+        }
     }
 }

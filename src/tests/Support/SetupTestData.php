@@ -50,6 +50,11 @@ final class SetupTestData
                 'game_version_id' => $gameVersion->id,
             ], $attributes));
 
+        // Update user setup count
+        User::query()
+            ->whereKey($user->getKey())
+            ->increment('usage.setups_count');
+
         // Optionally replace the factory-generated configuration.
         if ($configuration !== null) {
             $setup->configuration()->firstOrFail()->update($configuration);

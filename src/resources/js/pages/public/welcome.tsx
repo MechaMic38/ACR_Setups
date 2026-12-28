@@ -1,4 +1,5 @@
-import { Head } from '@inertiajs/react';
+import { Head, usePage } from '@inertiajs/react';
+import { BsWrenchAdjustable } from 'react-icons/bs';
 import {
     FiArrowRight,
     FiClock,
@@ -13,6 +14,7 @@ import {
 import { LiaCarSideSolid } from 'react-icons/lia';
 
 import * as webLocationRoutes from '@/routes/locations';
+import * as webProfileSetupRoutes from '@/routes/profile/setups';
 import * as webSetupWizardRoutes from '@/routes/setups/create';
 import * as webVehicleRoutes from '@/routes/vehicles';
 
@@ -72,6 +74,11 @@ const featureIconStyles = {
 };
 
 export default function Welcome() {
+    const { props } = usePage();
+
+    const hasReachedSetupLimit =
+        props.auth.user?.setupQuota?.canCreate === false;
+
     return (
         <UserLayout contentClassName="p-0">
             <Head title="ACR Setups - Your Rally Setup Hub" />
@@ -266,14 +273,27 @@ export default function Welcome() {
                                 </p>
 
                                 <LinkButton
-                                    href={webSetupWizardRoutes.location.url()}
+                                    href={
+                                        hasReachedSetupLimit
+                                            ? webProfileSetupRoutes.index.url()
+                                            : webSetupWizardRoutes.location.url()
+                                    }
                                     variant="tertiary"
                                     appearance="surfaceLit"
                                     size="lg"
                                     className="mt-6 w-full justify-center"
                                 >
-                                    <FiUploadCloud />
-                                    Share a Setup
+                                    {hasReachedSetupLimit ? (
+                                        <>
+                                            <BsWrenchAdjustable />
+                                            Manage Your Setups
+                                        </>
+                                    ) : (
+                                        <>
+                                            <FiUploadCloud />
+                                            Share a Setup
+                                        </>
+                                    )}
                                     <FiArrowRight className="ml-auto" />
                                 </LinkButton>
                             </div>

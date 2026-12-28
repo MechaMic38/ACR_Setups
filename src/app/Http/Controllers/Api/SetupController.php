@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Exceptions\SetupLimitReachedException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Setups\StoreSetupRequest;
 use App\Http\Requests\Setups\UpdateSetupRequest;
@@ -11,6 +12,7 @@ use App\Services\SetupService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\ResourceCollection;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 
 class SetupController extends Controller
 {
@@ -101,11 +103,18 @@ class SetupController extends Controller
 
         $configuration = $data['configuration'];
         $data = collect($data)->except('configuration')->toArray();
-        $setup = $setupService->createSetup(
-            $data,
-            $configuration,
-            $request->user()
-        );
+
+        try {
+            $setup = $setupService->createSetup(
+                $data,
+                $configuration,
+                $request->user()
+            );
+        } catch (SetupLimitReachedException) {
+            throw ValidationException::withMessages([
+                'setups' => 'You have reached the maximum number of setups allowed.',
+            ]);
+        }
 
         return new SetupResource($setup);
     }

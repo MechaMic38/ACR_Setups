@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { Field, Label } from '@headlessui/react';
-import { Head, router } from '@inertiajs/react';
+import { Head, router, usePage } from '@inertiajs/react';
 import { BsWrenchAdjustable } from 'react-icons/bs';
 import { FiAlertTriangle } from 'react-icons/fi';
 
@@ -46,6 +46,11 @@ export default function ProfileSetupIndex({
     vehicle_id,
     location_id,
 }: ProfileSetupIndexProps) {
+    const { props } = usePage();
+
+    const setupQuota = props.auth.user?.setupQuota;
+    const hasReachedSetupLimit = setupQuota ? !setupQuota.canCreate : false;
+
     const { get: getSetups, isProcessing: isProcessingSetups } = useAxiosForm<
         PaginatedData<Setup>
     >([]);
@@ -312,7 +317,7 @@ export default function ProfileSetupIndex({
             <Head title="My Setups" />
 
             {/* Profile Setups Hero */}
-            <SetupsProfileHero />
+            <SetupsProfileHero setupQuota={setupQuota!} />
 
             {/* Content Section */}
             <div className="bg-surface py-8">
