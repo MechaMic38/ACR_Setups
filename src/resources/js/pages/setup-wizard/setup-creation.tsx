@@ -194,7 +194,7 @@ export default function SetupCreation({
             return undefined;
         }
 
-        const surfaceType = location.surfaceType.trim().toLowerCase();
+        const surfaceType = location.presetSurfaceType.trim().toLowerCase();
         const matchingPreset = Object.entries(
             vehiclePresets.presets ?? {},
         ).find(

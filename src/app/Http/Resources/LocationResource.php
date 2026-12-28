@@ -23,6 +23,7 @@ class LocationResource extends JsonResource
             'name' => $this->name,
             'description' => $this->description,
             'surfaceType' => $this->surface_type,
+            'presetSurfaceType' => $this->preset_surface_type,
             'tireCompoundIds' => $this->tire_compound_ids,
 
             // Tires

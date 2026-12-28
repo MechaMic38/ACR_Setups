@@ -18,6 +18,7 @@ export interface Location {
     name: string;
     description: string;
     surfaceType: string;
+    presetSurfaceType: string;
     tireCompoundIds: string[];
     tires?: Tire[];
     imgBannerPath: string;
