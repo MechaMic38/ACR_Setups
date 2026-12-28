@@ -275,9 +275,10 @@ export default function SetupEditor({
                     role="alert"
                     className="rounded-xl border border-errorContainer/30 bg-errorContainer/5 p-4 text-sm text-onErrorContainer"
                 >
-                    {formErrorMessages.map((message, index) => (
-                        <p key={index}>{String(message)}</p>
-                    ))}
+                    <p>
+                        Errors found in the configuration, please fix them
+                        before proceeding.
+                    </p>
                 </div>
             )}
 

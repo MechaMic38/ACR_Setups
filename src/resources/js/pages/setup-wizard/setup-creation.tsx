@@ -115,7 +115,13 @@ export default function SetupCreation({
     const [createdSetupId, setCreatedSetupId] = useState<string | null>(null);
     const [isConfigurationInitialized, setIsConfigurationInitialized] =
         useState(false);
+
     const hasGeneratedTitle = useRef(false);
+    const redirectTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    useEffect(() => {
+        return () => clearRedirectTimeout();
+    }, []);
 
     useEffect(() => {
         // Clear data from a previous vehicle/location before loading the new
@@ -292,12 +298,14 @@ export default function SetupCreation({
 
         postConfiguration(apiSetupRoutes.store.url(), {
             onSuccess: (response) => {
-                setCreatedSetupId(response.data.id);
+                const setupId = response.data.id;
+
+                setCreatedSetupId(setupId);
                 setShowSuccessModal(true);
 
-                // Auto-redirect after 3 seconds
-                setTimeout(() => {
-                    router.visit(webSetupRoutes.show.url(response.data.id));
+                redirectTimeout.current = setTimeout(() => {
+                    redirectTimeout.current = null;
+                    router.visit(webSetupRoutes.show.url(setupId));
                 }, 3000);
             },
         });
@@ -309,6 +317,18 @@ export default function SetupCreation({
             ...details,
         }));
         setShowDetailsModal(false);
+    };
+
+    const clearRedirectTimeout = () => {
+        if (redirectTimeout.current !== null) {
+            clearTimeout(redirectTimeout.current);
+            redirectTimeout.current = null;
+        }
+    };
+
+    const handleManualRedirect = () => {
+        clearRedirectTimeout();
+        setShowSuccessModal(false);
     };
 
     return (
@@ -367,7 +387,7 @@ export default function SetupCreation({
                             : undefined
                     }
                     redirectMessage="View setup now"
-                    onRedirect={() => setShowSuccessModal(false)}
+                    onRedirect={handleManualRedirect}
                     duration={3000}
                 />
             </div>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { Head, Link, router } from '@inertiajs/react';
 
@@ -113,6 +113,12 @@ export default function SetupRevisionPage({
     const [isConfigurationInitialized, setIsConfigurationInitialized] =
         useState(false);
     const [showSuccessModal, setShowSuccessModal] = useState(false);
+
+    const redirectTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    useEffect(() => {
+        return () => clearRedirectTimeout();
+    }, []);
 
     useEffect(() => {
         setRevisionAnalysis(null);
@@ -294,11 +300,24 @@ export default function SetupRevisionPage({
                 setShowSuccessModal(true);
 
                 // Auto-redirect after 3 seconds
-                setTimeout(() => {
+                redirectTimeout.current = setTimeout(() => {
+                    redirectTimeout.current = null;
                     router.visit(webSetupRoutes.show.url(setup_id));
                 }, 3000);
             },
         });
+    };
+
+    const clearRedirectTimeout = () => {
+        if (redirectTimeout.current !== null) {
+            clearTimeout(redirectTimeout.current);
+            redirectTimeout.current = null;
+        }
+    };
+
+    const handleManualRedirect = () => {
+        clearRedirectTimeout();
+        setShowSuccessModal(false);
     };
 
     if (hasStartedLoading && !setup && !isProcessingSetup) {
@@ -420,7 +439,7 @@ export default function SetupRevisionPage({
                         setup ? webSetupRoutes.show.url(setup.id) : undefined
                     }
                     redirectMessage="View revised setup"
-                    onRedirect={() => setShowSuccessModal(false)}
+                    onRedirect={handleManualRedirect}
                     duration={3000}
                 />
             </div>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { Head, Link, router } from '@inertiajs/react';
 
@@ -92,6 +92,12 @@ export default function SetupShow({ setup_id }: SetupShowProps) {
     const [showDetailsModal, setShowDetailsModal] = useState(false);
     const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
+    const redirectTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    useEffect(() => {
+        return () => clearRedirectTimeout();
+    }, []);
+
     useEffect(() => {
         if (!setup || !pendingDetails || isUpdatingDetails) {
             return;
@@ -138,6 +144,18 @@ export default function SetupShow({ setup_id }: SetupShowProps) {
 
         setDetailsData(details);
         setPendingDetails(details);
+    };
+
+    const clearRedirectTimeout = () => {
+        if (redirectTimeout.current !== null) {
+            clearTimeout(redirectTimeout.current);
+            redirectTimeout.current = null;
+        }
+    };
+
+    const handleManualRedirect = () => {
+        clearRedirectTimeout();
+        setShowSuccessModal(false);
     };
 
     if (hasStartedLoading && !setup && !isProcessingSetup) {
@@ -252,7 +270,8 @@ export default function SetupShow({ setup_id }: SetupShowProps) {
                         setShowSuccessModal(true);
 
                         // Auto-redirect after 3 seconds
-                        setTimeout(() => {
+                        redirectTimeout.current = setTimeout(() => {
+                            redirectTimeout.current = null;
                             router.visit(webProfileSetupsRoutes.index.url());
                         }, 3000);
                     }}
@@ -265,7 +284,7 @@ export default function SetupShow({ setup_id }: SetupShowProps) {
                     message="Your setup has been deleted and is no longer available. Redirecting to your setup page..."
                     redirectUrl={webProfileSetupsRoutes.index.url()}
                     redirectMessage="Go back to setups"
-                    onRedirect={() => setShowSuccessModal(false)}
+                    onRedirect={handleManualRedirect}
                     duration={3000}
                 />
             </div>

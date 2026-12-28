@@ -160,13 +160,16 @@ export default function SetupHero({
                         {/* Back Navigation */}
                         <div className="min-h-6">
                             {backHref && (
-                                <Link
+                                <LinkButton
                                     href={backHref}
-                                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-surfaceContainer/60 px-3 py-1.5 text-xs font-medium text-onSurface/70 backdrop-blur-sm transition-colors hover:border-primary/30 hover:text-primary"
+                                    variant="secondary"
+                                    appearance="surfaceUnlit"
+                                    size="md"
+                                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-surfaceContainer/60 px-3 py-1.5 text-xs font-medium text-onSurface/70 backdrop-blur-sm transition-colors"
                                 >
                                     <FiChevronLeft className="h-3.5 w-3.5" />
                                     {backLabel}
-                                </Link>
+                                </LinkButton>
                             )}
                         </div>
 
@@ -282,7 +285,7 @@ export default function SetupHero({
                                             onClick={onEditDetails}
                                             aria-label="Edit setup title and description"
                                             title="Edit setup title and description"
-                                            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-surfaceContainer/70 p-0 align-middle text-onSurface/70 shadow-sm backdrop-blur-md transition-colors hover:border-primary/40 hover:bg-primary/10 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:h-10 sm:w-10"
+                                            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border p-0 align-middle shadow-sm backdrop-blur-md transition-colors sm:h-10 sm:w-10"
                                         >
                                             <FiEdit2 />
                                         </Button>
