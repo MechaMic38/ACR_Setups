@@ -10,11 +10,12 @@ import * as webPasswordRoutes from '@/routes/password';
 
 import AuthLayout from '@/layouts/auth-layout';
 
+import GoogleAuthButton from '@/components/auth/google-auth-button';
 import Checkbox from '@/components/form/checkbox';
 import InputError from '@/components/form/input-error';
 import InputLabel from '@/components/form/input-label';
-import Button from '@/components/ui/button';
 import TextInput from '@/components/form/text-input';
+import Button from '@/components/ui/button';
 
 export default function Login({
     status,
@@ -58,6 +59,22 @@ export default function Login({
                     <span className="text-sm">{status}</span>
                 </div>
             )}
+
+            {/* Google Authentication */}
+            <div className="mb-6 space-y-6">
+                <GoogleAuthButton />
+
+                {/* Divider */}
+                <div className="flex items-center gap-4">
+                    <div className="h-px flex-1 bg-onSurface/15" />
+
+                    <span className="text-xs font-medium tracking-wider text-onSurface/50 uppercase">
+                        Or continue with email
+                    </span>
+
+                    <div className="h-px flex-1 bg-onSurface/15" />
+                </div>
+            </div>
 
             <form onSubmit={submit} className="space-y-6">
                 {/* Email Field */}
@@ -129,10 +146,10 @@ export default function Login({
                 <div className="mt-6">
                     <Button
                         className="w-full uppercase"
-                        type='submit'
-                        variant='primary'
-                        appearance='solid'
-                        size='lg'
+                        type="submit"
+                        variant="primary"
+                        appearance="solid"
+                        size="lg"
                         disabled={processing}
                     >
                         {processing ? (

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\UserRole;
 use App\Models\User;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 
 class UserService extends Service
@@ -61,6 +62,12 @@ class UserService extends Service
      */
     public function deleteUser(User $user): void
     {
+        if ($user->is_protected) {
+            throw new AuthorizationException(
+                'This user account cannot be deleted.'
+            );
+        }
+
         DB::transaction(function () use ($user) {
             $this->setupService->deleteSetupsForUser($user);
 

@@ -13,6 +13,7 @@ import InputError from '@/components/form/input-error';
 import InputLabel from '@/components/form/input-label';
 import TextInput from '@/components/form/text-input';
 import Button from '@/components/ui/button';
+import GoogleAuthButton from '@/components/auth/google-auth-button';
 
 export default function Register() {
     const { data, setData, post, processing, errors, reset } = useForm({
@@ -64,6 +65,22 @@ export default function Register() {
             }
         >
             <Head title="Register" />
+
+            {/* Google Authentication */}
+            <div className="space-y-6 mb-6">
+                <GoogleAuthButton />
+
+                {/* Divider */}
+                <div className="flex items-center gap-4">
+                    <div className="h-px flex-1 bg-onSurface/15" />
+
+                    <span className="text-xs font-medium tracking-wider text-onSurface/50 uppercase">
+                        Or continue with email
+                    </span>
+
+                    <div className="h-px flex-1 bg-onSurface/15" />
+                </div>
+            </div>
 
             <form onSubmit={submit} className="space-y-6">
                 {/* Name Field */}
@@ -298,10 +315,10 @@ export default function Register() {
                 <div className="mt-8">
                     <Button
                         className="w-full uppercase"
-                        type='submit'
-                        variant='primary'
-                        appearance='solid'
-                        size='lg'
+                        type="submit"
+                        variant="primary"
+                        appearance="solid"
+                        size="lg"
                         disabled={
                             processing ||
                             data.password !== data.password_confirmation

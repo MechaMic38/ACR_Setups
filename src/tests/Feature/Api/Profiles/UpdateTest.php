@@ -7,7 +7,7 @@ test('profile information can be updated', function () {
 
     $this->actingAs($user, 'sanctum')
         ->patchJson(route('api.profile.update'), [
-            'username' => 'Updated User',
+            'username' => 'UpdatedUser',
             'email' => 'updated@example.com',
         ])->assertOk();
 
@@ -23,7 +23,7 @@ test('non-lowercase email is not accepted', function () {
 
     $this->actingAs($user, 'sanctum')
         ->patchJson(route('api.profile.update'), [
-            'username' => 'Updated User',
+            'username' => 'UpdatedUser',
             'email' => 'Updated@Example.com',
         ])->assertSessionHasNoErrors();
 
@@ -51,7 +51,7 @@ test('refuses already existing email, if not belonging to the user itself', func
 
     $this->actingAs($user, 'sanctum')
         ->patchJson(route('api.profile.update'), [
-            'username' => 'Updated User',
+            'username' => 'UpdatedUser',
             'email' => 'mecha@example.com',
         ])
         ->assertUnprocessable()
@@ -65,7 +65,7 @@ test('email verification status is unchanged when the email address is unchanged
 
     $this->actingAs($user, 'sanctum')
         ->patchJson(route('api.profile.update'), [
-            'username' => 'Updated User',
+            'username' => 'UpdatedUser',
             'email' => $user->email,
         ])->assertSessionHasNoErrors();
 

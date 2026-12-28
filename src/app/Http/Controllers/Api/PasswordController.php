@@ -18,6 +18,7 @@ class PasswordController extends Controller
 
         $request->user()->update([
             'password' => Hash::make($validated['password']),
+            'password_set_at' => now(),
         ]);
 
         return response()->json(['message' => 'Password updated successfully.']);

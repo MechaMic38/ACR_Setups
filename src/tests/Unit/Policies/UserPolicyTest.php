@@ -40,6 +40,20 @@ test('allows the admin to delete a user', function () {
     )->toBeTrue();
 });
 
+test('prevents the admin from deleting a protected user', function () {
+    $user = new User();
+    $user->id = 'user-1';
+    $user->role = UserRole::ADMIN;
+
+    $otherUser = new User();
+    $otherUser->id = 'user-2';
+    $otherUser->is_protected = true;
+
+    expect(
+        (new UserPolicy())->delete($user, $otherUser)->allowed()
+    )->toBeFalse();
+});
+
 test('allows the user to update its own profile', function () {
     $user = new User();
     $user->id = 'user-1';

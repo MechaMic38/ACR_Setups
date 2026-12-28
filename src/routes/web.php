@@ -2,6 +2,7 @@
 
 use App\Enums\UserRole;
 use App\Http\Controllers\Web\CategoryController;
+use App\Http\Controllers\Web\GoogleAuthController;
 use App\Http\Controllers\Web\LocationController;
 use App\Http\Controllers\Web\ManufacturerController;
 use App\Http\Controllers\Web\ProfileController;
@@ -34,6 +35,21 @@ Route::get('/users/{user}/setups', [SetupController::class, 'userIndex'])->name(
 
 Route::get('/vehicles', [VehicleController::class, 'index'])->name('vehicles.index');
 Route::get('/vehicles/{vehicle}/setups', [VehicleController::class, 'show'])->name('vehicles.show');
+
+/*
+|--------------------------------------------------------------------------
+| Guest Routes
+|--------------------------------------------------------------------------
+|
+| These routes require the user to not be authenticated.
+|
+*/
+
+Route::middleware('guest')->group(function () {
+    // Google OAuth
+    Route::get('/auth/google/redirect', [GoogleAuthController::class, 'redirect'])->name('auth.google.redirect');
+    Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('auth.google.callback');
+});
 
 /*
 |--------------------------------------------------------------------------

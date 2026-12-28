@@ -37,6 +37,9 @@ use Laravel\Sanctum\HasApiTokens;
     'username',
     'email',
     'password',
+    'google_id',
+    'password_set_at',
+    'email_verified_at',
 ])]
 #[Hidden([
     'password',
@@ -56,6 +59,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
      */
     protected $attributes = [
         'role' => 'user',
+        'is_protected' => false,
         'usage' => [
             'setups_count' => 0,
         ],
@@ -73,6 +77,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
             'role' => UserRole::class,
+            'is_protected' => 'boolean',
         ];
     }
 
