@@ -37,7 +37,6 @@ use Laravel\Sanctum\HasApiTokens;
     'username',
     'email',
     'password',
-    'role'
 ])]
 #[Hidden([
     'password',

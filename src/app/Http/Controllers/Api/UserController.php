@@ -62,7 +62,13 @@ class UserController extends Controller
     {
         $data = $request->validated();
 
-        $user = $userService->createUser($data);
+        $role = isset($data['role'])
+            ? UserRole::from($data['role'])
+            : null;
+
+        unset($data['role']);
+
+        $user = $userService->createUser($data, $role);
 
         return new UserResource($user);
     }
@@ -82,7 +88,13 @@ class UserController extends Controller
     {
         $data = $request->validated();
 
-        $user = $userService->updateUser($user, $data);
+        $role = isset($data['role'])
+            ? UserRole::from($data['role'])
+            : null;
+
+        unset($data['role']);
+
+        $user = $userService->updateUser($user, $data, $role);
 
         return new UserResource($user);
     }

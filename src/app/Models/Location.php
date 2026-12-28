@@ -25,6 +25,7 @@ use MongoDB\Laravel\Eloquent\Model;
     'description',
     'country',
     'surface_type',
+    'preset_surface_type',
     'tire_compound_ids',
     'img_bg_path',
     'img_banner_path',

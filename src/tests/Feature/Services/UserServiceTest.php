@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\UserRole;
 use App\Models\Setup;
 use App\Models\User;
 use App\Services\UserService;
@@ -26,6 +27,29 @@ it('creates a user with a hashed password', function () {
         ->and($user->email)->toBe($data['email'])
         ->and($user->password)->not->toBe($password)
         ->and(Hash::check($password, $user->password))->toBeTrue();
+});
+
+it('creates an admin user', function () {
+    // Arrange
+    $password = 'test-password';
+
+    $data = [
+        'username' => 'test-user',
+        'email' => 'test@example.com',
+        'password' => $password,
+    ];
+
+    // Act
+    $user = app(UserService::class)->createUser($data, UserRole::ADMIN);
+
+    // Assert
+    expect($user)->toBeInstanceOf(User::class)
+        ->and($user->exists)->toBeTrue()
+        ->and($user->username)->toBe($data['username'])
+        ->and($user->email)->toBe($data['email'])
+        ->and($user->password)->not->toBe($password)
+        ->and(Hash::check($password, $user->password))->toBeTrue()
+        ->and($user->role)->toBe(UserRole::ADMIN);
 });
 
 it('updates a user', function () {
