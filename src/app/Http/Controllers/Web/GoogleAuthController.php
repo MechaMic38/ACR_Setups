@@ -56,7 +56,7 @@ class GoogleAuthController extends Controller
 
             // Register a new user.
             $user = User::create([
-                'username' => Str::before($email, '@'),
+                'username' => $this->generateUsername($email),
 
                 'email' => $email,
                 'google_id' => $googleId,
@@ -75,5 +75,28 @@ class GoogleAuthController extends Controller
         $request->session()->regenerate();
 
         return redirect()->intended(route('admin.dashboard'));
+    }
+
+    private function generateUsername(string $email): string
+    {
+        $localPart = Str::before($email, '@');
+
+        // Replace sequences of unsupported characters with underscores.
+        $base = preg_replace('/[^a-zA-Z0-9]+/', '_', $localPart);
+
+        // Remove leading/trailing underscores and normalize case.
+        $base = trim(Str::lower($base ?? ''), '_');
+
+        // Fallback in case the local part contains no usable characters.
+        $base = $base !== '' ? $base : 'user';
+
+        $username = $base;
+
+        // Append a random suffix if the username is already taken.
+        while (User::where('username', $username)->exists()) {
+            $username = $base . '_' . Str::lower(Str::random(6));
+        }
+
+        return $username;
     }
 }

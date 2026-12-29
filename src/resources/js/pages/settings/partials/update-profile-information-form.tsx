@@ -1,19 +1,20 @@
-import { FormEventHandler, useRef } from 'react';
+import { FormEventHandler, useState } from 'react';
 
 import { Transition } from '@headlessui/react';
 import { Link, usePage } from '@inertiajs/react';
 import { FiCheck } from 'react-icons/fi';
 
-import { User } from '@/types';
+import type { User } from '@/types';
 
 import * as apiProfileRoutes from '@/routes/api/profile';
+import * as webVerificationRoutes from '@/routes/verification';
 
 import useAxiosForm from '@/hooks/use-axios-form';
 
 import InputError from '@/components/form/input-error';
 import InputLabel from '@/components/form/input-label';
-import Button from '@/components/ui/button';
 import TextInput from '@/components/form/text-input';
+import Button from '@/components/ui/button';
 
 interface UpdateProfileInformationFormData {
     username: string;
@@ -23,13 +24,17 @@ interface UpdateProfileInformationFormData {
 export default function UpdateProfileInformation({
     mustVerifyEmail,
     status,
+    emailVerified,
     className = '',
 }: {
     mustVerifyEmail: boolean;
     status?: string;
+    emailVerified: boolean;
     className?: string;
 }) {
     const user = usePage().props.auth.user;
+    const [emailVerificationPending, setEmailVerificationPending] =
+        useState(!emailVerified);
 
     const {
         data,
@@ -48,14 +53,17 @@ export default function UpdateProfileInformation({
         e.preventDefault();
 
         patch(apiProfileRoutes.update.url(), {
+            onSuccess: () => {
+                if (
+                    data.email.trim().toLowerCase() !== user.email.toLowerCase()
+                ) {
+                    setEmailVerificationPending(true);
+                }
+            },
             onError: (error) => {
                 if (error.response?.status === 422) {
-                    if (errors.username) {
-                        reset('username');
-                    }
-                    if (errors.email) {
-                        reset('email');
-                    }
+                    if (errors.username) reset('username');
+                    if (errors.email) reset('email');
                 }
             },
         });
@@ -64,7 +72,9 @@ export default function UpdateProfileInformation({
     return (
         <div className={className}>
             <p className="mb-6 text-onSurface/70">
-                Update your account's profile information and email address.
+                Update your username and the email address associated with your
+                account. Changing your email requires verifying the new address
+                again.
             </p>
 
             <form onSubmit={submit} className="space-y-6">
@@ -75,6 +85,7 @@ export default function UpdateProfileInformation({
                         className="mb-2 text-onSurface/70"
                     />
                     <TextInput
+                        name="username"
                         className="w-full"
                         value={data.username}
                         onChange={(e) => setData('username', e.target.value)}
@@ -91,6 +102,7 @@ export default function UpdateProfileInformation({
                         className="mb-2 text-onSurface/70"
                     />
                     <TextInput
+                        name="email"
                         type="email"
                         className="w-full"
                         value={data.email}
@@ -101,36 +113,39 @@ export default function UpdateProfileInformation({
                     <InputError className="mt-2" message={errors.email} />
                 </div>
 
-                {/* {mustVerifyEmail && (
-                    <div className="bg-surfaceContainerHigh p-4 rounded-lg">
-                        <p className="text-sm text-onSurface">
-                            Your email address is unverified.
+                {mustVerifyEmail && emailVerificationPending && (
+                    <div className="rounded-xl bg-surfaceContainerHigh/70 p-4">
+                        <p className="text-sm leading-relaxed text-onSurface/75">
+                            Your email address must be verified to receive
+                            account notifications and use password recovery.
+                            Your current address needs verification.{' '}
                             <Link
-                                href={route("verification.send")}
+                                href={webVerificationRoutes.send.url()}
                                 method="post"
                                 as="button"
-                                className="ml-1 text-primary hover:text-primary-600 underline transition-colors"
+                                className="font-semibold text-primary underline underline-offset-2 hover:text-primary/80"
                             >
-                                Click here to re-send the verification email.
+                                Resend the verification email
                             </Link>
+                            .
                         </p>
 
-                        {status === "verification-link-sent" && (
-                            <div className="mt-2 text-sm font-medium text-green-500">
+                        {status === 'verification-link-sent' && (
+                            <p className="mt-2 text-sm font-medium text-green-500">
                                 A new verification link has been sent to your
                                 email address.
-                            </div>
+                            </p>
                         )}
                     </div>
-                )} */}
+                )}
 
                 <div className="flex items-center gap-4">
                     <Button
                         className="px-6 py-3"
-                        type='submit'
-                        variant='primary'
-                        appearance='solid'
-                        size='lg'
+                        type="submit"
+                        variant="primary"
+                        appearance="solid"
+                        size="lg"
                         disabled={isProcessing}
                     >
                         {isProcessing ? 'Saving...' : 'Save Changes'}

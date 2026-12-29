@@ -1,151 +1,143 @@
-import { useRef } from 'react';
+import { Link } from '@inertiajs/react';
+import { FiKey, FiShield } from 'react-icons/fi';
 
-import SecurityController from '@/actions/App/Http/Controllers/Settings/SecurityController';
-import { Form, Head } from '@inertiajs/react';
+import type { PageProps } from '@/types';
 
-import { edit } from '@/routes/security';
+import SettingsPageLayout from '@/components/settings/settings-page-layout';
+import SettingsSection from '@/components/settings/settings-section';
 
-import Heading from '@/components/heading';
-import InputError from '@/components/input-error';
-import type { Props as ManagePasskeysProps } from '@/components/manage-passkeys';
-import ManagePasskeys from '@/components/manage-passkeys';
-import type { Props as ManageTwoFactorProps } from '@/components/manage-two-factor';
-import ManageTwoFactor from '@/components/manage-two-factor';
-import PasswordInput from '@/components/password-input';
-import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
+import UpdatePasswordForm from './partials/update-password-form';
+import { FcGoogle } from 'react-icons/fc';
 
-// oxfmt-ignore
-type Props = {
-    passwordRules: string;
-} & ManagePasskeysProps &
-    ManageTwoFactorProps;
+interface SecurityPageProps {
+    hasPassword: boolean;
+    hasGoogle: boolean;
+    emailVerified: boolean;
+}
 
-export default function Security(props: Props) {
-    const passwordInput = useRef<HTMLInputElement>(null);
-    const currentPasswordInput = useRef<HTMLInputElement>(null);
-
+function MethodStatus({ connected }: { connected: boolean }) {
     return (
-        <>
-            <Head title="Security settings" />
-
-            <h1 className="sr-only">Security settings</h1>
-
-            <div className="space-y-6">
-                <Heading
-                    variant="small"
-                    title="Update password"
-                    description="Ensure your account is using a long, random password to stay secure"
-                />
-
-                <Form
-                    {...SecurityController.update.form()}
-                    options={{
-                        preserveScroll: true,
-                    }}
-                    resetOnError={[
-                        'password',
-                        'password_confirmation',
-                        'current_password',
-                    ]}
-                    resetOnSuccess
-                    onError={(errors) => {
-                        if (errors.password) {
-                            passwordInput.current?.focus();
-                        }
-
-                        if (errors.current_password) {
-                            currentPasswordInput.current?.focus();
-                        }
-                    }}
-                    className="space-y-6"
-                >
-                    {({ errors, processing }) => (
-                        <>
-                            <div className="grid gap-2">
-                                <Label htmlFor="current_password">
-                                    Current password
-                                </Label>
-
-                                <PasswordInput
-                                    id="current_password"
-                                    ref={currentPasswordInput}
-                                    name="current_password"
-                                    className="mt-1 block w-full"
-                                    autoComplete="current-password"
-                                    placeholder="Current password"
-                                />
-
-                                <InputError message={errors.current_password} />
-                            </div>
-
-                            <div className="grid gap-2">
-                                <Label htmlFor="password">New password</Label>
-
-                                <PasswordInput
-                                    id="password"
-                                    ref={passwordInput}
-                                    name="password"
-                                    className="mt-1 block w-full"
-                                    autoComplete="new-password"
-                                    placeholder="New password"
-                                    passwordrules={props.passwordRules}
-                                />
-
-                                <InputError message={errors.password} />
-                            </div>
-
-                            <div className="grid gap-2">
-                                <Label htmlFor="password_confirmation">
-                                    Confirm password
-                                </Label>
-
-                                <PasswordInput
-                                    id="password_confirmation"
-                                    name="password_confirmation"
-                                    className="mt-1 block w-full"
-                                    autoComplete="new-password"
-                                    placeholder="Confirm password"
-                                    passwordrules={props.passwordRules}
-                                />
-
-                                <InputError
-                                    message={errors.password_confirmation}
-                                />
-                            </div>
-
-                            <div className="flex items-center gap-4">
-                                <Button
-                                    disabled={processing}
-                                    data-test="update-password-button"
-                                >
-                                    Save
-                                </Button>
-                            </div>
-                        </>
-                    )}
-                </Form>
-            </div>
-
-            <ManageTwoFactor
-                canManageTwoFactor={props.canManageTwoFactor}
-                requiresConfirmation={props.requiresConfirmation}
-                twoFactorEnabled={props.twoFactorEnabled}
-            />
-
-            <ManagePasskeys
-                canManagePasskeys={props.canManagePasskeys}
-                passkeys={props.passkeys}
-            />
-        </>
+        <span
+            className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${
+                connected
+                    ? 'bg-green-500/10 text-green-500'
+                    : 'bg-surfaceContainerHigh text-onSurface/55'
+            }`}
+        >
+            {connected ? 'Connected' : 'Not set up'}
+        </span>
     );
 }
 
-Security.layout = {
-    breadcrumbs: [
-        {
-            title: 'Security settings',
-            href: edit(),
-        },
-    ],
-};
+export default function Security({
+    hasPassword,
+    hasGoogle,
+    emailVerified,
+}: PageProps<SecurityPageProps>) {
+    const setPasswordHref = '/forgot-password';
+
+    return (
+        <SettingsPageLayout
+            activeTab="security"
+            title="Security"
+            description="Manage how you sign in to ACR Setups and keep your account protected."
+        >
+            <SettingsSection
+                icon={<FiShield className="text-xl" />}
+                title="Sign-in Methods"
+                description="Review the authentication methods currently connected to your account."
+            >
+                <div className="space-y-4">
+                    <div className="flex items-center gap-4">
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-surfaceContainerHigh text-onSurface">
+                            <FcGoogle className="text-xl" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                            <p className="font-semibold text-onSurface">
+                                Google
+                            </p>
+                            <p className="mt-0.5 text-sm text-onSurface/50">
+                                Sign in using your connected Google account.
+                            </p>
+                        </div>
+                        <MethodStatus connected={hasGoogle} />
+                    </div>
+
+                    <div className="h-px bg-surfaceContainerHigh" />
+
+                    <div className="flex items-center gap-4">
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-surfaceContainerHigh text-onSurface">
+                            <FiKey className="text-xl" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                            <p className="font-semibold text-onSurface">
+                                Password
+                            </p>
+                            <p className="mt-0.5 text-sm text-onSurface/50">
+                                Sign in using your email address and a password.
+                            </p>
+                        </div>
+                        <MethodStatus connected={hasPassword} />
+                    </div>
+                </div>
+
+                <p className="mt-5 rounded-xl bg-surfaceContainerHigh/60 p-4 text-sm leading-relaxed text-onSurface/60">
+                    Your Google connection is independent of the email address
+                    stored in your ACR Setups profile. Changing your profile
+                    email does not change the Google account linked to this
+                    account.
+                </p>
+            </SettingsSection>
+
+            <SettingsSection
+                icon={<FiKey className="text-xl" />}
+                title={hasPassword ? 'Update Password' : 'Set a Password'}
+                description={
+                    hasPassword
+                        ? 'Choose a strong, unique password and update it regularly.'
+                        : 'Your account currently uses Google to sign in. You can also configure a password for direct sign-in.'
+                }
+                tone="secondary"
+            >
+                {hasPassword ? (
+                    <>
+                        <UpdatePasswordForm />
+                        <p className="mt-5 text-sm text-onSurface/55">
+                            Forgot your current password?{' '}
+                            <Link
+                                href={setPasswordHref}
+                                className="font-semibold text-primary underline underline-offset-2 hover:text-primary/80"
+                            >
+                                Reset it by email
+                            </Link>
+                            .
+                        </p>
+                    </>
+                ) : emailVerified ? (
+                    <div className="space-y-4">
+                        <p className="text-sm leading-relaxed text-onSurface/65">
+                            We'll send a password-reset link to your verified
+                            account email. Open that link to choose your first
+                            ACR Setups password. You will not need to know the
+                            automatically generated password.
+                        </p>
+                        <Link
+                            href={setPasswordHref}
+                            className="inline-flex items-center justify-center rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-onPrimary transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                        >
+                            Set a password
+                        </Link>
+                    </div>
+                ) : (
+                    <div className="rounded-xl border border-secondary/20 bg-secondary/5 p-4">
+                        <p className="text-sm leading-relaxed text-onSurface/75">
+                            Verify your account email before setting a local
+                            password. You can manage email verification from
+                            your profile settings.
+                        </p>
+                    </div>
+                )}
+            </SettingsSection>
+        </SettingsPageLayout>
+    );
+}

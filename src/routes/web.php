@@ -1,11 +1,13 @@
 <?php
 
 use App\Enums\UserRole;
+use App\Http\Controllers\Web\AccountController;
 use App\Http\Controllers\Web\CategoryController;
 use App\Http\Controllers\Web\GoogleAuthController;
 use App\Http\Controllers\Web\LocationController;
 use App\Http\Controllers\Web\ManufacturerController;
 use App\Http\Controllers\Web\ProfileController;
+use App\Http\Controllers\Web\SecurityController;
 use App\Http\Controllers\Web\SetupController;
 use App\Http\Controllers\Web\UserController;
 use App\Http\Controllers\Web\VehicleController;
@@ -66,7 +68,9 @@ Route::middleware(['auth'])->group(function () {
 
     // Settings
     Route::get('/settings/profile', [ProfileController::class, 'edit'])->name('settings.profile.edit');
-    Route::delete('/settings/profile', [ProfileController::class, 'destroy'])->name('settings.profile.destroy');
+    Route::get('/settings/security', [SecurityController::class, 'edit'])->name('settings.security.edit');
+    Route::get('/settings/account', [AccountController::class, 'edit'])->name('settings.account.edit');
+    Route::delete('/settings/account', [AccountController::class, 'destroy'])->name('settings.account.destroy');
 
     // Setup creation wizard
     Route::get('/setups/create/location', [SetupController::class, 'createLocation'])->name('setups.create.location');
@@ -104,5 +108,3 @@ Route::prefix('admin')
         Route::get('/users', [UserController::class, 'adminIndex'])->name('admin.users.index');
         Route::get('/vehicles', [VehicleController::class, 'adminIndex'])->name('admin.vehicles.index');
     });
-
-// require __DIR__.'/settings.php';

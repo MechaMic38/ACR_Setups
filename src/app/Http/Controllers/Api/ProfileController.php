@@ -7,6 +7,7 @@ use App\Http\Requests\Profiles\ProfileUpdateRequest;
 use App\Http\Requests\Settings\ProfileDeleteRequest;
 use App\Http\Resources\UserResource;
 use App\Services\UserService;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\Request;
 
 class ProfileController extends Controller
@@ -24,15 +25,25 @@ class ProfileController extends Controller
      */
     public function update(ProfileUpdateRequest $request)
     {
-        $request->user()->fill($request->validated());
+        $user = $request->user();
+        $user->fill($request->validated());
 
-        if ($request->user()->isDirty('email')) {
-            $request->user()->email_verified_at = null;
+        $emailChanged = $user->isDirty('email');
+
+        if ($emailChanged) {
+            $user->email_verified_at = null;
         }
 
-        $request->user()->save();
+        $user->save();
 
-        return new UserResource($request->user());
+        // The active email is updated by the existing profile workflow. Send
+        // verification to the new address rather than leaving the user to
+        // discover that verification was cleared without a notification.
+        if ($emailChanged && $user instanceof MustVerifyEmail) {
+            $user->sendEmailVerificationNotification();
+        }
+
+        return new UserResource($user);
     }
 
     /**
