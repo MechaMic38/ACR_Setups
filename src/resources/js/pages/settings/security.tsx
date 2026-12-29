@@ -3,6 +3,8 @@ import { FiKey, FiShield } from 'react-icons/fi';
 
 import type { PageProps } from '@/types';
 
+import * as webPasswordRoutes from '@/routes/password';
+
 import SettingsPageLayout from '@/components/settings/settings-page-layout';
 import SettingsSection from '@/components/settings/settings-section';
 
@@ -34,8 +36,6 @@ export default function Security({
     hasGoogle,
     emailVerified,
 }: PageProps<SecurityPageProps>) {
-    const setPasswordHref = '/forgot-password';
-
     return (
         <SettingsPageLayout
             activeTab="security"
@@ -105,7 +105,7 @@ export default function Security({
                         <p className="mt-5 text-sm text-onSurface/55">
                             Forgot your current password?{' '}
                             <Link
-                                href={setPasswordHref}
+                                href={webPasswordRoutes.request()}
                                 className="font-semibold text-primary underline underline-offset-2 hover:text-primary/80"
                             >
                                 Reset it by email
@@ -122,7 +122,7 @@ export default function Security({
                             automatically generated password.
                         </p>
                         <Link
-                            href={setPasswordHref}
+                            href={webPasswordRoutes.request()}
                             className="inline-flex items-center justify-center rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-onPrimary transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                         >
                             Set a password

@@ -23,9 +23,11 @@ use Laravel\Sanctum\HasApiTokens;
  * @property string $id The unique identifier for the user.
  * @property string $username The username of the user.
  * @property string $email The email address of the user.
+ * @property string|null $google_id The ID of the google account.
  * @property string $role The role of the user (e.g., admin, user).
  * @property Carbon|null $email_verified_at
  * @property string $password The hashed password of the user.
+ * @property Carbon|null $password_set_at The timestamp when the password was set by the user.
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
  * @property Carbon|null $two_factor_confirmed_at
@@ -74,8 +76,11 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     {
         return [
             'email_verified_at' => 'datetime',
+            'password_set_at' => 'datetime',
+
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
+
             'role' => UserRole::class,
             'is_protected' => 'boolean',
         ];
@@ -100,6 +105,26 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function hasRole($role): bool
     {
         return $this->role == $role;
+    }
+
+    /**
+     * Determine if the user manually set a password.
+     *
+     * @return bool
+     */
+    public function hasPassword(): bool
+    {
+        return $this->password_set_at !== null;
+    }
+
+    /**
+     * Determine if the user has a Google account linked.
+     *
+     * @return bool
+     */
+    public function hasGoogleConnected(): bool
+    {
+        return filled($this->google_id);
     }
 
     /**
