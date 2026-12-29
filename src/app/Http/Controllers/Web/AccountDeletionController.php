@@ -40,7 +40,7 @@ class AccountDeletionController extends Controller
     ): Response {
         $user = $accountDeletionService->findPendingUser($token);
 
-        return Inertia::render('account-deletion/confirm', [
+        return Inertia::render('auth/confirm-account-deletion', [
             'token' => $token,
             'email' => $user?->email,
             'isValid' => $user !== null,

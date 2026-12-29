@@ -35,9 +35,7 @@ class AccountController extends Controller
     /**
      * Delete the user's account.
      *
-     * This currently supports password-based accounts only. OAuth-only account
-     * deletion needs the separate email-confirmation workflow discussed in the
-     * implementation notes before it can safely be enabled.
+     * This supports password-based accounts only.
      */
     public function destroy(
         ProfileDeleteRequest $request,

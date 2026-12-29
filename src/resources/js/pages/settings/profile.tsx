@@ -1,8 +1,6 @@
 import { FiUser } from 'react-icons/fi';
 
-import type { PageProps } from '@/types';
-
-import SettingsPageLayout from '@/components/settings/settings-page-layout';
+import SettingsPageLayout from '@/layouts/settings-page-layout';
 import SettingsSection from '@/components/settings/settings-section';
 import UpdateProfileInformationForm from './partials/update-profile-information-form';
 
@@ -18,7 +16,7 @@ export default function Profile({
     status,
     emailVerified,
     pendingEmail,
-}: PageProps<ProfilePageProps>) {
+}: ProfilePageProps) {
     return (
         <SettingsPageLayout
             activeTab="profile"

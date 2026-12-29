@@ -12,7 +12,7 @@ import * as webSettingsSecurityRoutes from '@/routes/settings/security';
 import AdminLayout from '@/layouts/admin-layout';
 import UserLayout from '@/layouts/user-layout';
 
-import SettingsHero from '../ui/heroes/settings-hero';
+import SettingsHero from '../components/ui/heroes/settings-hero';
 
 type SettingsTab = 'profile' | 'security' | 'account';
 

@@ -24,6 +24,11 @@ class ResetUserPassword implements ResetsUserPasswords
 
         $user->forceFill([
             'password' => $input['password'],
+            'password_set_at' => now(),
+
+            'account_deletion_token_hash' => null,
+            'account_deletion_email' => null,
+            'account_deletion_expires_at' => null,
         ])->save();
     }
 }

@@ -1,21 +1,36 @@
 <?php
 
 use App\Models\User;
+use App\Notifications\VerifyPendingEmailChange;
+use Illuminate\Support\Facades\Notification;
 
 test('profile information can be updated', function () {
+    Notification::fake();
+
     $user = User::factory()->create();
+
+    $currentEmail = $user->email;
+    $originalVerifiedAt = $user->email_verified_at;
 
     $this->actingAs($user, 'sanctum')
         ->patchJson(route('api.profile.update'), [
             'username' => 'UpdatedUser',
             'email' => 'updated@example.com',
-        ])->assertOk();
+        ])
+        ->assertOk();
 
     $user->refresh();
 
-    expect($user->username)->toBe('UpdatedUser');
-    expect($user->email)->toBe('updated@example.com');
-    expect($user->email_verified_at)->toBeNull();
+    expect($user->username)->toBe('UpdatedUser')
+        ->and($user->email)->toBe($currentEmail)
+        ->and($user->pending_email)->toBe('updated@example.com')
+        ->and($user->email_verified_at->equalTo($originalVerifiedAt))->toBeTrue();
+
+    Notification::assertSentOnDemand(
+        VerifyPendingEmailChange::class,
+        fn ($notification, $channels, $notifiable) =>
+            $notifiable->routeNotificationFor('mail') === 'updated@example.com',
+    );
 });
 
 test('non-lowercase email is not accepted', function () {

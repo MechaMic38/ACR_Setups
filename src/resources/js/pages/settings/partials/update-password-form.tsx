@@ -142,7 +142,7 @@ export default function UpdatePasswordForm({
                         leaveFrom="opacity-100"
                         leaveTo="opacity-0"
                     >
-                        <div className="flex items-center text-green-500">
+                        <div className="flex items-center text-success">
                             <FiCheck className="mr-2" />
                             <span className="text-sm font-medium">
                                 Password updated

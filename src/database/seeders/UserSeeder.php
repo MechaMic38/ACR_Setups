@@ -25,6 +25,7 @@ class UserSeeder extends Seeder
         $admin = new User();
         $admin->username = $adminName;
         $admin->email = $adminEmail;
+        $admin->email_verified_at = now();
         $admin->password = Hash::make($adminPassword);
         $admin->password_set_at = now();
         $admin->role = UserRole::ADMIN;

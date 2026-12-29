@@ -1,7 +1,9 @@
 <?php
 
 use App\Models\User;
+use App\Services\AccountDeletionService;
 use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Laravel\Fortify\Features;
 
@@ -76,3 +78,62 @@ test('password cannot be reset with invalid token', function () {
 
     $response->assertSessionHasErrors('email');
 });
+
+
+test('password reset sets the password timestamp', function () {
+    Notification::fake();
+
+    $user = User::factory()->create([
+        'password_set_at' => null,
+    ]);
+
+    // Simulate an existing pending account-deletion request.
+    $deletionToken = bin2hex(random_bytes(32));
+
+    $user->forceFill([
+        'account_deletion_token_hash' => hash('sha256', $deletionToken),
+        'account_deletion_email' => $user->email,
+        'account_deletion_expires_at' => now()->addMinutes(30),
+    ])->save();
+
+    // Request the password reset link.
+    $this->post(route('password.email'), [
+        'email' => $user->email,
+    ]);
+
+    // Retrieve the generated reset notification.
+    $resetNotification = null;
+
+    Notification::assertSentTo(
+        $user,
+        ResetPassword::class,
+        function ($notification) use (&$resetNotification) {
+            $resetNotification = $notification;
+
+            return true;
+        },
+    );
+
+    $resetAt = now()->startOfSecond();
+    $this->travelTo($resetAt);
+
+    $this->post(route('password.update'), [
+        'token' => $resetNotification->token,
+        'email' => $user->email,
+        'password' => 'NewPassword123!',
+        'password_confirmation' => 'NewPassword123!',
+    ])
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('login'));
+
+    $user->refresh();
+
+    expect(Hash::check('NewPassword123!', $user->password))->toBeTrue()
+        ->and($user->password_set_at->equalTo($resetAt))->toBeTrue()
+        ->and($user->account_deletion_token_hash)->toBeNull()
+        ->and($user->account_deletion_email)->toBeNull()
+        ->and($user->account_deletion_expires_at)->toBeNull()
+        ->and(app(AccountDeletionService::class)
+            ->findPendingUser($deletionToken))->toBeNull();
+});
+

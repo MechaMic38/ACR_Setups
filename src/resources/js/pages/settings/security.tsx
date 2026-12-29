@@ -1,15 +1,10 @@
-import { Link } from '@inertiajs/react';
+import { FcGoogle } from 'react-icons/fc';
 import { FiKey, FiShield } from 'react-icons/fi';
 
-import type { PageProps } from '@/types';
-
-import * as webPasswordRoutes from '@/routes/password';
-
-import SettingsPageLayout from '@/components/settings/settings-page-layout';
+import SettingsPageLayout from '@/layouts/settings-page-layout';
 import SettingsSection from '@/components/settings/settings-section';
 
 import UpdatePasswordForm from './partials/update-password-form';
-import { FcGoogle } from 'react-icons/fc';
 
 interface SecurityPageProps {
     hasPassword: boolean;
@@ -22,7 +17,7 @@ function MethodStatus({ connected }: { connected: boolean }) {
         <span
             className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${
                 connected
-                    ? 'bg-green-500/10 text-green-500'
+                    ? 'bg-success/10 text-success'
                     : 'bg-surfaceContainerHigh text-onSurface/55'
             }`}
         >
@@ -35,7 +30,7 @@ export default function Security({
     hasPassword,
     hasGoogle,
     emailVerified,
-}: PageProps<SecurityPageProps>) {
+}: SecurityPageProps) {
     return (
         <SettingsPageLayout
             activeTab="security"
@@ -103,30 +98,18 @@ export default function Security({
                     <>
                         <UpdatePasswordForm />
                         <p className="mt-5 text-sm text-onSurface/55">
-                            Forgot your current password?{' '}
-                            <Link
-                                href={webPasswordRoutes.request()}
-                                className="font-semibold text-primary underline underline-offset-2 hover:text-primary/80"
-                            >
-                                Reset it by email
-                            </Link>
-                            .
+                            Forgot your current password? Sign out and select
+                            "Forgot password?" on the login page. We'll send a
+                            reset link to your verified email address.
                         </p>
                     </>
                 ) : emailVerified ? (
                     <div className="space-y-4">
                         <p className="text-sm leading-relaxed text-onSurface/65">
-                            We'll send a password-reset link to your verified
-                            account email. Open that link to choose your first
-                            ACR Setups password. You will not need to know the
-                            automatically generated password.
+                            To configure a password, sign out and select "Forgot
+                            password?" on the login page. We'll send a reset
+                            link to your verified email address.
                         </p>
-                        <Link
-                            href={webPasswordRoutes.request()}
-                            className="inline-flex items-center justify-center rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-onPrimary transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                        >
-                            Set a password
-                        </Link>
                     </div>
                 ) : (
                     <div className="rounded-xl border border-secondary/20 bg-secondary/5 p-4">

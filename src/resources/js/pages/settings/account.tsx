@@ -1,9 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { FiAlertTriangle } from 'react-icons/fi';
 
-import type { PageProps } from '@/types';
-
-import SettingsPageLayout from '@/components/settings/settings-page-layout';
+import SettingsPageLayout from '@/layouts/settings-page-layout';
 import SettingsSection from '@/components/settings/settings-section';
 
 import DeleteUserForm from './partials/delete-user-form';
@@ -23,7 +21,7 @@ export default function Account({
     email,
     hasPendingDeletionRequest,
     status,
-}: PageProps<AccountPageProps>) {
+}: AccountPageProps) {
     return (
         <SettingsPageLayout
             activeTab="account"

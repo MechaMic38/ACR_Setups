@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Support\Facades\Hash;
 use Laravel\Fortify\Features;
 
 beforeEach(function () {
@@ -14,6 +15,10 @@ test('registration screen can be rendered', function () {
 });
 
 test('new users can register', function () {
+    $registeredAt = now()->startOfSecond();
+
+    $this->travelTo($registeredAt);
+
     $response = $this->post(route('register.store'), [
         'name' => 'TestUser',
         'email' => 'test@example.com',
@@ -21,8 +26,17 @@ test('new users can register', function () {
         'password_confirmation' => 'password',
     ]);
 
-    $this->assertAuthenticated();
+    $user = User::where('email', 'test@example.com')->firstOrFail();
+
+    $this->assertAuthenticatedAs($user);
+
     $response->assertRedirect(route('admin.dashboard', absolute: false));
+
+    expect($user->username)->toBe('TestUser')
+        ->and($user->email)->toBe('test@example.com')
+        ->and(Hash::check('password', $user->password))->toBeTrue()
+        ->and($user->password_set_at->equalTo($registeredAt))->toBeTrue()
+        ->and($user->email_verified_at)->toBeNull();
 });
 
 test('new users cannot register with an already used username', function () {
