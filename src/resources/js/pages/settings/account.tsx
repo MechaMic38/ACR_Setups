@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react';
 import { FiAlertTriangle } from 'react-icons/fi';
 
 import SettingsPageLayout from '@/layouts/settings-page-layout';
+
 import SettingsSection from '@/components/settings/settings-section';
 
 import DeleteUserForm from './partials/delete-user-form';

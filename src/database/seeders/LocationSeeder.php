@@ -20,7 +20,7 @@ class LocationSeeder extends Seeder
     public function run(): void
     {
         // Load from JSON file
-        $jsonPath = database_path('seeders/assets/json' . '/' . $this->fileName);
+        $jsonPath = database_path('seeders/assets/json'.'/'.$this->fileName);
         $json = File::get($jsonPath);
         $data = json_decode($json, true);
 
@@ -36,11 +36,11 @@ class LocationSeeder extends Seeder
             $location = Location::create($item);
 
             // Handle the banner image
-            $imgAssetPath = $assetsDirectory . '/' . $item['img_banner_path'];
+            $imgAssetPath = $assetsDirectory.'/'.$item['img_banner_path'];
 
             if (File::exists($imgAssetPath)) {
-                $imageName = $location->id . '.' . File::extension($imgAssetPath);
-                $imgBannerPath = Location::STORAGE_IMG_BANNER_PATH . '/' . $imageName;
+                $imageName = $location->id.'.'.File::extension($imgAssetPath);
+                $imgBannerPath = Location::STORAGE_IMG_BANNER_PATH.'/'.$imageName;
                 Storage::disk('public')->put(
                     $imgBannerPath,
                     File::get($imgAssetPath)
@@ -50,11 +50,11 @@ class LocationSeeder extends Seeder
             }
 
             // Handle the background image
-            $imgAssetPath = $assetsDirectory . '/' . $item['img_bg_path'];
+            $imgAssetPath = $assetsDirectory.'/'.$item['img_bg_path'];
 
             if (File::exists($imgAssetPath)) {
-                $imageName = $location->id . '.' . File::extension($imgAssetPath);
-                $imgBgPath = Location::STORAGE_IMG_BG_PATH . '/' . $imageName;
+                $imageName = $location->id.'.'.File::extension($imgAssetPath);
+                $imgBgPath = Location::STORAGE_IMG_BG_PATH.'/'.$imageName;
                 Storage::disk('public')->put(
                     $imgBgPath,
                     File::get($imgAssetPath)

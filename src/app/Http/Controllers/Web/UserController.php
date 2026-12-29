@@ -15,7 +15,7 @@ class UserController extends Controller
     {
         $data = $request->validate([
             'page' => 'integer|min:1',
-            'role' => 'string'
+            'role' => 'string',
         ]);
 
         return Inertia::render('admin/user-index', $data);

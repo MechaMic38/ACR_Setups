@@ -6,7 +6,7 @@ use App\Models\User;
 it('provides profile information to the user', function () {
     $user = User::factory()->create([
         'username' => 'MechaMic_38',
-        'email' => 'acr-mecha@example.com'
+        'email' => 'acr-mecha@example.com',
     ]);
 
     $this->actingAs($user, 'sanctum')

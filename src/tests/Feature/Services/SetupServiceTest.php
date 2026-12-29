@@ -36,7 +36,7 @@ it('creates a setup with its configuration and associated entities', function ()
             'FrontLeft' => 'TestCompound',
             'FrontRight' => 'TestCompound',
             'RearLeft' => 'TestCompound',
-            'RearRight' => 'TestCompound'
+            'RearRight' => 'TestCompound',
         ],
         'settings' => [
             'TestSetting' => 38,
@@ -62,7 +62,7 @@ it('creates a setup with its configuration and associated entities', function ()
         ->and($setup->configuration)->not->toBeNull()
         ->and($setup->configuration->tires)->toBe($configuration['tires'])
         ->and($setup->configuration->settings)->toBe($configuration['settings'])
-        ->and((int) $user->fresh()->usage['setups_count'])->toBe(1);;
+        ->and((int) $user->fresh()->usage['setups_count'])->toBe(1);
 });
 
 it('does not create a setup when the user has reached their setup limit', function () {
@@ -125,7 +125,7 @@ it('updates a setup configuration', function () {
             'FrontLeft' => 'UpdatedCompound',
             'FrontRight' => 'UpdatedCompound',
             'RearLeft' => 'UpdatedCompound',
-            'RearRight' => 'UpdatedCompound'
+            'RearRight' => 'UpdatedCompound',
         ],
         'settings' => [
             'TestSetting' => 99,

@@ -47,7 +47,7 @@ class ReviseSetupRequest extends FormRequest
             new ValidateSetupConfiguration(
                 $location,
                 $vehicle,
-                new SetupConfigurationValidator()
+                new SetupConfigurationValidator
             ),
         ];
     }

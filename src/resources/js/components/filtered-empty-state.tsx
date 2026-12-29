@@ -1,6 +1,7 @@
 import React from 'react';
 
 import { FiFilter, FiGrid } from 'react-icons/fi';
+
 import Button from './ui/button';
 
 interface FilteredEmptyStateProps {
@@ -47,18 +48,18 @@ const FilteredEmptyState: React.FC<FilteredEmptyStateProps> = ({
     const action = hasActiveFilters ? (
         <Button
             onClick={onClearFilters}
-            variant='primary'
-            appearance='solid'
-            size='lg'
+            variant="primary"
+            appearance="solid"
+            size="lg"
         >
             Clear Search
         </Button>
     ) : onCreate ? (
         <Button
             onClick={onCreate}
-            variant='primary'
-            appearance='solid'
-            size='lg'
+            variant="primary"
+            appearance="solid"
+            size="lg"
         >
             Create {entityName.charAt(0).toUpperCase() + entityName.slice(1)}
         </Button>

@@ -18,7 +18,7 @@ export default function SetupWizardHero({
     subTitle,
 }: SetupWizardHeroProps) {
     return (
-        <section className="relative isolate w-full mb-10 overflow-hidden rounded-3xl border border-surfaceContainerHigh/80 bg-linear-to-br from-primaryContainer/30 via-surfaceContainer/80 to-tertiaryContainer/25 px-6 py-8 shadow-lg sm:px-8 sm:py-10">
+        <section className="relative isolate mb-10 w-full overflow-hidden rounded-3xl border border-surfaceContainerHigh/80 bg-linear-to-br from-primaryContainer/30 via-surfaceContainer/80 to-tertiaryContainer/25 px-6 py-8 shadow-lg sm:px-8 sm:py-10">
             {/* Ambient Background */}
             <div
                 aria-hidden="true"

@@ -1,7 +1,6 @@
 <?php
 
 use App\Models\User;
-use App\Services\AccountDeletionService;
 use Illuminate\Support\Facades\Hash;
 
 test('authenticated users can update their password', function () {

@@ -114,8 +114,7 @@ test('a guest can confirm an email change and is redirected to login', function 
 
     Notification::assertSentOnDemand(
         EmailAddressChanged::class,
-        fn ($notification, $channels, $notifiable) =>
-            $notifiable->routeNotificationFor('mail') === 'current@example.com',
+        fn ($notification, $channels, $notifiable) => $notifiable->routeNotificationFor('mail') === 'current@example.com',
     );
 });
 
@@ -215,8 +214,7 @@ test('an authenticated user can request another email change confirmation link',
 
     Notification::assertSentOnDemand(
         VerifyPendingEmailChange::class,
-        fn ($notification, $channels, $notifiable) =>
-            $notifiable->routeNotificationFor('mail') === 'pending@example.com',
+        fn ($notification, $channels, $notifiable) => $notifiable->routeNotificationFor('mail') === 'pending@example.com',
     );
 });
 

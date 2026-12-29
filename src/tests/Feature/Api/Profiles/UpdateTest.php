@@ -28,8 +28,7 @@ test('profile information can be updated', function () {
 
     Notification::assertSentOnDemand(
         VerifyPendingEmailChange::class,
-        fn ($notification, $channels, $notifiable) =>
-            $notifiable->routeNotificationFor('mail') === 'updated@example.com',
+        fn ($notification, $channels, $notifiable) => $notifiable->routeNotificationFor('mail') === 'updated@example.com',
     );
 });
 
@@ -47,7 +46,7 @@ test('non-lowercase email is not accepted', function () {
 
 test('refuses already existing username, if not belonging to the user itself', function () {
     $user = User::factory()->create();
-    $otherUser = User::factory()->create(['username' => "MechaMic_38"]);
+    $otherUser = User::factory()->create(['username' => 'MechaMic_38']);
 
     $this->actingAs($user, 'sanctum')
         ->patchJson(route('api.profile.update'), [
@@ -62,7 +61,7 @@ test('refuses already existing username, if not belonging to the user itself', f
 
 test('refuses already existing email, if not belonging to the user itself', function () {
     $user = User::factory()->create();
-    $otherUser = User::factory()->create(['email' => "mecha@example.com"]);
+    $otherUser = User::factory()->create(['email' => 'mecha@example.com']);
 
     $this->actingAs($user, 'sanctum')
         ->patchJson(route('api.profile.update'), [

@@ -4,6 +4,4 @@ namespace App\Exceptions;
 
 use RuntimeException;
 
-class SetupLimitReachedException extends RuntimeException
-{
-}
+class SetupLimitReachedException extends RuntimeException {}

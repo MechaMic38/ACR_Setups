@@ -17,9 +17,8 @@ class SetupCompatibilityService extends Service
      * Assess whether an existing setup configuration is valid
      * under a new setup blueprint.
      *
-     * @param Setup $setup The setup that has to be checked for compatibility.
-     * @param SetupBlueprint $newBlueprint The blueprint against which to check for compatibility.
-     *
+     * @param  Setup  $setup  The setup that has to be checked for compatibility.
+     * @param  SetupBlueprint  $newBlueprint  The blueprint against which to check for compatibility.
      * @return SetupCompatibilityResult The result of the compatibility assessment.
      */
     public function assess(

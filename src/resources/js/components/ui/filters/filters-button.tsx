@@ -14,7 +14,7 @@ export default function FiltersButton({ onClick, active }: FiltersButtonProps) {
             variant="secondary"
             appearance="surfaceUnlit"
             size="md"
-            className='text-md'
+            className="text-md"
         >
             <FiFilter className="text-onSurface/70" />
             Filters

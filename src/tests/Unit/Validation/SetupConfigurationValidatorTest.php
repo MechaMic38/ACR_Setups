@@ -4,7 +4,7 @@ use App\Models\SetupConfiguration;
 use App\Validation\SetupConfigurationValidator;
 
 beforeEach(function () {
-    $this->validator = new SetupConfigurationValidator();
+    $this->validator = new SetupConfigurationValidator;
 
     $this->validTireIds = [
         'TarmacSoft',

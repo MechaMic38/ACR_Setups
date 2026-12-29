@@ -40,7 +40,7 @@ class VehicleController extends Controller
     {
         $data = $request->validate([
             'page' => 'integer|min:1',
-            'location_id' => 'string'
+            'location_id' => 'string',
         ]);
 
         $vehicle->load(['category', 'manufacturer']);
@@ -48,7 +48,7 @@ class VehicleController extends Controller
         return Inertia::render('public/vehicle-show', [
             'vehicle' => new VehicleResource($vehicle),
             'page' => $data['page'] ?? null,
-            'location_id' => $data['location_id'] ?? null
+            'location_id' => $data['location_id'] ?? null,
         ]);
     }
 }

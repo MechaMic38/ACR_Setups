@@ -19,18 +19,16 @@ class SetupService extends Service
     /**
      * Creates a new setup, including a setup configuration, associated with the given user.
      *
-     * @param array $data The data for the setup.
-     * @param array $configuration The configuration data for the setup.
-     * @param \App\Models\User $user The user associated with the setup.
-     *
-     * @return \App\Models\Setup The newly created setup instance.
+     * @param  array  $data  The data for the setup.
+     * @param  array  $configuration  The configuration data for the setup.
+     * @param  User  $user  The user associated with the setup.
+     * @return Setup The newly created setup instance.
      */
     public function createSetup(
         array $data,
         array $configuration,
         User $user
-    ): Setup
-    {
+    ): Setup {
         // Get current game version
         $gameVersion = $this->gameVersionService->getCurrent();
         $data['game_version_id'] = $gameVersion->id;
@@ -56,16 +54,14 @@ class SetupService extends Service
     /**
      * Updates an existing setup data.
      *
-     * @param \App\Models\Setup $setup The setup instance to be updated.
-     * @param array $data The new data for the setup.
-     *
-     * @return \App\Models\Setup The updated setup instance.
+     * @param  Setup  $setup  The setup instance to be updated.
+     * @param  array  $data  The new data for the setup.
+     * @return Setup The updated setup instance.
      */
     public function updateSetup(
         Setup $setup,
         array $data,
-    ): Setup
-    {
+    ): Setup {
         // Update the setup record
         $setup->update($data);
 
@@ -75,16 +71,14 @@ class SetupService extends Service
     /**
      * Updates the configuration associated with a setup.
      *
-     * @param \App\Models\Setup $setup The setup instance to be updated.
-     * @param array $configuration The new configuration data for the setup.
-     *
-     * @return \App\Models\Setup The updated setup instance.
+     * @param  Setup  $setup  The setup instance to be updated.
+     * @param  array  $configuration  The new configuration data for the setup.
+     * @return Setup The updated setup instance.
      */
     public function updateConfiguration(
         Setup $setup,
         array $configuration
-    ): Setup
-    {
+    ): Setup {
         // Update the setup configuration record
         $setup->configuration->update($configuration);
 
@@ -97,18 +91,16 @@ class SetupService extends Service
      * The revision operation also updated the setup to the latest game version and
      * its associated blueprint to the current vehicle blueprint.
      *
-     * @param \App\Models\Setup $setup The setup instance to be updated.
-     * @param array $data The new data for the setup.
-     * @param array $configuration The new configuration data for the setup.
-     *
-     * @return \App\Models\Setup The updated setup instance.
+     * @param  Setup  $setup  The setup instance to be updated.
+     * @param  array  $data  The new data for the setup.
+     * @param  array  $configuration  The new configuration data for the setup.
+     * @return Setup The updated setup instance.
      */
     public function reviseSetup(
         Setup $setup,
         array $data,
         array $configuration
-    ): Setup
-    {
+    ): Setup {
         // Get current game version
         $gameVersion = $this->gameVersionService->getCurrent();
         $data['game_version_id'] = $gameVersion->id;
@@ -135,9 +127,7 @@ class SetupService extends Service
     /**
      * Deletes a setup and its associated configuration.
      *
-     * @param \App\Models\Setup $setup The setup instance to be deleted.
-     *
-     * @return void
+     * @param  Setup  $setup  The setup instance to be deleted.
      */
     public function deleteSetup(Setup $setup): void
     {
@@ -159,9 +149,7 @@ class SetupService extends Service
      * This method does not start its own transaction. The caller is responsible
      * for wrapping the operation in a database transaction.
      *
-     * @param User $user The user whose setups should be deleted.
-     *
-     * @return void
+     * @param  User  $user  The user whose setups should be deleted.
      */
     public function deleteSetupsForUser(User $user): void
     {
@@ -178,9 +166,7 @@ class SetupService extends Service
     /**
      * Deletes a setup and its associated configuration without starting a transaction.
      *
-     * @param Setup $setup The setup instance to be deleted.
-     *
-     * @return void
+     * @param  Setup  $setup  The setup instance to be deleted.
      */
     private function deleteSetupRecords(Setup $setup): void
     {
@@ -192,6 +178,7 @@ class SetupService extends Service
     {
         // Load vehicle
         $vehicle = Vehicle::findOrFail($vehicleId);
+
         return $vehicle->setupBlueprint;
     }
 
@@ -205,7 +192,7 @@ class SetupService extends Service
             ->increment('usage.setups_count');
 
         if ($updated !== 1) {
-            throw new SetupLimitReachedException();
+            throw new SetupLimitReachedException;
         }
     }
 

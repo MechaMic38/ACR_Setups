@@ -25,7 +25,7 @@ dataset('invalid usernames', [
 it('accepts valid usernames', function (string $username) {
     $validator = Validator::make(
         ['username' => $username],
-        ['username' => [new ValidUsername()]]
+        ['username' => [new ValidUsername]]
     );
 
     expect($validator->passes())->toBeTrue();
@@ -34,7 +34,7 @@ it('accepts valid usernames', function (string $username) {
 it('rejects invalid usernames', function (string $username) {
     $validator = Validator::make(
         ['username' => $username],
-        ['username' => [new ValidUsername()]]
+        ['username' => [new ValidUsername]]
     );
 
     expect($validator->passes())->toBeFalse();

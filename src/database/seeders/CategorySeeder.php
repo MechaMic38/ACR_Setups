@@ -19,7 +19,7 @@ class CategorySeeder extends Seeder
     public function run(): void
     {
         // Load the JSON file
-        $jsonPath = database_path('seeders/assets/json' . '/' . $this->filename);
+        $jsonPath = database_path('seeders/assets/json'.'/'.$this->filename);
         $json = File::get($jsonPath);
         $data = json_decode($json, true);
 

@@ -61,6 +61,7 @@ class VehicleController extends Controller
     public function show(Vehicle $vehicle)
     {
         $vehicle->load(['category', 'manufacturer']);
+
         return new VehicleResource($vehicle);
     }
 }

@@ -26,9 +26,9 @@ import ActiveFilters, {
     ActiveFilter,
 } from '@/components/ui/filters/active-filters';
 import FilterPanel from '@/components/ui/filters/filter-panel';
+import VehicleHero from '@/components/ui/heroes/vehicle-hero';
 import LocationListbox from '@/components/ui/listboxes/location-list-box';
 import SurfaceConditionListbox from '@/components/ui/listboxes/surface-condition-list-box';
-import VehicleHero from '@/components/ui/heroes/vehicle-hero';
 
 interface VehicleShowProps {
     vehicle: Vehicle;
@@ -207,7 +207,7 @@ export default function VehicleShow({
     );
 
     return (
-        <UserLayout contentClassName='p-0'>
+        <UserLayout contentClassName="p-0">
             <Head title={`${vehicle.name} Setups`} />
 
             {/* Vehicle Hero */}

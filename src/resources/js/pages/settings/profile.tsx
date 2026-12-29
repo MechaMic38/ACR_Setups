@@ -1,7 +1,9 @@
 import { FiUser } from 'react-icons/fi';
 
 import SettingsPageLayout from '@/layouts/settings-page-layout';
+
 import SettingsSection from '@/components/settings/settings-section';
+
 import UpdateProfileInformationForm from './partials/update-profile-information-form';
 
 interface ProfilePageProps {

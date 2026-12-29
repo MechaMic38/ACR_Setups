@@ -35,11 +35,9 @@ it('returns the setup definition associated with the current game version', func
         ]);
 });
 
-
 it('returns 404 when no current game version exists', function () {
     GameVersion::factory()->notCurrent()->create();
 
     $this->getJson(route('api.setup-definitions.current'))
         ->assertNotFound();
 });
-

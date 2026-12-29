@@ -116,8 +116,7 @@ test('request creates a deletion request for an eligible account', function () {
 
     Notification::assertSentOnDemand(
         ConfirmAccountDeletion::class,
-        fn ($notification, $channels, $notifiable) =>
-            $notifiable->routeNotificationFor('mail') === $user->email,
+        fn ($notification, $channels, $notifiable) => $notifiable->routeNotificationFor('mail') === $user->email,
     );
 });
 

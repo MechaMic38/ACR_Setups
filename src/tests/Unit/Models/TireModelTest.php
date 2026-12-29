@@ -11,7 +11,7 @@ test('casts type and surface to their enums', function () {
             SurfaceConditionEnum::DRY->value,
             SurfaceConditionEnum::WET->value,
             SurfaceConditionEnum::ICE->value,
-        ]
+        ],
     ]);
 
     expect($tire->type)->toBe(SurfaceTypeEnum::TARMAC);

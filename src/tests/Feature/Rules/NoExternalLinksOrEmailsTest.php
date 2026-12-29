@@ -44,7 +44,7 @@ dataset('invalid text containing external links or emails', [
 it('accepts text without external links or emails', function (string $value) {
     $validator = Validator::make(
         ['description' => $value],
-        ['description' => [new NoExternalLinksOrEmails()]]
+        ['description' => [new NoExternalLinksOrEmails]]
     );
 
     expect($validator->passes())->toBeTrue();
@@ -53,7 +53,7 @@ it('accepts text without external links or emails', function (string $value) {
 it('rejects text containing external links or emails', function (string $value) {
     $validator = Validator::make(
         ['description' => $value],
-        ['description' => [new NoExternalLinksOrEmails()]]
+        ['description' => [new NoExternalLinksOrEmails]]
     );
 
     expect($validator->passes())->toBeFalse();
@@ -62,7 +62,7 @@ it('rejects text containing external links or emails', function (string $value) 
 it('provides a descriptive validation message', function () {
     $validator = Validator::make(
         ['description' => 'Contact me at michael@example.com'],
-        ['description' => [new NoExternalLinksOrEmails()]]
+        ['description' => [new NoExternalLinksOrEmails]]
     );
 
     expect($validator->errors()->first('description'))

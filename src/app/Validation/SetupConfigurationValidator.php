@@ -10,10 +10,9 @@ class SetupConfigurationValidator
     /**
      * Validate a configuration against a blueprint and location.
      *
-     * @param array $validTireIds The location valid tire IDs.
-     * @param array $blueprintSettings The blueprint settings used to create the setup.
-     * @param array $configuration The setup configuration to validate.
-     *
+     * @param  array  $validTireIds  The location valid tire IDs.
+     * @param  array  $blueprintSettings  The blueprint settings used to create the setup.
+     * @param  array  $configuration  The setup configuration to validate.
      * @return SetupConfigurationAnalysis The configuration analysis result.
      */
     public function validate(
@@ -33,8 +32,8 @@ class SetupConfigurationValidator
     /**
      * Checks if the provided tires are valid for the given location.
      *
-     * @param array $validTireIds The location valid tire IDs.
-     * @param array $tires The tire configuration to validate.
+     * @param  array  $validTireIds  The location valid tire IDs.
+     * @param  array  $tires  The tire configuration to validate.
      */
     private function validateTires(
         array $validTireIds,
@@ -64,9 +63,9 @@ class SetupConfigurationValidator
     /**
      * Validates the provided settings against the vehicle's setup blueprint.
      *
-     * @param array $blueprintSettings The blueprint settings used to create the setup.
-     * @param array $settings The settings configuration to validate.
-     * @param array $tires The tire configuration to validate.
+     * @param  array  $blueprintSettings  The blueprint settings used to create the setup.
+     * @param  array  $settings  The settings configuration to validate.
+     * @param  array  $tires  The tire configuration to validate.
      */
     private function validateSettings(
         array $blueprintSettings,
@@ -150,8 +149,8 @@ class SetupConfigurationValidator
     /**
      * Validates a boolean setting.
      *
-     * @param array &$errors The error list reference.
-     * @param mixed $value The value of the setting to validate.
+     * @param  array  &$errors  The error list reference.
+     * @param  mixed  $value  The value of the setting to validate.
      */
     private function validateBooleanSetting(
         array &$errors,
@@ -165,9 +164,9 @@ class SetupConfigurationValidator
     /**
      * Validates an integer setting.
      *
-     * @param array &$errors The error list reference.
-     * @param array $range The allowed range for the integer value (e.g., ['min' => 0, 'max' => 100]).
-     * @param mixed $value The value of the setting to validate.
+     * @param  array  &$errors  The error list reference.
+     * @param  array  $range  The allowed range for the integer value (e.g., ['min' => 0, 'max' => 100]).
+     * @param  mixed  $value  The value of the setting to validate.
      */
     private function validateIntegerSetting(
         array &$errors,
@@ -176,6 +175,7 @@ class SetupConfigurationValidator
     ): void {
         if (! is_int($value)) {
             $errors[] = 'The value must be an integer.';
+
             return;
         }
 
@@ -188,17 +188,18 @@ class SetupConfigurationValidator
     /**
      * Validates a float setting.
      *
-     * @param array &$errors The error list reference.
-     * @param array $range The allowed range for the float value (e.g., ['min' => 0.0, 'max' => 100.0]).
-     * @param mixed $value The value of the setting to validate.
+     * @param  array  &$errors  The error list reference.
+     * @param  array  $range  The allowed range for the float value (e.g., ['min' => 0.0, 'max' => 100.0]).
+     * @param  mixed  $value  The value of the setting to validate.
      */
     private function validateFloatSetting(
         array &$errors,
         array $range,
         mixed $value,
     ): void {
-        if (! is_float($value) && ! is_integer($value)) {
+        if (! is_float($value) && ! is_int($value)) {
             $errors[] = 'The value must be a float or integer.';
+
             return;
         }
 
@@ -211,11 +212,11 @@ class SetupConfigurationValidator
     /**
      * Validates a setting that references a database set of options.
      *
-     * @param array &$errors The error list reference.
-     * @param array $rules The rules associated with the setting.
-     * @param mixed $value The value of the setting to validate.
-     * @param array $settings The entire settings array for context (if needed).
-     * @param array $tires The entire tires array for context (if needed).
+     * @param  array  &$errors  The error list reference.
+     * @param  array  $rules  The rules associated with the setting.
+     * @param  mixed  $value  The value of the setting to validate.
+     * @param  array  $settings  The entire settings array for context (if needed).
+     * @param  array  $tires  The entire tires array for context (if needed).
      */
     private function validateDatabaseReferenceSetting(
         array &$errors,
@@ -239,10 +240,9 @@ class SetupConfigurationValidator
     /**
      * Resolves the options for a setting based on its rules and the current context.
      *
-     * @param array $rules The rules associated with the setting.
-     * @param array $settings The entire settings array for context (if needed).
-     * @param array $tires The entire tires array for context (if needed).
-     *
+     * @param  array  $rules  The rules associated with the setting.
+     * @param  array  $settings  The entire settings array for context (if needed).
+     * @param  array  $tires  The entire tires array for context (if needed).
      * @return array|null The resolved options, or null if the options cannot be resolved.
      */
     private function resolveOptions(

@@ -49,8 +49,8 @@ class GoogleAuthController extends Controller
                     ->route('login')
                     ->withErrors([
                         'email' => 'An account with this email already exists. '
-                            . 'Please sign in with your existing credentials '
-                            . 'and connect your Google account from settings.',
+                            .'Please sign in with your existing credentials '
+                            .'and connect your Google account from settings.',
                     ]);
             }
 
@@ -94,7 +94,7 @@ class GoogleAuthController extends Controller
 
         // Append a random suffix if the username is already taken.
         while (User::where('username', $username)->exists()) {
-            $username = $base . '_' . Str::lower(Str::random(6));
+            $username = $base.'_'.Str::lower(Str::random(6));
         }
 
         return $username;

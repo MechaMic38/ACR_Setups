@@ -3,16 +3,13 @@ import { PropsWithChildren, useState } from 'react';
 import * as webMainRoutes from '@/routes';
 import { Link, usePage } from '@inertiajs/react';
 import { BsTools } from 'react-icons/bs';
-import { FaCar } from 'react-icons/fa';
 import {
     FiChevronDown,
-    FiHome,
     FiLogOut,
     FiMapPin,
     FiMenu,
     FiSettings,
     FiTag,
-    FiUser,
     FiUsers,
     FiX,
 } from 'react-icons/fi';
@@ -201,8 +198,8 @@ export default function AdminLayout({ children }: PropsWithChildren) {
                                             href={webSettingsProfileRoutes.edit()}
                                             className="flex items-center rounded-lg px-3 py-2 text-sm text-onSurface transition-all duration-200 hover:bg-surfaceContainerHigh"
                                         >
-                                            <FiUser className="mr-2 h-4 w-4 text-onSurface/70" />
-                                            Profile Settings
+                                            <FiSettings className="mr-2 h-4 w-4 text-onSurface/70" />
+                                            Settings
                                         </Dropdown.Link>
                                         <Dropdown.Link
                                             href={webMainRoutes.logout()}

@@ -6,12 +6,10 @@ import { BsWrenchAdjustable } from 'react-icons/bs';
 import {
     FiChevronDown,
     FiHome,
-    FiInfo,
     FiLogIn,
     FiMapPin,
     FiMenu,
     FiSettings,
-    FiUser,
     FiUserPlus,
     FiX,
 } from 'react-icons/fi';
@@ -190,8 +188,8 @@ export default function UserLayout({
                                                     href={webSettingsProfileRoutes.edit()}
                                                     className="flex items-center rounded-lg px-3 py-2 text-sm text-onSurface transition-all duration-200 hover:bg-surfaceContainerHigh"
                                                 >
-                                                    <FiUser className="mr-2 h-4 w-4" />
-                                                    Profile Settings
+                                                    <FiSettings className="mr-2 h-4 w-4" />
+                                                    Settings
                                                 </Dropdown.Link>
                                                 <Dropdown.Link
                                                     href={webMainRoutes.logout()}
@@ -311,8 +309,8 @@ export default function UserLayout({
                                         className="flex w-full items-center rounded-xl px-4 py-2 text-sm text-onSurface transition-all duration-200 hover:bg-surfaceContainerHigh"
                                         onClick={() => setMobileMenuOpen(false)}
                                     >
-                                        <FiUser className="mr-2 h-4 w-4" />
-                                        Profile Settings
+                                        <FiSettings className="mr-2 h-4 w-4" />
+                                        Settings
                                     </Link>
                                     <Link
                                         href={webMainRoutes.logout()}

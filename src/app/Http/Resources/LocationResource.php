@@ -38,7 +38,7 @@ class LocationResource extends JsonResource
             ),
 
             'imgBannerPath' => Storage::disk('public')->url($this->img_banner_path),
-            'imgBgPath' => Storage::disk('public')->url($this->img_bg_path)
+            'imgBgPath' => Storage::disk('public')->url($this->img_bg_path),
         ];
     }
 }

@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 
-
 type SectionTone = 'primary' | 'secondary' | 'danger';
 
 interface SettingsSectionProps {

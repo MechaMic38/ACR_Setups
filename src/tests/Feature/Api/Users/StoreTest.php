@@ -113,7 +113,7 @@ it('rejects invalid email addresses', function (string $email) {
 it('rejects emails longer than 255 characters', function () {
     $this->postJson(route('api.users.store'), [
         'username' => 'test_user',
-        'email' => str_repeat('a', 245) . '@example.test',
+        'email' => str_repeat('a', 245).'@example.test',
         'password' => 'A-strong-Password-123!',
     ])
         ->assertUnprocessable()

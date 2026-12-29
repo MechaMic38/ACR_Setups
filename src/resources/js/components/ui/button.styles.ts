@@ -1,6 +1,7 @@
 import { cn } from '@/lib/utils';
 
-type ButtonVariant = 'primary' | 'secondary' | 'tertiary' | 'warning' | 'danger';
+type ButtonVariant =
+    'primary' | 'secondary' | 'tertiary' | 'warning' | 'danger';
 type ButtonAppearance =
     'solid' | 'soft' | 'surfaceLit' | 'surfaceUnlit' | 'ghost';
 type ButtonSize = 'sm' | 'md' | 'lg';

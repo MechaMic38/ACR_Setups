@@ -54,8 +54,7 @@ test('an authenticated user can request account deletion', function () {
 
     Notification::assertSentOnDemand(
         ConfirmAccountDeletion::class,
-        fn ($notification, $channels, $notifiable) =>
-            $notifiable->routeNotificationFor('mail') === $user->email,
+        fn ($notification, $channels, $notifiable) => $notifiable->routeNotificationFor('mail') === $user->email,
     );
 });
 

@@ -138,9 +138,7 @@ function SettingShell({
     // Overlay styling
     const overlayClassName =
         revisionStyle?.overlay ??
-        (isActive
-            ? 'bg-primary/4'
-            : 'bg-transparent group-hover:bg-primary/4');
+        (isActive ? 'bg-primary/4' : 'bg-transparent group-hover:bg-primary/4');
 
     return (
         <div

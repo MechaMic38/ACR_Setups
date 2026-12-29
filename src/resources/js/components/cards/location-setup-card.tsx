@@ -6,6 +6,7 @@ import { Location } from '@/types';
 import { SURFACE_TYPES_MAP } from '@/constants';
 
 import * as webLocationRoutes from '@/routes/locations';
+
 import LinkButton from '../ui/link-button';
 
 interface LocationSetupCardProps {
@@ -57,9 +58,9 @@ export default function LocationSetupCard({
                 <LinkButton
                     href={webLocationRoutes.show(location.id)}
                     className="w-full px-4 py-3"
-                    variant='primary'
-                    appearance='soft'
-                    size='lg'
+                    variant="primary"
+                    appearance="soft"
+                    size="lg"
                 >
                     View Setups
                     <FiChevronRight />

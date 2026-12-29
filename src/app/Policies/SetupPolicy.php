@@ -29,7 +29,6 @@ class SetupPolicy
             : Response::deny('Unauthorized.');
     }
 
-
     /**
      * Determine whether the user can revise the model.
      */

@@ -7,7 +7,7 @@ it('renders the user setup index with the supplied filters', function () {
     $user = User::factory()->create();
     $this->actingAs($user);
 
-    $this->get(route('users.setups.index', $user) . '?page=2&vehicle_id=vehicle-id&location_id=location-id')
+    $this->get(route('users.setups.index', $user).'?page=2&vehicle_id=vehicle-id&location_id=location-id')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('setups/user-index')
@@ -25,7 +25,7 @@ it('rejects invalid query parameters', function (string $query, array $errors) {
     $this->actingAs($user);
 
     $this->from(route('users.setups.index', $user))
-        ->get(route('users.setups.index', $user) . "?$query")
+        ->get(route('users.setups.index', $user)."?$query")
         ->assertSessionHasErrors($errors);
 })->with([
     'page must be a positive integer' => [

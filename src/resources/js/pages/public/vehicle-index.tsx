@@ -15,13 +15,13 @@ import useAxiosForm from '@/hooks/use-axios-form';
 import UserLayout from '@/layouts/user-layout';
 
 import VehicleSetupCard from '@/components/cards/vehicle-setup-card';
-import CatalogHero from '@/components/ui/heroes/catalog-hero';
 import FilteredEmptyState from '@/components/filtered-empty-state';
 import VehicleSetupCardSkeleton from '@/components/skeletons/vehicle-setup-card-skeleton';
 import ActiveFilters, {
     ActiveFilter,
 } from '@/components/ui/filters/active-filters';
 import FilterPanel from '@/components/ui/filters/filter-panel';
+import CatalogHero from '@/components/ui/heroes/catalog-hero';
 import CategoryListbox from '@/components/ui/listboxes/category-list-box';
 import ManufacturerListbox from '@/components/ui/listboxes/manufacturer-list-box';
 
@@ -117,7 +117,7 @@ export default function VehicleIndex() {
     );
 
     return (
-        <UserLayout contentClassName='p-0'>
+        <UserLayout contentClassName="p-0">
             <Head title="Rally Vehicles" />
 
             {/* Hero Section */}

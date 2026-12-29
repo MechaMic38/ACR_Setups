@@ -4,7 +4,7 @@ use App\Enums\UserRole;
 use App\Models\User;
 
 test('has the correct default attributes', function () {
-    $user = new User();
+    $user = new User;
 
     expect($user->role)->toBe(UserRole::USER);
 });

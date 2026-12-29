@@ -9,11 +9,11 @@ import * as webRegisterRoutes from '@/routes/register';
 
 import AuthLayout from '@/layouts/auth-layout';
 
+import GoogleAuthButton from '@/components/auth/google-auth-button';
 import InputError from '@/components/form/input-error';
 import InputLabel from '@/components/form/input-label';
 import TextInput from '@/components/form/text-input';
 import Button from '@/components/ui/button';
-import GoogleAuthButton from '@/components/auth/google-auth-button';
 
 export default function Register() {
     const { data, setData, post, processing, errors, reset } = useForm({
@@ -67,7 +67,7 @@ export default function Register() {
             <Head title="Register" />
 
             {/* Google Authentication */}
-            <div className="space-y-6 mb-6">
+            <div className="mb-6 space-y-6">
                 <GoogleAuthButton />
 
                 {/* Divider */}

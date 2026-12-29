@@ -362,8 +362,7 @@ test('confirm updates the email and verifies it', function () {
 
     Notification::assertSentOnDemand(
         EmailAddressChanged::class,
-        fn ($notification, $channels, $notifiable) =>
-            $notifiable->routeNotificationFor('mail') === 'current@example.com',
+        fn ($notification, $channels, $notifiable) => $notifiable->routeNotificationFor('mail') === 'current@example.com',
     );
 
     // A confirmed token must not be reusable.

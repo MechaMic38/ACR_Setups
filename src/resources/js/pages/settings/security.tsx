@@ -2,6 +2,7 @@ import { FcGoogle } from 'react-icons/fc';
 import { FiKey, FiShield } from 'react-icons/fi';
 
 import SettingsPageLayout from '@/layouts/settings-page-layout';
+
 import SettingsSection from '@/components/settings/settings-section';
 
 import UpdatePasswordForm from './partials/update-password-form';

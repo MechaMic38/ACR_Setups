@@ -26,7 +26,7 @@ class LocationController extends Controller
     {
         $data = $request->validate([
             'page' => 'integer|min:1',
-            'surface_type' => 'string'
+            'surface_type' => 'string',
         ]);
 
         return Inertia::render('admin/location-index', $data);
@@ -39,13 +39,13 @@ class LocationController extends Controller
     {
         $data = $request->validate([
             'page' => 'integer|min:1',
-            'vehicle_id' => 'string'
+            'vehicle_id' => 'string',
         ]);
 
         return Inertia::render('public/location-show', [
             'location' => new LocationResource($location),
             'page' => $data['page'] ?? null,
-            'vehicle_id' => $data['vehicle_id'] ?? null
+            'vehicle_id' => $data['vehicle_id'] ?? null,
         ]);
     }
 }

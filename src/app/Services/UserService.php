@@ -15,10 +15,6 @@ class UserService extends Service
 
     /**
      * Create a new user.
-     *
-     * @param array $data
-     * @param UserRole|null $role
-     * @return User
      */
     public function createUser(array $data, ?UserRole $role = null): User
     {
@@ -35,11 +31,6 @@ class UserService extends Service
 
     /**
      * Update a user.
-     *
-     * @param User $user
-     * @param array $data
-     * @param UserRole|null $role
-     * @return User
      */
     public function updateUser(User $user, array $data, ?UserRole $role = null): User
     {
@@ -56,9 +47,6 @@ class UserService extends Service
 
     /**
      * Deletes a user and all their associated setups.
-     *
-     * @param User $user
-     * @return void
      */
     public function deleteUser(User $user): void
     {

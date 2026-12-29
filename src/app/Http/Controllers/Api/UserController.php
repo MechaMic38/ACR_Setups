@@ -25,7 +25,7 @@ class UserController extends Controller
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
             'username' => ['sometimes', 'string', 'max:100'],
             'email' => ['sometimes', 'string', 'max:100'],
-            'role' => ['sometimes', 'string', new Enum(UserRole::class)]
+            'role' => ['sometimes', 'string', new Enum(UserRole::class)],
         ]);
 
         $users = User::query()

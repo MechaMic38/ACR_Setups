@@ -6,7 +6,7 @@ use Inertia\Testing\AssertableInertia as Assert;
 it('renders the location page with its resource and filters', function () {
     $location = Location::factory()->create();
 
-    $this->get(route('locations.show', $location) . '?page=2&vehicle_id=vehicle-123')
+    $this->get(route('locations.show', $location).'?page=2&vehicle_id=vehicle-123')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('public/location-show')
@@ -33,7 +33,7 @@ it('provides null values for absent filters', function () {
 it('validates the page and vehicle filters', function (string $query, string $field) {
     $location = Location::factory()->create();
 
-    $this->get(route('locations.show', $location) . "?$query")
+    $this->get(route('locations.show', $location)."?$query")
         ->assertSessionHasErrors($field);
 })->with([
     'invalid page' => ['page=0', 'page'],

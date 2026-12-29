@@ -15,13 +15,13 @@ import useAxiosForm from '@/hooks/use-axios-form';
 import UserLayout from '@/layouts/user-layout';
 
 import LocationSetupCard from '@/components/cards/location-setup-card';
-import CatalogHero from '@/components/ui/heroes/catalog-hero';
 import FilteredEmptyState from '@/components/filtered-empty-state';
 import LocationSetupCardSkeleton from '@/components/skeletons/location-setup-card-skeleton';
 import ActiveFilters, {
     ActiveFilter,
 } from '@/components/ui/filters/active-filters';
 import FilterPanel from '@/components/ui/filters/filter-panel';
+import CatalogHero from '@/components/ui/heroes/catalog-hero';
 import SurfaceTypeListbox from '@/components/ui/listboxes/surface-type-list-box';
 
 export default function LocationIndex() {
@@ -77,7 +77,7 @@ export default function LocationIndex() {
     });
 
     return (
-        <UserLayout contentClassName='p-0'>
+        <UserLayout contentClassName="p-0">
             <Head title="Rally Locations" />
 
             {/* Hero Section */}

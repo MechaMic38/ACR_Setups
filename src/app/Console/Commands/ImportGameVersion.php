@@ -32,7 +32,7 @@ class ImportGameVersion extends Command
 
             if ($e->validationFailure) {
                 $this->error(
-                    count($e->errors) . ' validation error(s). Nothing was imported.'
+                    count($e->errors).' validation error(s). Nothing was imported.'
                 );
             }
 

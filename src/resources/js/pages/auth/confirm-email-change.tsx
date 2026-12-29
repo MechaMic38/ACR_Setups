@@ -101,7 +101,7 @@ export default function ConfirmEmailChange({
                             variant="secondary"
                             appearance="ghost"
                             size="lg"
-                            className='underline'
+                            className="underline"
                         >
                             Return to sign in
                         </LinkButton>
@@ -113,7 +113,7 @@ export default function ConfirmEmailChange({
                             variant="secondary"
                             appearance="ghost"
                             size="lg"
-                            className='underline'
+                            className="underline"
                         >
                             Log Out
                         </LinkButton>

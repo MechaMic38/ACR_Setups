@@ -60,11 +60,11 @@ test('refuses to import the same version twice', function () {
 test('stores images under the model storage paths and saves those paths', function () {
     GameVersionImportTestData::importDrop(GameDrop::make()->withImages()->write())->assertSuccessful();
 
-    $path = Vehicle::STORAGE_IMG_PATH . '/VehicleA.png';
+    $path = Vehicle::STORAGE_IMG_PATH.'/VehicleA.png';
     Storage::disk('public')->assertExists($path);
     expect(Vehicle::find('VehicleA')->img_path)->toBe($path)
-        ->and(Location::find('Alsace')->img_banner_path)->toBe(Location::STORAGE_IMG_BANNER_PATH . '/Alsace.png')
-        ->and(Location::find('Alsace')->img_bg_path)->toBe(Location::STORAGE_IMG_BG_PATH . '/Alsace.png');
+        ->and(Location::find('Alsace')->img_banner_path)->toBe(Location::STORAGE_IMG_BANNER_PATH.'/Alsace.png')
+        ->and(Location::find('Alsace')->img_bg_path)->toBe(Location::STORAGE_IMG_BG_PATH.'/Alsace.png');
 });
 
 test('invalidates game version caches after a successful import', function () {

@@ -9,8 +9,8 @@ import useAxiosForm from '@/hooks/use-axios-form';
 
 import InputError from '@/components/form/input-error';
 import InputLabel from '@/components/form/input-label';
-import Button from '@/components/ui/button';
 import TextInput from '@/components/form/text-input';
+import Button from '@/components/ui/button';
 
 interface UpdatePasswordFormData {
     current_password: string;
@@ -124,10 +124,10 @@ export default function UpdatePasswordForm({
                 <div className="flex items-center gap-4">
                     <Button
                         className="px-6 py-3"
-                        type='submit'
-                        variant='primary'
-                        appearance='solid'
-                        size='lg'
+                        type="submit"
+                        variant="primary"
+                        appearance="solid"
+                        size="lg"
                         disabled={isProcessing}
                     >
                         {isProcessing ? 'Updating...' : 'Update Password'}

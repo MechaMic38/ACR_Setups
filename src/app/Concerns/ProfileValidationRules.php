@@ -35,7 +35,7 @@ trait ProfileValidationRules
             'string',
             'min:5',
             'max:32',
-            new ValidUsername(),
+            new ValidUsername,
             $userId === null
                 ? Rule::unique(User::class, 'username')
                 : Rule::unique(User::class, 'username')->ignore($userId),

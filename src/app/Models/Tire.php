@@ -7,6 +7,7 @@ use App\Enums\SurfaceTypeEnum;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Casts\AsEnumCollection;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use MongoDB\Laravel\Eloquent\Model;
 
@@ -17,7 +18,7 @@ use MongoDB\Laravel\Eloquent\Model;
  * @property string $name The name of the tire.
  * @property string $description A brief description of the tire.
  * @property string $type The ideal surface type for the tire (e.g., asphalt, gravel).
- * @property \Illuminate\Database\Eloquent\Collection<int, SurfaceConditionEnum> $surface_conditions The surface conditions suitable for the tire (e.g., dry, wet, mixed).
+ * @property Collection<int, SurfaceConditionEnum> $surface_conditions The surface conditions suitable for the tire (e.g., dry, wet, mixed).
  */
 #[Table(name: 'tires')]
 #[Fillable([

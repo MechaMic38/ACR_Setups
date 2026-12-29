@@ -6,6 +6,7 @@ import { FiChevronRight } from 'react-icons/fi';
 import { Vehicle } from '@/types';
 
 import * as webVehicleRoutes from '@/routes/vehicles';
+
 import LinkButton from '../ui/link-button';
 
 interface VehicleSetupCardProps {
@@ -55,9 +56,9 @@ export default function VehicleSetupCard({ vehicle }: VehicleSetupCardProps) {
                 <LinkButton
                     href={webVehicleRoutes.show(vehicle.id)}
                     className="w-full px-4 py-3"
-                    variant='primary'
-                    appearance='soft'
-                    size='lg'
+                    variant="primary"
+                    appearance="soft"
+                    size="lg"
                 >
                     View Setups
                     <FiChevronRight />

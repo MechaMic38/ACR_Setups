@@ -16,7 +16,7 @@ return new class extends Migration
 
             // Only one document may have is_current = true
             $collection->unique('is_current', options: [
-                'partialFilterExpression' => ['is_current' => true]
+                'partialFilterExpression' => ['is_current' => true],
             ]);
         });
     }

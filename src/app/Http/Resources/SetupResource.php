@@ -17,7 +17,7 @@ class SetupResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        //echo "SetupResource toArray called\n"; // Debugging line
+        // echo "SetupResource toArray called\n"; // Debugging line
 
         return [
             'id' => $this->id,

@@ -25,7 +25,7 @@ it('allows the owner to update a setup metadata', function () {
         ->actingAs($context['user'], 'sanctum')
         ->patchJson(route('api.setups.update', $setup), [
             'title' => 'Updated Title',
-            'description' => 'Updated Description'
+            'description' => 'Updated Description',
         ]);
 
     $response

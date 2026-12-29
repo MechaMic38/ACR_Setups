@@ -20,7 +20,7 @@ class LocationController extends Controller
         $validated = $request->validate([
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
             'name' => ['sometimes', 'string', 'max:100'],
-            'surface_type' => ['sometimes', 'string', new Enum(SurfaceTypeEnum::class)]
+            'surface_type' => ['sometimes', 'string', new Enum(SurfaceTypeEnum::class)],
         ]);
 
         $paginate = $request->boolean('paginate', true);
@@ -54,7 +54,7 @@ class LocationController extends Controller
     public function show(Location $location, Request $request)
     {
         $request->validate([
-            'with_tires' => ['sometimes', 'boolean']
+            'with_tires' => ['sometimes', 'boolean'],
         ]);
 
         return new LocationResource($location);

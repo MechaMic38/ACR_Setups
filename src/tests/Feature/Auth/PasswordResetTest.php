@@ -79,7 +79,6 @@ test('password cannot be reset with invalid token', function () {
     $response->assertSessionHasErrors('email');
 });
 
-
 test('password reset sets the password timestamp', function () {
     Notification::fake();
 
@@ -136,4 +135,3 @@ test('password reset sets the password timestamp', function () {
         ->and(app(AccountDeletionService::class)
             ->findPendingUser($deletionToken))->toBeNull();
 });
-

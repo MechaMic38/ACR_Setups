@@ -124,7 +124,7 @@ Route::middleware(['auth'])->group(function () {
 */
 
 Route::prefix('admin')
-    ->middleware(['auth', 'role:' . UserRole::ADMIN->value])
+    ->middleware(['auth', 'role:'.UserRole::ADMIN->value])
     ->group(function () {
         Route::get('/dashboard', function () {
             return Inertia::render('admin/dashboard');

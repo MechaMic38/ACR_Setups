@@ -24,6 +24,7 @@ class GameVersionController extends Controller
     public function current(Request $request, GameVersionService $gameVersionService)
     {
         $version = $gameVersionService->getCurrent();
+
         return new GameVersionResource($version);
     }
 }

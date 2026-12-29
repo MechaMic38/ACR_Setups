@@ -46,7 +46,7 @@ export default function BaseListbox<T>({
                 <ListboxButton
                     aria-invalid={!!error}
                     className={cn(
-                        `cursor-pointer flex w-full min-w-0 items-center justify-between gap-2 rounded-lg border bg-surfaceContainer px-4 py-2 text-onSurface focus:border-primary focus:ring-1 focus:ring-primary disabled:cursor-not-allowed`,
+                        `flex w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-lg border bg-surfaceContainer px-4 py-2 text-onSurface focus:border-primary focus:ring-1 focus:ring-primary disabled:cursor-not-allowed`,
                         error ? 'border-error' : 'border-surfaceContainerHigh',
                         buttonClassName,
                     )}

@@ -9,6 +9,7 @@ use Illuminate\Validation\Rules\Unique;
 trait SetupValidationRules
 {
     public const TITLE_MAX_LENGTH = 50;
+
     public const DESCRIPTION_MAX_LENGTH = 1000;
 
     /**
@@ -23,15 +24,15 @@ trait SetupValidationRules
                 'required',
                 'string',
                 'min:1',
-                'max:' . self::TITLE_MAX_LENGTH,
-                new NoExternalLinksOrEmails(),
+                'max:'.self::TITLE_MAX_LENGTH,
+                new NoExternalLinksOrEmails,
             ],
 
             'description' => [
                 'nullable',
                 'string',
-                'max:' . self::DESCRIPTION_MAX_LENGTH,
-                new NoExternalLinksOrEmails(),
+                'max:'.self::DESCRIPTION_MAX_LENGTH,
+                new NoExternalLinksOrEmails,
             ],
         ];
     }

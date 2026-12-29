@@ -125,6 +125,7 @@ class SetupController extends Controller
     public function show(Setup $setup)
     {
         $setup->load(['user', 'location', 'vehicle', 'configuration', 'gameVersion']);
+
         return new SetupResource($setup);
     }
 

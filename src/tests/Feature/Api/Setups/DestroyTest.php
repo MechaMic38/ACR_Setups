@@ -1,8 +1,8 @@
 <?php
 
+use App\Models\Location;
 use App\Models\Setup;
 use App\Models\SetupConfiguration;
-use App\Models\Location;
 use App\Models\User;
 use App\Models\Vehicle;
 use Tests\Support\SetupTestData;

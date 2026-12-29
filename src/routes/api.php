@@ -116,7 +116,7 @@ Route::middleware('auth:sanctum')->group(function () {
 |
 */
 
-Route::middleware(['auth:sanctum', 'role:' . UserRole::ADMIN->value])->group(function () {
+Route::middleware(['auth:sanctum', 'role:'.UserRole::ADMIN->value])->group(function () {
     // Users
     Route::get('/users', [UserController::class, 'index'])->name('api.users.index');
     Route::get('/users/{user}', [UserController::class, 'show'])->name('api.users.show');

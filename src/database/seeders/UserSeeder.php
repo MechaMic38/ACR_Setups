@@ -22,7 +22,7 @@ class UserSeeder extends Seeder
         $adminPassword = env('ADMIN_PASSWORD', 'devpassword');
 
         // Create default admin user
-        $admin = new User();
+        $admin = new User;
         $admin->username = $adminName;
         $admin->email = $adminEmail;
         $admin->email_verified_at = now();
