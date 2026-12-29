@@ -10,12 +10,14 @@ interface ProfilePageProps {
     mustVerifyEmail: boolean;
     status?: string;
     emailVerified: boolean;
+    pendingEmail: string | null;
 }
 
 export default function Profile({
     mustVerifyEmail,
     status,
     emailVerified,
+    pendingEmail,
 }: PageProps<ProfilePageProps>) {
     return (
         <SettingsPageLayout
@@ -32,6 +34,7 @@ export default function Profile({
                     mustVerifyEmail={mustVerifyEmail}
                     status={status}
                     emailVerified={emailVerified}
+                    pendingEmail={pendingEmail}
                 />
             </SettingsSection>
         </SettingsPageLayout>

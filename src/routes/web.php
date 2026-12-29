@@ -2,7 +2,9 @@
 
 use App\Enums\UserRole;
 use App\Http\Controllers\Web\AccountController;
+use App\Http\Controllers\Web\AccountDeletionController;
 use App\Http\Controllers\Web\CategoryController;
+use App\Http\Controllers\Web\EmailChangeController;
 use App\Http\Controllers\Web\GoogleAuthController;
 use App\Http\Controllers\Web\LocationController;
 use App\Http\Controllers\Web\ManufacturerController;
@@ -23,10 +25,25 @@ use Inertia\Inertia;
 |
 */
 
-// Route::inertia('/', 'welcome')->name('home');
 Route::get('/', function () {
     return Inertia::render('public/welcome', []);
 })->name('home');
+
+// Account Deletion
+Route::get('/account-deletion/{token}', [AccountDeletionController::class, 'show'])
+    ->middleware('throttle:10,1')
+    ->name('account-deletion.show');
+Route::post('/account-deletion/{token}', [AccountDeletionController::class, 'confirm'])
+    ->middleware('throttle:10,1')
+    ->name('account-deletion.confirm');
+
+// Email Change
+Route::get('/email-change/{token}', [EmailChangeController::class, 'show'])
+    ->middleware('throttle:10,1')
+    ->name('email-change.show');
+Route::post('/email-change/{token}', [EmailChangeController::class, 'confirm'])
+    ->middleware('throttle:10,1')
+    ->name('email-change.confirm');
 
 Route::get('/locations', [LocationController::class, 'index'])->name('locations.index');
 Route::get('/locations/{location}/setups', [LocationController::class, 'show'])->name('locations.show');
@@ -71,6 +88,17 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/settings/security', [SecurityController::class, 'edit'])->name('settings.security.edit');
     Route::get('/settings/account', [AccountController::class, 'edit'])->name('settings.account.edit');
     Route::delete('/settings/account', [AccountController::class, 'destroy'])->name('settings.account.destroy');
+
+    // Account Deletion
+    Route::post('/settings/account/deletion-request', [AccountDeletionController::class, 'request'])
+        ->middleware('throttle:3,1')
+        ->name('settings.account.deletion.request');
+
+    // Email Change
+    Route::post('/settings/profile/email/resend', [EmailChangeController::class, 'resend'])
+        ->middleware('throttle:3,1')
+        ->name('settings.profile.email.resend');
+    Route::delete('/settings/profile/email/cancel', [EmailChangeController::class, 'cancel'])->name('settings.profile.email.cancel');
 
     // Setup creation wizard
     Route::get('/setups/create/location', [SetupController::class, 'createLocation'])->name('setups.create.location');

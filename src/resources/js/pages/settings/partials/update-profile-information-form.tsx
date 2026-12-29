@@ -1,13 +1,15 @@
-import { FormEventHandler, useState } from 'react';
+import { FormEventHandler, useEffect, useState } from 'react';
 
 import { Transition } from '@headlessui/react';
 import { Link, usePage } from '@inertiajs/react';
-import { FiCheck } from 'react-icons/fi';
+import { FiCheck, FiClock, FiMail } from 'react-icons/fi';
 
 import type { User } from '@/types';
 
-import * as apiProfileRoutes from '@/routes/api/profile';
+import * as webSettingsProfileEmailRoutes from '@/routes/settings/profile/email';
 import * as webVerificationRoutes from '@/routes/verification';
+
+import * as apiProfileRoutes from '@/routes/api/profile';
 
 import useAxiosForm from '@/hooks/use-axios-form';
 
@@ -21,20 +23,28 @@ interface UpdateProfileInformationFormData {
     email: string;
 }
 
-export default function UpdateProfileInformation({
+export default function UpdateProfileInformationForm({
     mustVerifyEmail,
     status,
     emailVerified,
+    pendingEmail,
     className = '',
 }: {
     mustVerifyEmail: boolean;
     status?: string;
     emailVerified: boolean;
+    pendingEmail: string | null;
     className?: string;
 }) {
     const user = usePage().props.auth.user;
-    const [emailVerificationPending, setEmailVerificationPending] =
-        useState(!emailVerified);
+    const [activePendingEmail, setActivePendingEmail] = useState(pendingEmail);
+    const [emailChangeNotice, setEmailChangeNotice] = useState<string | null>(
+        null,
+    );
+
+    useEffect(() => {
+        setActivePendingEmail(pendingEmail);
+    }, [pendingEmail]);
 
     const {
         data,
@@ -49,15 +59,18 @@ export default function UpdateProfileInformation({
         email: user.email,
     });
 
-    const submit: FormEventHandler = (e) => {
-        e.preventDefault();
+    const submit: FormEventHandler = (event) => {
+        event.preventDefault();
+
+        const requestedEmail = data.email.trim().toLowerCase();
 
         patch(apiProfileRoutes.update.url(), {
             onSuccess: () => {
-                if (
-                    data.email.trim().toLowerCase() !== user.email.toLowerCase()
-                ) {
-                    setEmailVerificationPending(true);
+                if (requestedEmail !== user.email.toLowerCase()) {
+                    setActivePendingEmail(requestedEmail);
+                    setEmailChangeNotice(
+                        `A verification link has been sent to ${requestedEmail}. Your current email address will remain active until you confirm the new one.`,
+                    );
                 }
             },
             onError: (error) => {
@@ -73,8 +86,8 @@ export default function UpdateProfileInformation({
         <div className={className}>
             <p className="mb-6 text-onSurface/70">
                 Update your username and the email address associated with your
-                account. Changing your email requires verifying the new address
-                again.
+                account. A new email address only becomes active after you
+                verify it.
             </p>
 
             <form onSubmit={submit} className="space-y-6">
@@ -88,7 +101,9 @@ export default function UpdateProfileInformation({
                         name="username"
                         className="w-full"
                         value={data.username}
-                        onChange={(e) => setData('username', e.target.value)}
+                        onChange={(event) =>
+                            setData('username', event.target.value)
+                        }
                         required
                         error={errors.username}
                     />
@@ -106,19 +121,19 @@ export default function UpdateProfileInformation({
                         type="email"
                         className="w-full"
                         value={data.email}
-                        onChange={(e) => setData('email', e.target.value)}
+                        onChange={(event) =>
+                            setData('email', event.target.value)
+                        }
                         required
                         error={errors.email}
                     />
                     <InputError className="mt-2" message={errors.email} />
                 </div>
 
-                {mustVerifyEmail && emailVerificationPending && (
+                {mustVerifyEmail && !emailVerified && (
                     <div className="rounded-xl bg-surfaceContainerHigh/70 p-4">
                         <p className="text-sm leading-relaxed text-onSurface/75">
-                            Your email address must be verified to receive
-                            account notifications and use password recovery.
-                            Your current address needs verification.{' '}
+                            Your current email address has not been verified.{' '}
                             <Link
                                 href={webVerificationRoutes.send.url()}
                                 method="post"
@@ -131,11 +146,78 @@ export default function UpdateProfileInformation({
                         </p>
 
                         {status === 'verification-link-sent' && (
-                            <p className="mt-2 text-sm font-medium text-green-500">
+                            <p className="mt-2 text-sm font-medium text-success">
                                 A new verification link has been sent to your
-                                email address.
+                                current email address.
                             </p>
                         )}
+                    </div>
+                )}
+
+                {status === 'email-change-verified' && (
+                    <div className="rounded-xl bg-success/10 p-4 text-sm text-success">
+                        Your new email address has been verified and is now
+                        associated with your account.
+                    </div>
+                )}
+
+                {status === 'email-change-cancelled' && !activePendingEmail && (
+                    <div className="rounded-xl bg-surfaceContainerHigh/70 p-4 text-sm text-onSurface/70">
+                        The pending email change was cancelled. Your current
+                        email address remains unchanged.
+                    </div>
+                )}
+
+                {activePendingEmail && (
+                    <div className="rounded-xl border border-primary/20 bg-primary/5 p-4">
+                        <div className="flex items-start gap-3">
+                            <FiClock className="mt-0.5 shrink-0 text-primary" />
+                            <div className="min-w-0 flex-1">
+                                <p className="font-semibold text-onSurface">
+                                    Email change awaiting verification
+                                </p>
+                                <p className="mt-1 text-sm break-all text-onSurface/70">
+                                    We sent a verification link to{' '}
+                                    <span className="font-semibold text-onSurface">
+                                        {activePendingEmail}
+                                    </span>
+                                    . Your current email address is still
+                                    active.
+                                </p>
+
+                                {emailChangeNotice && (
+                                    <p className="mt-2 text-sm text-success">
+                                        {emailChangeNotice}
+                                    </p>
+                                )}
+
+                                {status === 'email-change-link-sent' && (
+                                    <p className="mt-2 text-sm text-success">
+                                        A new verification link has been sent.
+                                    </p>
+                                )}
+
+                                <div className="mt-4 flex flex-wrap gap-4">
+                                    <Link
+                                        href={webSettingsProfileEmailRoutes.resend.url()}
+                                        method="post"
+                                        as="button"
+                                        className="inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-primary underline underline-offset-2 hover:text-primary/80"
+                                    >
+                                        <FiMail />
+                                        Resend verification email
+                                    </Link>
+                                    <Link
+                                        href={webSettingsProfileEmailRoutes.cancel.url()}
+                                        method="delete"
+                                        as="button"
+                                        className="cursor-pointer text-sm font-semibold text-error underline underline-offset-2 hover:text-error/80"
+                                    >
+                                        Cancel request
+                                    </Link>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 )}
 

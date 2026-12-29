@@ -16,6 +16,35 @@ return new class extends Migration
         Schema::create('users', function (Blueprint $collection) {
             $collection->unique('username');
             $collection->unique('email');
+
+            // Only documents with a string pending_email participate in this
+            // unique index. Existing users without the field do not conflict.
+            $collection->index('pending_email', options: [
+                'name' => 'users_pending_email_unique',
+                'unique' => true,
+                'partialFilterExpression' => [
+                    'pending_email' => ['$type' => 'string'],
+                ],
+            ]);
+
+            // A token hash must identify at most one pending email change.
+            $collection->index('email_change_token_hash', options: [
+                'name' => 'users_email_change_token_hash_unique',
+                'unique' => true,
+                'partialFilterExpression' => [
+                    'email_change_token_hash' => ['$type' => 'string'],
+                ],
+            ]);
+
+            // Only documents with a string token hash participate in this
+            // unique index. Existing user documents therefore do not conflict.
+            $collection->index('account_deletion_token_hash', options: [
+                'name' => 'users_account_deletion_token_hash_unique',
+                'unique' => true,
+                'partialFilterExpression' => [
+                    'account_deletion_token_hash' => ['$type' => 'string'],
+                ],
+            ]);
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $collection) {

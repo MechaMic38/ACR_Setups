@@ -6,8 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Profiles\ProfileUpdateRequest;
 use App\Http\Requests\Settings\ProfileDeleteRequest;
 use App\Http\Resources\UserResource;
+use App\Services\EmailChangeService;
 use App\Services\UserService;
-use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\Request;
 
 class ProfileController extends Controller
@@ -23,25 +23,23 @@ class ProfileController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(ProfileUpdateRequest $request)
+    public function update(ProfileUpdateRequest $request, EmailChangeService $emailChangeService)
     {
         $user = $request->user();
-        $user->fill($request->validated());
+        $validated = $request->validated();
 
-        $emailChanged = $user->isDirty('email');
+        $requestedEmail = trim($validated['email']);
 
-        if ($emailChanged) {
-            $user->email_verified_at = null;
+        // The current email remains active and verified while the new address
+        // is pending. The service sends a one-time verification link.
+        if ($requestedEmail !== $user->email) {
+            $emailChangeService->request($user, $requestedEmail);
         }
 
+        $user->username = $validated['username'];
         $user->save();
 
-        // The active email is updated by the existing profile workflow. Send
-        // verification to the new address rather than leaving the user to
-        // discover that verification was cleared without a notification.
-        if ($emailChanged && $user instanceof MustVerifyEmail) {
-            $user->sendEmailVerificationNotification();
-        }
+        $user->refresh();
 
         return new UserResource($user);
     }

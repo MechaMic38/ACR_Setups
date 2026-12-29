@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\ProfileDeleteRequest;
+use App\Services\AccountDeletionService;
 use App\Services\UserService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,10 +17,18 @@ class AccountController extends Controller
     /**
      * Display account-level settings.
      */
-    public function edit(Request $request): Response
-    {
+    public function edit(
+        Request $request,
+        AccountDeletionService $accountDeletionService,
+    ): Response {
+        $user = $request->user();
+
         return Inertia::render('settings/account', [
-            'hasPassword' => $request->user()->password_set_at !== null,
+            'hasPassword' => $user->hasPassword(),
+            'hasVerifiedEmail' => $user->email_verified_at !== null,
+            'email' => $user->email,
+            'hasPendingDeletionRequest' => $accountDeletionService->hasActiveRequest($user),
+            'status' => session('status'),
         ]);
     }
 

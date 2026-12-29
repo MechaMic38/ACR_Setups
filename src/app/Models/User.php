@@ -47,7 +47,13 @@ use Laravel\Sanctum\HasApiTokens;
     'password',
     'two_factor_secret',
     'two_factor_recovery_codes',
-    'remember_token'
+    'remember_token',
+    'pending_email',
+    'email_change_token_hash',
+    'email_change_expires_at',
+    'account_deletion_token_hash',
+    'account_deletion_email',
+    'account_deletion_expires_at',
 ])]
 class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
@@ -77,6 +83,8 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         return [
             'email_verified_at' => 'datetime',
             'password_set_at' => 'datetime',
+            'email_change_expires_at' => 'datetime',
+            'account_deletion_expires_at' => 'datetime',
 
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
