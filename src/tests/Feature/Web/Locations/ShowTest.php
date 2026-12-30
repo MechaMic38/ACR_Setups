@@ -1,7 +1,12 @@
 <?php
 
+use App\Models\GameVersion;
 use App\Models\Location;
 use Inertia\Testing\AssertableInertia as Assert;
+
+beforeEach(function () {
+    GameVersion::factory()->current()->create();
+});
 
 it('renders the location page with its resource and filters', function () {
     $location = Location::factory()->create();

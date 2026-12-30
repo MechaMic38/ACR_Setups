@@ -1,8 +1,13 @@
 <?php
 
+use App\Models\GameVersion;
 use App\Models\Vehicle;
 use Illuminate\Support\Facades\Storage;
 use Tests\Support\VehicleTestData;
+
+beforeEach(function () {
+    GameVersion::factory()->current()->create();
+});
 
 it('allows guests to retrieve a paginated list of vehicles', function () {
     foreach (range(1, 16) as $i) {
@@ -66,7 +71,7 @@ it('allows retrieving all vehicles without pagination', function () {
     }
 
     $this->getJson(route('api.vehicles.index', [
-        'paginate' => 'false',
+        'paginate' => false,
     ]))
         ->assertOk()
         ->assertJsonCount(20, 'data')

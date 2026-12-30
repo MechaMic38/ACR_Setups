@@ -3,65 +3,46 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Http\Resources\VehicleResource;
-use App\Models\Vehicle;
+use App\Services\Catalog\VehicleCatalogService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\ResourceCollection;
 
 class VehicleController extends Controller
 {
+    public function __construct(
+        private readonly VehicleCatalogService $vehicleCatalog,
+    ) {}
+
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request): ResourceCollection
+    public function index(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
             'name' => ['sometimes', 'string', 'max:100'],
             'category_id' => ['sometimes', 'string'],
             'manufacturer_id' => ['sometimes', 'string'],
+            'paginate' => ['sometimes', 'boolean'],
         ]);
 
-        $paginate = $request->boolean('paginate', true);
+        $data = $this->vehicleCatalog->index(
+            $validated,
+            $request->boolean('paginate', true),
+            $validated['per_page'] ?? 15,
+            $request,
+        );
 
-        $vehicles = Vehicle::query()
-            ->with(['category', 'manufacturer'])
-            ->when(
-                $validated['name'] ?? null,
-                fn ($query, $name) => $query->whereLike(
-                    'name',
-                    "%{$name}%"
-                )
-            )
-            ->when(
-                $validated['category_id'] ?? null,
-                fn ($query, $categoryId) => $query->where(
-                    'category_id',
-                    $categoryId
-                )
-            )
-            ->when(
-                $validated['manufacturer_id'] ?? null,
-                fn ($query, $manufacturerId) => $query->where(
-                    'manufacturer_id',
-                    $manufacturerId
-                )
-            );
-
-        $vehicles = $paginate
-            ? $vehicles->paginate($validated['per_page'] ?? 15)
-            : $vehicles->get();
-
-        return VehicleResource::collection($vehicles);
+        return response()->json($data);
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(Vehicle $vehicle)
+    public function show(string $vehicle, Request $request): JsonResponse
     {
-        $vehicle->load(['category', 'manufacturer']);
-
-        return new VehicleResource($vehicle);
+        return response()->json(
+            $this->vehicleCatalog->show($vehicle, $request)
+        );
     }
 }

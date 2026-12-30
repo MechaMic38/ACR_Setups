@@ -1,7 +1,12 @@
 <?php
 
+use App\Models\GameVersion;
 use App\Models\Location;
 use Illuminate\Support\Facades\Storage;
+
+beforeEach(function () {
+    GameVersion::factory()->current()->create();
+});
 
 it('allows guests to retrieve a paginated list of locations', function () {
     Location::factory()->count(16)->create();
@@ -61,7 +66,7 @@ it('allows retrieving all locations without pagination', function () {
     Location::factory()->count(20)->create();
 
     $this->getJson(route('api.locations.index', [
-        'paginate' => 'false',
+        'paginate' => false,
     ]))
         ->assertOk()
         ->assertJsonCount(20, 'data')

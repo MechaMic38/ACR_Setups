@@ -4,59 +4,49 @@ namespace App\Http\Controllers\Api;
 
 use App\Enums\SurfaceTypeEnum;
 use App\Http\Controllers\Controller;
-use App\Http\Resources\LocationResource;
-use App\Models\Location;
+use App\Services\Catalog\LocationCatalogService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\ResourceCollection;
 use Illuminate\Validation\Rules\Enum;
 
 class LocationController extends Controller
 {
+    public function __construct(
+        private readonly LocationCatalogService $locationCatalog,
+    ) {}
+
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request): ResourceCollection
+    public function index(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
             'name' => ['sometimes', 'string', 'max:100'],
             'surface_type' => ['sometimes', 'string', new Enum(SurfaceTypeEnum::class)],
+            'paginate' => ['sometimes', 'boolean'],
         ]);
 
-        $paginate = $request->boolean('paginate', true);
+        $data = $this->locationCatalog->index(
+            $validated,
+            $request->boolean('paginate', true),
+            $validated['per_page'] ?? 15,
+            $request,
+        );
 
-        $locations = Location::query()
-            ->when(
-                $validated['name'] ?? null,
-                fn ($query, $name) => $query->whereLike(
-                    'name',
-                    "%{$name}%"
-                )
-            )
-            ->when(
-                $validated['surface_type'] ?? null,
-                fn ($query, $surfaceType) => $query->where(
-                    'surface_type',
-                    $surfaceType
-                )
-            );
-
-        $locations = $paginate
-            ? $locations->paginate($validated['per_page'] ?? 15)
-            : $locations->get();
-
-        return LocationResource::collection($locations);
+        return response()->json($data);
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(Location $location, Request $request)
+    public function show(string $location, Request $request): JsonResponse
     {
-        $request->validate([
-            'with_tires' => ['sometimes', 'boolean'],
-        ]);
+        $data = $this->locationCatalog->show(
+            $location,
+            $request,
+        );
 
-        return new LocationResource($location);
+        return response()->json($data);
     }
 }
