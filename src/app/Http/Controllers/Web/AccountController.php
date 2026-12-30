@@ -14,20 +14,22 @@ use Inertia\Response;
 
 class AccountController extends Controller
 {
+    public function __construct(
+        private readonly AccountDeletionService $accountDeletionService,
+        private readonly UserService $userService,
+    ) {}
+
     /**
      * Display account-level settings.
      */
-    public function edit(
-        Request $request,
-        AccountDeletionService $accountDeletionService,
-    ): Response {
+    public function edit(Request $request): Response {
         $user = $request->user();
 
         return Inertia::render('settings/account', [
             'hasPassword' => $user->hasPassword(),
             'hasVerifiedEmail' => $user->email_verified_at !== null,
             'email' => $user->email,
-            'hasPendingDeletionRequest' => $accountDeletionService->hasActiveRequest($user),
+            'hasPendingDeletionRequest' => $this->accountDeletionService->hasActiveRequest($user),
             'status' => session('status'),
         ]);
     }
@@ -37,10 +39,7 @@ class AccountController extends Controller
      *
      * This supports password-based accounts only.
      */
-    public function destroy(
-        ProfileDeleteRequest $request,
-        UserService $userService,
-    ): RedirectResponse {
+    public function destroy(ProfileDeleteRequest $request): RedirectResponse {
         $request->validated();
 
         $user = $request->user();
@@ -49,7 +48,7 @@ class AccountController extends Controller
 
         Auth::logout();
 
-        $userService->deleteUser($user);
+        $this->userService->deleteUser($user);
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();

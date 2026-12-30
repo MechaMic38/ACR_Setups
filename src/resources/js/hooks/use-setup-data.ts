@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
-import type { Location, Tire, Vehicle } from '@/types/catalog';
-import { Setup } from '@/types/setup';
+import type { Location, Tire } from '@/types/catalog';
+import { SetupDetail } from '@/types/setup';
 import type { SetupBlueprint } from '@/types/setup-blueprint';
 import type { SetupDefinition } from '@/types/setup-definition';
 
@@ -13,11 +13,9 @@ import * as apiSetupRoutes from '@/routes/api/setups';
 import useAxiosForm from '@/hooks/use-axios-form';
 
 interface UseSetupDataResult {
-    setup: Setup | null;
+    setup: SetupDetail | null;
     blueprint: SetupBlueprint | null;
     definition: SetupDefinition | null;
-    vehicle: Vehicle | null;
-    location: Location | null;
     tires: Tire[];
     isLoading: boolean;
     hasStartedLoading: boolean;
@@ -31,7 +29,7 @@ interface UseSetupDataResult {
  */
 export default function useSetupData(setupId: string): UseSetupDataResult {
     const { get: getSetup, isProcessing: isProcessingSetup } =
-        useAxiosForm<Setup>([]);
+        useAxiosForm<SetupDetail>([]);
     const { get: getBlueprint, isProcessing: isProcessingBlueprint } =
         useAxiosForm<SetupBlueprint>([]);
     const { get: getDefinition, isProcessing: isProcessingDefinition } =
@@ -39,11 +37,9 @@ export default function useSetupData(setupId: string): UseSetupDataResult {
     const { get: getLocation, isProcessing: isProcessingLocation } =
         useAxiosForm<Location>([]);
 
-    const [setup, setSetup] = useState<Setup | null>(null);
+    const [setup, setSetup] = useState<SetupDetail | null>(null);
     const [blueprint, setBlueprint] = useState<SetupBlueprint | null>(null);
     const [definition, setDefinition] = useState<SetupDefinition | null>(null);
-    const [vehicle, setVehicle] = useState<Vehicle | null>(null);
-    const [location, setLocation] = useState<Location | null>(null);
     const [tires, setTires] = useState<Tire[]>([]);
     const [hasStartedLoading, setHasStartedLoading] = useState(false);
 
@@ -52,16 +48,12 @@ export default function useSetupData(setupId: string): UseSetupDataResult {
         setSetup(null);
         setBlueprint(null);
         setDefinition(null);
-        setVehicle(null);
-        setLocation(null);
         setTires([]);
 
         getSetup(apiSetupRoutes.show.url(setupId), {
             onSuccess: (response) => {
                 const savedSetup = response.data;
                 setSetup(savedSetup);
-                setVehicle(savedSetup.vehicle);
-                setLocation(savedSetup.location);
 
                 // Keep this as the ID-based blueprint lookup used by the show
                 // page. If the application's generated route differs, adapt
@@ -109,16 +101,12 @@ export default function useSetupData(setupId: string): UseSetupDataResult {
         isProcessingLocation;
 
     const hasMissingAsset =
-        Boolean(setup) &&
-        !isLoading &&
-        (!blueprint || !definition || !vehicle || !location);
+        Boolean(setup) && !isLoading && (!blueprint || !definition);
 
     return {
         setup,
         blueprint,
         definition,
-        vehicle,
-        location,
         tires,
         isLoading,
         hasStartedLoading,

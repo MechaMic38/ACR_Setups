@@ -3,11 +3,10 @@ import { useEffect, useRef, useState } from 'react';
 import { Field, Label } from '@headlessui/react';
 import { Head, router } from '@inertiajs/react';
 import { BsWrenchAdjustable } from 'react-icons/bs';
-import { LiaCarSideSolid } from 'react-icons/lia';
 
 import { Location, Vehicle } from '@/types/catalog';
 import { PaginatedData } from '@/types/pagination';
-import { Setup } from '@/types/setup';
+import { SetupSummary } from '@/types/setup';
 
 import { SURFACE_CONDITIONS_MAP } from '@/constants';
 
@@ -46,10 +45,10 @@ export default function VehicleShow({
     const { get: getLocations, isProcessing: isProcessingLocations } =
         useAxiosForm<PaginatedData<Location>>([]);
     const { get: getSetup, isProcessing: isProcessingSetup } = useAxiosForm<
-        PaginatedData<Setup>
+        PaginatedData<SetupSummary>
     >([]);
 
-    const [setupsData, setSetupsData] = useState<PaginatedData<Setup>>({
+    const [setupsData, setSetupsData] = useState<PaginatedData<SetupSummary>>({
         data: [],
         links: {},
         meta: {

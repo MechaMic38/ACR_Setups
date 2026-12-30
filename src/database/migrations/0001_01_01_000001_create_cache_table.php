@@ -1,25 +1,24 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 use MongoDB\Laravel\Schema\Blueprint;
 
 return new class extends Migration
 {
-    protected $connection = 'mongodb';
-
     /**
      * Run the migrations.
      */
     public function up(): void
     {
-        Schema::create('cache', function (Blueprint $collection) {
-            $collection->index('expiration');
-        });
+        $store = Cache::store('mongodb');
 
-        Schema::create('cache_locks', function (Blueprint $collection) {
-            $collection->index('expiration');
-        });
+        // Automatically remove expired cache entries.
+        $store->createTTLIndex();
+
+        // Automatically remove expired locks.
+        $store->lock('')->createTTLIndex();
     }
 
     /**
@@ -27,7 +26,12 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('cache');
-        Schema::dropIfExists('cache_locks');
+        Schema::connection('mongodb')->table('cache', function (Blueprint $collection) {
+            $collection->dropIndex('expires_at_1');
+        });
+
+        Schema::connection('mongodb')->table('cache_locks', function (Blueprint $collection) {
+            $collection->dropIndex('expires_at_1');
+        });
     }
 };

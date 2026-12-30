@@ -68,8 +68,6 @@ export default function SetupRevisionPage({
 }: SetupRevisionPageProps) {
     const {
         setup,
-        vehicle,
-        location,
         tires,
         isLoading,
         hasStartedLoading,
@@ -94,7 +92,7 @@ export default function SetupRevisionPage({
         isProcessing: isSaving,
         errors,
         clearErrors,
-    } = useAxiosForm<unknown, SetupRevisionFormData>({
+    } = useAxiosForm<{ id: string }, SetupRevisionFormData>({
         configuration: {
             tires: {},
             settings: {},
@@ -140,16 +138,16 @@ export default function SetupRevisionPage({
     // have been created against an older blueprint, which is exactly what this
     // page is intended to revise.
     useEffect(() => {
-        if (!vehicle?.id || setup?.id !== setup_id) return;
+        if (!setup?.vehicle?.id || setup?.id !== setup_id) return;
 
         setBlueprint(null);
-        getBlueprint(apiVehicleBlueprintRoutes.show.url(vehicle.id), {
+        getBlueprint(apiVehicleBlueprintRoutes.show.url(setup.vehicle.id), {
             onSuccess: (response) => setBlueprint(response.data),
         });
         // Request helpers are provided by useAxiosForm; vehicle.id is the
         // request input that should trigger a fresh blueprint load.
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [setup_id, setup?.id, vehicle?.id]);
+    }, [setup_id, setup?.id, setup?.vehicle?.id]);
 
     // Preserve all existing values that the new blueprint still recognizes.
     // New settings receive defaults, while removed settings are kept only in
@@ -375,8 +373,8 @@ export default function SetupRevisionPage({
             <Head title="Revise setup" />
             <div className="min-h-[calc(100dvh-4rem)] bg-surface">
                 <SetupHero
-                    location={location}
-                    vehicle={vehicle}
+                    location={setup?.location ?? null}
+                    vehicle={setup?.vehicle ?? null}
                     surfaceCondition={setup?.surfaceCondition ?? ''}
                     needsRevision={setup?.needsRevision ?? false}
                     mode="revision"
@@ -407,7 +405,7 @@ export default function SetupRevisionPage({
                     key={setup_id}
                     mode="revision"
                     readOnly={false}
-                    location={location}
+                    location={setup?.location ?? null}
                     tires={tires}
                     blueprint={blueprint}
                     definition={definition}

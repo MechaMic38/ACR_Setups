@@ -16,6 +16,10 @@ use Illuminate\Validation\Rules\Enum;
 
 class UserController extends Controller
 {
+    public function __construct(
+        private readonly UserService $userService,
+    ) {}
+
     /**
      * Display a listing of the resource.
      */
@@ -58,7 +62,7 @@ class UserController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreUserRequest $request, UserService $userService)
+    public function store(StoreUserRequest $request)
     {
         $data = $request->validated();
 
@@ -68,7 +72,7 @@ class UserController extends Controller
 
         unset($data['role']);
 
-        $user = $userService->createUser($data, $role);
+        $user = $this->userService->createUser($data, $role);
 
         return new UserResource($user);
     }
@@ -84,7 +88,7 @@ class UserController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(UpdateUserRequest $request, User $user, UserService $userService)
+    public function update(UpdateUserRequest $request, User $user)
     {
         $data = $request->validated();
 
@@ -94,7 +98,7 @@ class UserController extends Controller
 
         unset($data['role']);
 
-        $user = $userService->updateUser($user, $data, $role);
+        $user = $this->userService->updateUser($user, $data, $role);
 
         return new UserResource($user);
     }
@@ -102,11 +106,11 @@ class UserController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(User $user, UserService $userService)
+    public function destroy(User $user)
     {
         Gate::authorize('delete', $user);
 
-        $userService->deleteUser($user);
+        $this->userService->deleteUser($user);
 
         return response()->noContent();
     }

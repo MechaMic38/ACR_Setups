@@ -12,6 +12,11 @@ use Illuminate\Http\Request;
 
 class ProfileController extends Controller
 {
+    public function __construct(
+        private readonly EmailChangeService $emailChangeService,
+        private readonly UserService $userService,
+    ) {}
+
     /**
      * Display the specified resource.
      */
@@ -23,7 +28,7 @@ class ProfileController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(ProfileUpdateRequest $request, EmailChangeService $emailChangeService)
+    public function update(ProfileUpdateRequest $request)
     {
         $user = $request->user();
         $validated = $request->validated();
@@ -33,7 +38,7 @@ class ProfileController extends Controller
         // The current email remains active and verified while the new address
         // is pending. The service sends a one-time verification link.
         if ($requestedEmail !== $user->email) {
-            $emailChangeService->request($user, $requestedEmail);
+            $this->emailChangeService->request($user, $requestedEmail);
         }
 
         $user->username = $validated['username'];
@@ -47,11 +52,11 @@ class ProfileController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(ProfileDeleteRequest $request, UserService $userService)
+    public function destroy(ProfileDeleteRequest $request)
     {
         $request->validated();
 
-        $userService->deleteUser($request->user());
+        $this->userService->deleteUser($request->user());
 
         return response()->noContent();
     }

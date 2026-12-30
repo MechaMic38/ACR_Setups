@@ -16,6 +16,10 @@ use Illuminate\Validation\ValidationException;
 
 class SetupController extends Controller
 {
+    public function __construct(
+        private readonly SetupService $setupService,
+    ) {}
+
     /**
      * Retrieves all public setups, allowing to filter by user, location and vehicle.
      */
@@ -97,7 +101,7 @@ class SetupController extends Controller
         return SetupResource::collection($setups);
     }
 
-    public function store(StoreSetupRequest $request, SetupService $setupService)
+    public function store(StoreSetupRequest $request)
     {
         $data = $request->validated();
 
@@ -105,7 +109,7 @@ class SetupController extends Controller
         $data = collect($data)->except('configuration')->toArray();
 
         try {
-            $setup = $setupService->createSetup(
+            $setup = $this->setupService->createSetup(
                 $data,
                 $configuration,
                 $request->user()
@@ -129,11 +133,11 @@ class SetupController extends Controller
         return new SetupResource($setup);
     }
 
-    public function update(UpdateSetupRequest $request, Setup $setup, SetupService $setupService)
+    public function update(UpdateSetupRequest $request, Setup $setup)
     {
         $data = $request->validated();
 
-        $setup = $setupService->updateSetup(
+        $setup = $this->setupService->updateSetup(
             $setup,
             $data,
         );
@@ -141,11 +145,11 @@ class SetupController extends Controller
         return new SetupResource($setup);
     }
 
-    public function destroy(Setup $setup, SetupService $setupService)
+    public function destroy(Setup $setup)
     {
         Gate::authorize('delete', $setup);
 
-        $setupService->deleteSetup($setup);
+        $this->setupService->deleteSetup($setup);
 
         return response()->noContent();
     }

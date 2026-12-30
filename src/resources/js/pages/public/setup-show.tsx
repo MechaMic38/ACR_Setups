@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { Head, Link, router } from '@inertiajs/react';
 
-import { Setup } from '@/types';
+import { SetupSummary } from '@/types';
 
 import * as webProfileSetupsRoutes from '@/routes/profile/setups';
 import * as webSetupEditRoutes from '@/routes/setups/edit';
@@ -61,8 +61,6 @@ export default function SetupShow({ setup_id }: SetupShowProps) {
         setup,
         blueprint,
         definition,
-        vehicle,
-        location,
         tires,
         isLoading,
         hasStartedLoading,
@@ -76,7 +74,7 @@ export default function SetupShow({ setup_id }: SetupShowProps) {
         isProcessing: isUpdatingDetails,
         errors: detailsErrors,
         clearErrors: clearDetailsErrors,
-    } = useAxiosForm<Setup, SetupDetails>({
+    } = useAxiosForm<SetupSummary, SetupDetails>({
         title: '',
         description: '',
     });
@@ -191,8 +189,8 @@ export default function SetupShow({ setup_id }: SetupShowProps) {
             <Head title={displayedTitle} />
             <div className="min-h-[calc(100dvh-4rem)] bg-surface">
                 <SetupHero
-                    location={location}
-                    vehicle={vehicle}
+                    location={setup?.location ?? null}
+                    vehicle={setup?.vehicle ?? null}
                     surfaceCondition={setup?.surfaceCondition ?? ''}
                     needsRevision={setup?.needsRevision ?? false}
                     mode="view"
@@ -232,7 +230,7 @@ export default function SetupShow({ setup_id }: SetupShowProps) {
                 <SetupEditor
                     mode="view"
                     readOnly={true}
-                    location={location}
+                    location={setup?.location ?? null}
                     tires={tires}
                     blueprint={blueprint}
                     definition={definition}

@@ -15,7 +15,8 @@ use MongoDB\Laravel\Eloquent\Model;
  * @property string $name The name of the location.
  * @property string $country The country where the location is situated.
  * @property string $surface_type The type of surface at the location (e.g., asphalt, gravel).
- * @property array $tyre_compounds The tyre compounds available at the location.
+ * @property string $preset_surface_type The surface type used to load the correct preset (e.g., asphalt, gravel).
+ * @property array $tyre_compound_ids The tyre compounds available at the location.
  * @property string $img_bg_path The path to the background image for the location.
  * @property string $img_banner_path The path to the banner image for the location.
  */

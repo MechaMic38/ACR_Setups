@@ -13,8 +13,6 @@ use Throwable;
 
 class EmailChangeService
 {
-    private const TOKEN_TTL_MINUTES = 30;
-
     /**
      * Start or replace a pending email change and send its verification link.
      */
@@ -37,7 +35,7 @@ class EmailChangeService
             $user->forceFill([
                 'pending_email' => $email,
                 'email_change_token_hash' => hash('sha256', $token),
-                'email_change_expires_at' => now()->addMinutes(self::TOKEN_TTL_MINUTES),
+                'email_change_expires_at' => now()->addMinutes(config('account.email_change_token_ttl')),
             ])->save();
         } catch (Throwable $exception) {
             // Another request may have reserved this address after the

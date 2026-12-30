@@ -2,7 +2,7 @@ import { Link } from '@inertiajs/react';
 import { BsWrenchAdjustable } from 'react-icons/bs';
 import { FiChevronRight } from 'react-icons/fi';
 
-import { Setup } from '@/types/setup';
+import { SetupSummary } from '@/types/setup';
 
 import { SURFACE_CONDITIONS_MAP } from '@/constants';
 
@@ -12,7 +12,7 @@ import * as webUserSetupRoutes from '@/routes/users/setups';
 import LinkButton from '../ui/link-button';
 
 interface SetupCardProps {
-    setup: Setup;
+    setup: SetupSummary;
     image?: 'vehicle' | 'location';
     hideVehicle?: boolean;
     hideLocation?: boolean;

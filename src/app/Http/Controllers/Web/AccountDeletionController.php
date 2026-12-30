@@ -14,18 +14,20 @@ use Inertia\Response;
 
 class AccountDeletionController extends Controller
 {
+    public function __construct(
+        private readonly AccountDeletionService $accountDeletionService,
+        private readonly UserService $userService,
+    ) {}
+
     /**
      * Request or resend an email-based deletion confirmation link.
      * This endpoint is only for accounts without a local password.
      */
-    public function request(
-        Request $request,
-        AccountDeletionService $accountDeletionService,
-    ): RedirectResponse {
+    public function request(Request $request): RedirectResponse {
         /** @var User $user */
         $user = $request->user();
 
-        $accountDeletionService->request($user);
+        $this->accountDeletionService->request($user);
 
         return back()->with('status', 'account-deletion-link-sent');
     }
@@ -34,11 +36,8 @@ class AccountDeletionController extends Controller
      * Display a confirmation page without consuming the token. This avoids
      * automatic link scanners deleting an account simply by opening the URL.
      */
-    public function show(
-        string $token,
-        AccountDeletionService $accountDeletionService,
-    ): Response {
-        $user = $accountDeletionService->findPendingUser($token);
+    public function show(string $token): Response {
+        $user = $this->accountDeletionService->findPendingUser($token);
 
         return Inertia::render('auth/confirm-account-deletion', [
             'token' => $token,
@@ -55,10 +54,8 @@ class AccountDeletionController extends Controller
     public function confirm(
         Request $request,
         string $token,
-        AccountDeletionService $accountDeletionService,
-        UserService $userService,
     ): RedirectResponse {
-        $user = $accountDeletionService->consume($token);
+        $user = $this->accountDeletionService->consume($token);
 
         if (! $user) {
             return redirect()
@@ -75,7 +72,7 @@ class AccountDeletionController extends Controller
             $request->session()->regenerateToken();
         }
 
-        $userService->deleteUser($user);
+        $this->userService->deleteUser($user);
 
         return redirect()->route('login')->with('status', 'account-deleted');
     }

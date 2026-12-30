@@ -19,21 +19,40 @@ export interface SetupConfiguration {
     settings: Record<string, SettingValue>;
 }
 
-export interface Setup {
+export interface SetupPermissions {
+    update: boolean;
+    delete: boolean;
+}
+
+export interface SetupBase {
     id: string;
     title: string;
-    description?: string;
+    description: string | null;
     surfaceCondition: string;
     createdAt: string;
+
     vehicle: Vehicle;
     location: Location;
     user: User;
-    configuration?: SetupConfiguration;
-    game_version: GameVersion;
+
     blueprint_id: string;
-    needsRevision: boolean;
+
+    needsRevision?: boolean;
     permissions: {
         update: boolean;
         delete: boolean;
     };
+}
+
+/**
+ * Setup representation returned by the index endpoint.
+ */
+export type SetupSummary = SetupBase;
+
+/**
+ * Full setup representation returned by the show endpoint.
+ */
+export interface SetupDetail extends SetupBase {
+    configuration: SetupConfiguration;
+    game_version: GameVersion;
 }

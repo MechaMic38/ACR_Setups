@@ -9,8 +9,6 @@ use Illuminate\Validation\ValidationException;
 
 class AccountDeletionService
 {
-    private const TOKEN_TTL_MINUTES = 30;
-
     /**
      * Send a one-time account-deletion confirmation link to the user's
      * currently verified email address. A new request invalidates any
@@ -36,7 +34,7 @@ class AccountDeletionService
         $user->forceFill([
             'account_deletion_token_hash' => hash('sha256', $token),
             'account_deletion_email' => $email,
-            'account_deletion_expires_at' => now()->addMinutes(self::TOKEN_TTL_MINUTES),
+            'account_deletion_expires_at' => now()->addMinutes(config('account.deletion_token_ttl')),
         ])->save();
 
         // The active, verified email is intentionally used. The email snapshot

@@ -12,6 +12,9 @@ use Inertia\Response;
 
 class EmailChangeController extends Controller
 {
+    public function __construct(
+        private readonly EmailChangeService $emailChangeService,
+    ) {}
     /**
      * Display a confirmation screen without consuming the token.
      * This avoids email scanners confirming the change by simply opening it.
@@ -34,10 +37,9 @@ class EmailChangeController extends Controller
     public function confirm(
         Request $request,
         string $token,
-        EmailChangeService $emailChangeService,
     ): RedirectResponse {
         try {
-            $user = $emailChangeService->confirm($token);
+            $user = $this->emailChangeService->confirm($token);
         } catch (ValidationException) {
             return redirect()
                 ->route('email-change.show', ['token' => $token])
@@ -60,11 +62,8 @@ class EmailChangeController extends Controller
     /**
      * Send a fresh verification link for the current pending address.
      */
-    public function resend(
-        Request $request,
-        EmailChangeService $emailChangeService,
-    ): RedirectResponse {
-        $emailChangeService->resend($request->user());
+    public function resend(Request $request): RedirectResponse {
+        $this->emailChangeService->resend($request->user());
 
         return back()->with('status', 'email-change-link-sent');
     }
@@ -72,11 +71,8 @@ class EmailChangeController extends Controller
     /**
      * Cancel the pending email change.
      */
-    public function cancel(
-        Request $request,
-        EmailChangeService $emailChangeService,
-    ): RedirectResponse {
-        $emailChangeService->cancel($request->user());
+    public function cancel(Request $request): RedirectResponse {
+        $this->emailChangeService->cancel($request->user());
 
         return back()->with('status', 'email-change-cancelled');
     }

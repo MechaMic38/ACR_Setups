@@ -7,7 +7,7 @@ import { FiAlertTriangle } from 'react-icons/fi';
 
 import { Location, Vehicle } from '@/types/catalog';
 import { PaginatedData } from '@/types/pagination';
-import { Setup } from '@/types/setup';
+import { SetupSummary } from '@/types/setup';
 
 import { SURFACE_CONDITIONS_MAP } from '@/constants';
 
@@ -53,18 +53,18 @@ export default function ProfileSetupIndex({
     const setupQuota = props.auth.user?.setupQuota;
 
     const { get: getSetups, isProcessing: isProcessingSetups } = useAxiosForm<
-        PaginatedData<Setup>
+        PaginatedData<SetupSummary>
     >([]);
     const {
         get: getSetupsNeedingRevision,
         isProcessing: isProcessingRevisionSetups,
-    } = useAxiosForm<PaginatedData<Setup>>([]);
+    } = useAxiosForm<PaginatedData<SetupSummary>>([]);
     const { get: getVehicles, isProcessing: isProcessingVehicles } =
         useAxiosForm<PaginatedData<Vehicle>>([]);
     const { get: getLocations, isProcessing: isProcessingLocations } =
         useAxiosForm<PaginatedData<Location>>([]);
 
-    const [setupsData, setSetupsData] = useState<PaginatedData<Setup>>({
+    const [setupsData, setSetupsData] = useState<PaginatedData<SetupSummary>>({
         data: [],
         links: {},
         meta: {
@@ -79,7 +79,7 @@ export default function ProfileSetupIndex({
         },
     });
     const [setupsNeedingRevisionData, setSetupsNeedingRevisionData] = useState<
-        PaginatedData<Setup>
+        PaginatedData<SetupSummary>
     >({
         data: [],
         links: {},

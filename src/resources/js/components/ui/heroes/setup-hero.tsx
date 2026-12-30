@@ -336,12 +336,12 @@ export default function SetupHero({
                                 </div>
 
                                 {/* Game Version */}
-                                {metadata?.gameVersion && (
+                                {/* {metadata?.gameVersion && (
                                     <div className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-surfaceContainer/75 px-3 py-2 text-xs font-medium text-onSurface backdrop-blur-md">
                                         <FiTag className="text-tertiary" />
                                         {metadata.gameVersion}
                                     </div>
-                                )}
+                                )} */}
 
                                 {/* Author */}
                                 {metadata?.author && (

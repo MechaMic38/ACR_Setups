@@ -11,6 +11,10 @@ use App\Services\SetupService;
 
 class SetupConfigurationController extends Controller
 {
+    public function __construct(
+        private readonly SetupService $setupService,
+    ) {}
+
     /**
      * Get the configuration for the specified setup.
      */
@@ -23,12 +27,12 @@ class SetupConfigurationController extends Controller
         return new SetupConfigurationResource($setup->configuration);
     }
 
-    public function update(UpdateSetupConfigurationRequest $request, Setup $setup, SetupService $setupService)
+    public function update(UpdateSetupConfigurationRequest $request, Setup $setup)
     {
         $data = $request->validated();
 
         $configuration = $data['configuration'];
-        $setup = $setupService->updateConfiguration(
+        $setup = $this->setupService->updateConfiguration(
             $setup,
             $configuration
         );

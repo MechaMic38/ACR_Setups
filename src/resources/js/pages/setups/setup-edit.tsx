@@ -71,8 +71,6 @@ export default function SetupEdit({ setup_id }: SetupEditProps) {
         setup,
         blueprint,
         definition,
-        vehicle,
-        location,
         tires,
         isLoading: isLoadingSetupData,
         hasStartedLoading,
@@ -228,9 +226,9 @@ export default function SetupEdit({ setup_id }: SetupEditProps) {
             <Head title="Edit setup" />
             <div className="min-h-[calc(100dvh-4rem)] bg-surface">
                 <SetupHero
-                    location={location}
-                    vehicle={vehicle}
-                    surfaceCondition={setup?.surfaceCondition || ''}
+                    location={setup?.location ?? null}
+                    vehicle={setup?.vehicle ?? null}
+                    surfaceCondition={setup?.surfaceCondition ?? ''}
                     needsRevision={setup?.needsRevision ?? false}
                     mode="edit"
                     title={setup?.title ?? 'Edit Setup'}
@@ -261,7 +259,7 @@ export default function SetupEdit({ setup_id }: SetupEditProps) {
                 <SetupEditor
                     mode="edit"
                     readOnly={false}
-                    location={location}
+                    location={setup?.location ?? null}
                     tires={tires}
                     blueprint={blueprint}
                     definition={definition}

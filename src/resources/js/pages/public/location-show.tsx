@@ -3,13 +3,12 @@ import { useEffect, useRef, useState } from 'react';
 import { Field, Label } from '@headlessui/react';
 import { Head, router } from '@inertiajs/react';
 import { BsWrenchAdjustable } from 'react-icons/bs';
-import { FiMapPin } from 'react-icons/fi';
 
 import { Location, Vehicle } from '@/types/catalog';
 import { PaginatedData } from '@/types/pagination';
-import { Setup } from '@/types/setup';
+import { SetupSummary } from '@/types/setup';
 
-import { SURFACE_CONDITIONS_MAP, SURFACE_TYPES_MAP } from '@/constants';
+import { SURFACE_CONDITIONS_MAP } from '@/constants';
 
 import * as webLocationRoutes from '@/routes/locations';
 
@@ -46,10 +45,10 @@ export default function LocationShow({
     const { get: getVehicles, isProcessing: isProcessingVehicles } =
         useAxiosForm<PaginatedData<Vehicle>>([]);
     const { get: getSetup, isProcessing: isProcessingSetup } = useAxiosForm<
-        PaginatedData<Setup>
+        PaginatedData<SetupSummary>
     >([]);
 
-    const [setupsData, setSetupsData] = useState<PaginatedData<Setup>>({
+    const [setupsData, setSetupsData] = useState<PaginatedData<SetupSummary>>({
         data: [],
         links: {},
         meta: {
