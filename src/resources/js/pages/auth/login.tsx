@@ -17,13 +17,12 @@ import InputLabel from '@/components/form/input-label';
 import TextInput from '@/components/form/text-input';
 import Button from '@/components/ui/button';
 
-export default function Login({
-    status,
-    canResetPassword,
-}: {
-    status?: string;
+export interface LoginProps {
+    status: string;
     canResetPassword: boolean;
-}) {
+}
+
+export default function Login({ status, canResetPassword }: LoginProps) {
     const { data, setData, post, processing, errors, reset } = useForm({
         email: '',
         password: '',

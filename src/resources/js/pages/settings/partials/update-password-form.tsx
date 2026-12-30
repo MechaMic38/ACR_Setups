@@ -18,11 +18,13 @@ interface UpdatePasswordFormData {
     password_confirmation: string;
 }
 
+export interface UpdatePasswordFormProps {
+    className?: string;
+}
+
 export default function UpdatePasswordForm({
     className = '',
-}: {
-    className?: string;
-}) {
+}: UpdatePasswordFormProps) {
     const {
         data,
         setData,

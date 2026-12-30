@@ -6,7 +6,8 @@ import { BsTools } from 'react-icons/bs';
 import { FiTag } from 'react-icons/fi';
 import { LiaCarSideSolid } from 'react-icons/lia';
 
-import { Category, Manufacturer, PaginatedData, Vehicle } from '@/types';
+import { Category, Manufacturer, Vehicle } from '@/types/catalog';
+import { PaginatedData } from '@/types/pagination';
 
 import * as webAdminVehicleRoutes from '@/routes/admin/vehicles';
 

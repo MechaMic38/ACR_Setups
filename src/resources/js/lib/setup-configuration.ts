@@ -1,11 +1,11 @@
-import { BLUEPRINT_WILDCARD } from '@/types';
+import type { SettingValue } from '@/types/setup';
+import { BLUEPRINT_WILDCARD } from '@/types/setup-blueprint';
 import type {
     BlueprintDBSetSetting,
     BlueprintDependency,
-    SettingValue,
     SetupBlueprint,
     TirePosition,
-} from '@/types';
+} from '@/types/setup-blueprint';
 
 /** The configuration payload edited by the setup creation page. */
 export interface SetupConfigurationFormData {
@@ -492,4 +492,13 @@ export function updateSettingConfiguration(
         ...current,
         settings,
     });
+}
+
+export function cloneConfiguration(
+    configuration: SetupConfigurationFormData,
+): SetupConfigurationFormData {
+    return {
+        tires: { ...configuration.tires },
+        settings: { ...configuration.settings },
+    };
 }

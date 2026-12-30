@@ -10,7 +10,11 @@ import InputError from '@/components/form/input-error';
 import TextInput from '@/components/form/text-input';
 import Button from '@/components/ui/button';
 
-export default function ForgotPassword({ status }: { status?: string }) {
+export interface ForgotPasswordProps {
+    status?: string;
+}
+
+export default function ForgotPassword({ status }: ForgotPasswordProps) {
     const { data, setData, post, processing, errors } = useForm({
         email: '',
     });

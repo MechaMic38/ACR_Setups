@@ -1,4 +1,4 @@
-import type { Tire } from '@/types';
+import type { Tire } from '@/types/catalog';
 
 import { TYRES_MAP } from '@/constants';
 

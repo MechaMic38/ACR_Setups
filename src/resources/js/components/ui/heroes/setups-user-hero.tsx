@@ -1,6 +1,6 @@
 import { FiUser } from 'react-icons/fi';
 
-import { User } from '@/types';
+import { User } from '@/types/catalog';
 
 export interface SetupsUserHeroProps {
     user: User;

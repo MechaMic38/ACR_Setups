@@ -16,7 +16,7 @@ import {
     FiUser,
 } from 'react-icons/fi';
 
-import { Location, Vehicle } from '@/types';
+import { Location, Vehicle } from '@/types/catalog';
 
 import { SURFACE_CONDITIONS_MAP } from '@/constants';
 

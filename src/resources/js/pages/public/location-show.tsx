@@ -5,7 +5,9 @@ import { Head, router } from '@inertiajs/react';
 import { BsWrenchAdjustable } from 'react-icons/bs';
 import { FiMapPin } from 'react-icons/fi';
 
-import { Location, PaginatedData, Setup, Vehicle } from '@/types';
+import { Location, Vehicle } from '@/types/catalog';
+import { PaginatedData } from '@/types/pagination';
+import { Setup } from '@/types/setup';
 
 import { SURFACE_CONDITIONS_MAP, SURFACE_TYPES_MAP } from '@/constants';
 

@@ -1,7 +1,7 @@
 import { DialogPanel, DialogTitle } from '@headlessui/react';
 import { FiTag, FiX } from 'react-icons/fi';
 
-import { Category } from '@/types';
+import { Category } from '@/types/catalog';
 
 import Button from '@/components/ui/button';
 

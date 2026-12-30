@@ -3,11 +3,11 @@ import { useState } from 'react';
 import ProfileDeleteModal from '@/components/modals/profile-delete-modal';
 import Button from '@/components/ui/button';
 
-export default function DeleteUserForm({
-    className = '',
-}: {
+export interface DeleteUserForm {
     className?: string;
-}) {
+}
+
+export default function DeleteUserForm({ className = '' }: DeleteUserForm) {
     const [confirmingUserDeletion, setConfirmingUserDeletion] = useState(false);
 
     const confirmUserDeletion = () => {

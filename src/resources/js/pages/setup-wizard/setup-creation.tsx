@@ -2,15 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { Head, router } from '@inertiajs/react';
 
-import type {
-    Location,
-    SettingValue,
-    SetupBlueprint,
-    SetupDefinition,
-    Tire,
-    TirePosition,
-    Vehicle,
-} from '@/types';
+import type { Location, Tire, Vehicle } from '@/types/catalog';
+import type { SettingValue } from '@/types/setup';
+import type { SetupBlueprint, TirePosition } from '@/types/setup-blueprint';
+import type { SetupDefinition } from '@/types/setup-definition';
 
 import { SETUP_TITLE_MAX_LENGTH, SURFACE_CONDITIONS_MAP } from '@/constants';
 

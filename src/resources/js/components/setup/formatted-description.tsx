@@ -1,13 +1,15 @@
 import type { ReactNode } from 'react';
 
+interface FormattedDescriptionProps {
+    text: string;
+    className?: string;
+}
+
 /** Renders the lightweight <StyleBold>...</> markup used in game descriptions. */
 export default function FormattedDescription({
     text,
     className = '',
-}: {
-    text: string;
-    className?: string;
-}) {
+}: FormattedDescriptionProps) {
     const nodes: ReactNode[] = [];
     const pattern = /<StyleBold>(.*?)<\/>/gs;
     let lastIndex = 0;

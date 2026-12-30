@@ -1,6 +1,6 @@
 import { FiCheck } from 'react-icons/fi';
 
-import { Vehicle } from '@/types';
+import { Vehicle } from '@/types/catalog';
 
 interface VehicleCardProps {
     vehicle: Vehicle;

@@ -3,7 +3,7 @@ import React from 'react';
 import { Link } from '@inertiajs/react';
 import { FiChevronRight } from 'react-icons/fi';
 
-import { Vehicle } from '@/types';
+import { Vehicle } from '@/types/catalog';
 
 import * as webVehicleRoutes from '@/routes/vehicles';
 

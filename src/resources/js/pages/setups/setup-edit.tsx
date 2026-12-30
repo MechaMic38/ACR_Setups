@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 
 import { Head, Link, router } from '@inertiajs/react';
 
-import type { SettingValue, TirePosition } from '@/types';
+import type { SettingValue } from '@/types/setup';
+import type { TirePosition } from '@/types/setup-blueprint';
 
 import * as webProfileSetupRoutes from '@/routes/profile/setups';
 import * as webSetupRoutes from '@/routes/setups';
@@ -12,6 +13,7 @@ import * as apiSetupConfigurationRoutes from '@/routes/api/setups/configuration'
 
 import {
     type SetupConfigurationFormData,
+    cloneConfiguration,
     updateSettingConfiguration,
     updateTireConfiguration,
 } from '@/lib/setup-configuration';
@@ -39,15 +41,6 @@ const EMPTY_FORM: SetupEditFormData = {
         settings: {},
     },
 };
-
-function cloneConfiguration(
-    configuration: SetupConfigurationFormData,
-): SetupConfigurationFormData {
-    return {
-        tires: { ...configuration.tires },
-        settings: { ...configuration.settings },
-    };
-}
 
 function UnavailableState({
     title,

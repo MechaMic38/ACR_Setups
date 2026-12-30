@@ -11,13 +11,12 @@ import InputLabel from '@/components/form/input-label';
 import TextInput from '@/components/form/text-input';
 import Button from '@/components/ui/button';
 
-export default function ResetPassword({
-    token,
-    email,
-}: {
+export interface ResetPasswordProps {
     token: string;
     email: string;
-}) {
+}
+
+export default function ResetPassword({ token, email }: ResetPasswordProps) {
     const { data, setData, post, processing, errors, reset } = useForm({
         token: token,
         email: email,

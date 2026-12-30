@@ -4,7 +4,8 @@ import { Field, Label } from '@headlessui/react';
 import { Head } from '@inertiajs/react';
 import { LiaCarSideSolid } from 'react-icons/lia';
 
-import { Category, Manufacturer, PaginatedData, Vehicle } from '@/types';
+import { Category, Manufacturer, Vehicle } from '@/types/catalog';
+import { PaginatedData } from '@/types/pagination';
 
 import * as apiCategoryRoutes from '@/routes/api/categories';
 import * as apiManufacturerRoutes from '@/routes/api/manufacturers';

@@ -1,6 +1,6 @@
 import { FiEye } from 'react-icons/fi';
 
-import { Manufacturer } from '@/types';
+import { Manufacturer } from '@/types/catalog';
 
 import Button from '../ui/button';
 

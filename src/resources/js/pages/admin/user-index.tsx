@@ -4,7 +4,8 @@ import { Field, Input, Label } from '@headlessui/react';
 import { Head, router } from '@inertiajs/react';
 import { FiPlus, FiShield, FiUser, FiUsers } from 'react-icons/fi';
 
-import { PaginatedData, User } from '@/types';
+import { User } from '@/types/catalog';
+import { PaginatedData } from '@/types/pagination';
 
 import { USER_ROLES_MAP } from '@/constants';
 

@@ -1,4 +1,5 @@
-import type { DefinitionSetting, SettingValue } from '@/types';
+import type { SettingValue } from '@/types/setup';
+import type { DefinitionSetting } from '@/types/setup-definition';
 
 import FormattedDescription from './formatted-description';
 

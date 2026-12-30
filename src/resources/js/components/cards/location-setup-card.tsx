@@ -1,7 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { FiChevronRight } from 'react-icons/fi';
 
-import { Location } from '@/types';
+import { Location } from '@/types/catalog';
 
 import { SURFACE_TYPES_MAP } from '@/constants';
 

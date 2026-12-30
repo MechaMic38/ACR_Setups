@@ -1,4 +1,4 @@
-import { TirePosition } from '@/types';
+import { TirePosition } from '@/types/setup-blueprint';
 import { SetupRevisionFieldAnalysis } from '@/types/setup-revision';
 
 interface VehicleDiagramProps {

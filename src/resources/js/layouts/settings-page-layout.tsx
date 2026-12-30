@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { Head, Link, usePage } from '@inertiajs/react';
 import { FiSettings } from 'react-icons/fi';
 
-import type { PageProps } from '@/types';
+import type { PageProps } from '@/types/page-props';
 
 import * as webSettingsAccountRoutes from '@/routes/settings/account';
 import * as webSettingsProfileRoutes from '@/routes/settings/profile';

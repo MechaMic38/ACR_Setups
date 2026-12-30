@@ -1,6 +1,6 @@
 import { LiaCarSideSolid } from 'react-icons/lia';
 
-import { Vehicle } from '@/types';
+import { Vehicle } from '@/types/catalog';
 
 export interface VehicleHeroProps {
     vehicle: Vehicle;

@@ -9,7 +9,11 @@ import AuthLayout from '@/layouts/auth-layout';
 
 import Button from '@/components/ui/button';
 
-export default function VerifyEmail({ status }: { status?: string }) {
+export interface VerifyEmailProps {
+    status?: string;
+}
+
+export default function VerifyEmail({ status }: VerifyEmailProps) {
     const { post, processing } = useForm({});
 
     const submit: FormEventHandler = (e) => {

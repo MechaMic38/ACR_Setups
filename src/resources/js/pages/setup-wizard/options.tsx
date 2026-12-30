@@ -10,7 +10,7 @@ import {
 } from 'react-icons/fi';
 import { LiaCarSideSolid } from 'react-icons/lia';
 
-import { Location, Vehicle } from '@/types';
+import { Location, Vehicle } from '@/types/catalog';
 
 import { SURFACE_CONDITIONS_MAP } from '@/constants';
 
@@ -26,13 +26,15 @@ import UserLayout from '@/layouts/user-layout';
 import Button from '@/components/ui/button';
 import SetupWizardHero from '@/components/ui/heroes/setup-wizard-hero';
 
+interface SetupCreateOptionsProps {
+    location_id: string;
+    vehicle_id: string;
+}
+
 export default function SetupCreateOptions({
     location_id,
     vehicle_id,
-}: {
-    location_id: string;
-    vehicle_id: string;
-}) {
+}: SetupCreateOptionsProps) {
     const { get: getLocation, isProcessing: isProcessingLocation } =
         useAxiosForm<Location>([]);
     const { get: getVehicle, isProcessing: isProcessingVehicle } =

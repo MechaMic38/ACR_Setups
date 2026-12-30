@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
-import type { Tire, TirePosition } from '@/types';
+import type { Tire } from '@/types/catalog';
+import type { TirePosition } from '@/types/setup-blueprint';
 import type { SetupRevisionFieldAnalysis } from '@/types/setup-revision';
 
 import type { SetupConfigurationFormData } from '@/lib/setup-configuration';

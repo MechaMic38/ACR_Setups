@@ -4,7 +4,8 @@ import { Field, Label } from '@headlessui/react';
 import { Head, router } from '@inertiajs/react';
 import { FiGlobe, FiMapPin, FiPackage } from 'react-icons/fi';
 
-import { Location, PaginatedData } from '@/types';
+import { Location } from '@/types/catalog';
+import { PaginatedData } from '@/types/pagination';
 
 import { SURFACE_TYPES_MAP } from '@/constants';
 

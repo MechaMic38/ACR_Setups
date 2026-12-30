@@ -2,7 +2,7 @@ import { DialogPanel, DialogTitle } from '@headlessui/react';
 import { BsTools } from 'react-icons/bs';
 import { FiPackage, FiX } from 'react-icons/fi';
 
-import { Vehicle } from '@/types';
+import { Vehicle } from '@/types/catalog';
 
 import Button from '@/components/ui/button';
 

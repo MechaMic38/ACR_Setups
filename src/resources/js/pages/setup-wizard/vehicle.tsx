@@ -5,7 +5,8 @@ import { Head, router } from '@inertiajs/react';
 import { FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 import { LiaCarSideSolid } from 'react-icons/lia';
 
-import { Category, Manufacturer, PaginatedData, Vehicle } from '@/types';
+import { Category, Manufacturer, Vehicle } from '@/types/catalog';
+import { PaginatedData } from '@/types/pagination';
 
 import * as webSetupWizardRoutes from '@/routes/setups/create';
 
@@ -26,11 +27,13 @@ import SetupWizardHero from '@/components/ui/heroes/setup-wizard-hero';
 import CategoryListbox from '@/components/ui/listboxes/category-list-box';
 import ManufacturerListbox from '@/components/ui/listboxes/manufacturer-list-box';
 
+interface SetupCreateVehicleProps {
+    location_id: string;
+}
+
 export default function SetupCreateVehicle({
     location_id,
-}: {
-    location_id: string;
-}) {
+}: SetupCreateVehicleProps) {
     const { get, isProcessing } = useAxiosForm<PaginatedData<Vehicle>>([]);
     const { get: getManufacturers } = useAxiosForm<PaginatedData<Manufacturer>>(
         [],

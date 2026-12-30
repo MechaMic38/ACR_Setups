@@ -2,7 +2,7 @@ import { Link } from '@inertiajs/react';
 import { BsWrenchAdjustable } from 'react-icons/bs';
 import { FiChevronRight } from 'react-icons/fi';
 
-import { Setup } from '@/types';
+import { Setup } from '@/types/setup';
 
 import { SURFACE_CONDITIONS_MAP } from '@/constants';
 

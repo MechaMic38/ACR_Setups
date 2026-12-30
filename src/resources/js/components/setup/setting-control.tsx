@@ -1,10 +1,8 @@
 import type { ReactNode } from 'react';
 
-import type {
-    BlueprintSetting,
-    DefinitionSetting,
-    SettingValue,
-} from '@/types';
+import type { SettingValue } from '@/types/setup';
+import type { BlueprintSetting } from '@/types/setup-blueprint';
+import type { DefinitionSetting } from '@/types/setup-definition';
 import type {
     SetupRevisionFieldAnalysis,
     SetupRevisionStatus,

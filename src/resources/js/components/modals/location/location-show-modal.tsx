@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { DialogPanel, DialogTitle } from '@headlessui/react';
 import { FiCalendar, FiCloud, FiInfo, FiMap, FiX } from 'react-icons/fi';
 
-import { Location } from '@/types';
+import { Location } from '@/types/catalog';
 
 import { SURFACE_TYPES_MAP } from '@/constants';
 

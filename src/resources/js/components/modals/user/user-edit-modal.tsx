@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { DialogPanel, DialogTitle, Field, Label } from '@headlessui/react';
 import { FiAlertCircle, FiCheck, FiShield, FiUser, FiX } from 'react-icons/fi';
 
-import { User } from '@/types';
+import { User } from '@/types/catalog';
 
 import * as apiUserRoutes from '@/routes/api/users';
 

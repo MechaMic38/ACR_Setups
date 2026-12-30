@@ -5,7 +5,9 @@ import { Head, router, usePage } from '@inertiajs/react';
 import { BsWrenchAdjustable } from 'react-icons/bs';
 import { FiAlertTriangle } from 'react-icons/fi';
 
-import { Location, PaginatedData, Setup, Vehicle } from '@/types';
+import { Location, Vehicle } from '@/types/catalog';
+import { PaginatedData } from '@/types/pagination';
+import { Setup } from '@/types/setup';
 
 import { SURFACE_CONDITIONS_MAP } from '@/constants';
 
@@ -49,7 +51,6 @@ export default function ProfileSetupIndex({
     const { props } = usePage();
 
     const setupQuota = props.auth.user?.setupQuota;
-    const hasReachedSetupLimit = setupQuota ? !setupQuota.canCreate : false;
 
     const { get: getSetups, isProcessing: isProcessingSetups } = useAxiosForm<
         PaginatedData<Setup>

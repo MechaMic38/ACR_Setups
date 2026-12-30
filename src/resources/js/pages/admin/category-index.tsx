@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Head, router } from '@inertiajs/react';
 import { FiGlobe, FiPackage, FiTag } from 'react-icons/fi';
 
-import { Category, PaginatedData } from '@/types';
+import { Category } from '@/types/catalog';
+import { PaginatedData } from '@/types/pagination';
 
 import * as webAdminCategoryRoutes from '@/routes/admin/categories';
 

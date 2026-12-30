@@ -9,7 +9,7 @@ import {
     FiX,
 } from 'react-icons/fi';
 
-import { User } from '@/types';
+import { User } from '@/types/catalog';
 
 import * as apiUserRoutes from '@/routes/api/users';
 

@@ -4,7 +4,7 @@ import { Transition } from '@headlessui/react';
 import { Link, usePage } from '@inertiajs/react';
 import { FiCheck, FiClock, FiMail } from 'react-icons/fi';
 
-import type { User } from '@/types';
+import type { User } from '@/types/catalog';
 
 import * as webSettingsProfileEmailRoutes from '@/routes/settings/profile/email';
 import * as webVerificationRoutes from '@/routes/verification';
@@ -23,19 +23,21 @@ interface UpdateProfileInformationFormData {
     email: string;
 }
 
+export interface UpdateProfileInformationFormProps {
+    mustVerifyEmail: boolean;
+    status?: string;
+    emailVerified: boolean;
+    pendingEmail: string | null;
+    className?: string;
+}
+
 export default function UpdateProfileInformationForm({
     mustVerifyEmail,
     status,
     emailVerified,
     pendingEmail,
     className = '',
-}: {
-    mustVerifyEmail: boolean;
-    status?: string;
-    emailVerified: boolean;
-    pendingEmail: string | null;
-    className?: string;
-}) {
+}: UpdateProfileInformationFormProps) {
     const user = usePage().props.auth.user;
     const [activePendingEmail, setActivePendingEmail] = useState(pendingEmail);
     const [emailChangeNotice, setEmailChangeNotice] = useState<string | null>(

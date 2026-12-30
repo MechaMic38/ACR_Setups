@@ -1,11 +1,11 @@
 import type { CSSProperties } from 'react';
 
+import type { SettingValue } from '@/types/setup';
+import type { SetupBlueprint } from '@/types/setup-blueprint';
 import type {
     DefinitionGroup,
-    SettingValue,
-    SetupBlueprint,
     SetupDefinition,
-} from '@/types';
+} from '@/types/setup-definition';
 import type { SetupRevisionAnalysis } from '@/types/setup-revision';
 
 import {

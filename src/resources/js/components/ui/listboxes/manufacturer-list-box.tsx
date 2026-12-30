@@ -1,4 +1,4 @@
-import type { Manufacturer } from '@/types';
+import type { Manufacturer } from '@/types/catalog';
 
 import BaseListbox, {
     type BaseListboxProps,

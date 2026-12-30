@@ -2,12 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { Head, Link, router } from '@inertiajs/react';
 
-import type {
-    SettingValue,
-    SetupBlueprint,
-    SetupDefinition,
-    TirePosition,
-} from '@/types';
+import type { SettingValue } from '@/types/setup';
+import type { SetupBlueprint, TirePosition } from '@/types/setup-blueprint';
+import type { SetupDefinition } from '@/types/setup-definition';
 import type { SetupRevisionAnalysis } from '@/types/setup-revision';
 
 import * as webSetupRoutes from '@/routes/setups';

@@ -4,7 +4,8 @@ import { Head, router } from '@inertiajs/react';
 import { BsTools } from 'react-icons/bs';
 import { FiGlobe, FiPackage } from 'react-icons/fi';
 
-import { Manufacturer, PaginatedData } from '@/types';
+import { Manufacturer } from '@/types/catalog';
+import { PaginatedData } from '@/types/pagination';
 
 import * as webAdminManufacturerRoutes from '@/routes/admin/manufacturers';
 

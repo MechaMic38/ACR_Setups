@@ -1,6 +1,6 @@
 import { FiEdit, FiEye, FiTrash2 } from 'react-icons/fi';
 
-import { User } from '@/types';
+import { User } from '@/types/catalog';
 
 import { USER_ROLES_MAP } from '@/constants';
 
