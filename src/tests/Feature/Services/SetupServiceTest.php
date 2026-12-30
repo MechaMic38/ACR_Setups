@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\SurfaceConditionEnum;
+use App\Exceptions\SetupLimitReachedException;
 use App\Models\GameVersion;
 use App\Models\Location;
 use App\Models\Setup;
@@ -35,7 +36,7 @@ it('creates a setup with its configuration and associated entities', function ()
             'FrontLeft' => 'TestCompound',
             'FrontRight' => 'TestCompound',
             'RearLeft' => 'TestCompound',
-            'RearRight' => 'TestCompound'
+            'RearRight' => 'TestCompound',
         ],
         'settings' => [
             'TestSetting' => 38,
@@ -60,10 +61,60 @@ it('creates a setup with its configuration and associated entities', function ()
         ->and($setup->blueprint->is($blueprint))->toBeTrue()
         ->and($setup->configuration)->not->toBeNull()
         ->and($setup->configuration->tires)->toBe($configuration['tires'])
-        ->and($setup->configuration->settings)->toBe($configuration['settings']);
+        ->and($setup->configuration->settings)->toBe($configuration['settings'])
+        ->and((int) $user->fresh()->usage['setups_count'])->toBe(1);
+});
+
+it('does not create a setup when the user has reached their setup limit', function () {
+    // Arrange
+    config()->set('setups.limits.default', 1);
+
+    $user = User::factory()->create();
+
+    $user->usage = ['setups_count' => 1];
+    $user->save();
+
+    GameVersion::factory()
+        ->current()
+        ->create();
+
+    // Act & Assert
+    expect(fn () => app(SetupService::class)->createSetup(
+        ['vehicle_id' => null],
+        ['tires' => [], 'settings' => []],
+        $user
+    ))->toThrow(SetupLimitReachedException::class);
+
+    expect(Setup::count())->toBe(0)
+        ->and(SetupConfiguration::count())->toBe(0)
+        ->and((int) $user->fresh()->usage['setups_count'])->toBe(1);
 });
 
 it('updates a setup and its configuration', function () {
+    // Arrange
+    $setup = Setup::factory()
+        ->withConfiguration()
+        ->create();
+
+    // Act
+    $updatedSetup = app(SetupService::class)->updateSetup(
+        $setup,
+        [
+            'needs_revision' => true,
+            'title' => 'Updated Title',
+            'description' => 'Updated Description',
+        ]
+    );
+
+    // Assert
+    $updatedSetup = $updatedSetup->fresh();
+
+    expect($updatedSetup->needs_revision)->toBeTrue()
+        ->and($updatedSetup->title)->toBe('Updated Title')
+        ->and($updatedSetup->description)->toBe('Updated Description');
+});
+
+it('updates a setup configuration', function () {
     // Arrange
     $setup = Setup::factory()
         ->withConfiguration()
@@ -74,7 +125,7 @@ it('updates a setup and its configuration', function () {
             'FrontLeft' => 'UpdatedCompound',
             'FrontRight' => 'UpdatedCompound',
             'RearLeft' => 'UpdatedCompound',
-            'RearRight' => 'UpdatedCompound'
+            'RearRight' => 'UpdatedCompound',
         ],
         'settings' => [
             'TestSetting' => 99,
@@ -82,17 +133,15 @@ it('updates a setup and its configuration', function () {
     ];
 
     // Act
-    $updatedSetup = app(SetupService::class)->updateSetup(
+    $updatedSetup = app(SetupService::class)->updateConfiguration(
         $setup,
-        ['needs_revision' => true],
         $configuration
     );
 
     // Assert
     $updatedSetup = $updatedSetup->fresh();
 
-    expect($updatedSetup->needs_revision)->toBeTrue()
-        ->and($updatedSetup->configuration->tires)->toBe($configuration['tires'])
+    expect($updatedSetup->configuration->tires)->toBe($configuration['tires'])
         ->and($updatedSetup->configuration->settings)->toBe($configuration['settings']);
 });
 
@@ -160,6 +209,12 @@ it('deletes a setup and its configuration', function () {
         ->withConfiguration()
         ->create();
 
+    $user = $setup->user;
+    $user->usage = ['setups_count' => 1];
+    $user->save();
+
+    $setup->user()->associate($user);
+
     $setupId = $setup->getKey();
 
     expect(SetupConfiguration::find($setupId))->not->toBeNull();
@@ -169,7 +224,35 @@ it('deletes a setup and its configuration', function () {
 
     // Assert
     expect(Setup::find($setupId))->toBeNull()
-        ->and(SetupConfiguration::find($setupId))->toBeNull();
+        ->and(SetupConfiguration::find($setupId))->toBeNull()
+        ->and((int) $user->fresh()->usage['setups_count'])->toBe(0);
+});
+
+it('deletes all setups belonging to a user and releases their usage slots', function () {
+    // Arrange
+    $user = User::factory()->create();
+
+    $setups = Setup::factory()
+        ->count(3)
+        ->for($user)
+        ->withConfiguration()
+        ->create();
+
+    $user->usage = ['setups_count' => $setups->count()];
+    $user->save();
+
+    $setupIds = $setups->modelKeys();
+
+    // Act
+    app(SetupService::class)->deleteSetupsForUser($user);
+
+    // Assert
+    foreach ($setupIds as $setupId) {
+        expect(Setup::find($setupId))->toBeNull()
+            ->and(SetupConfiguration::find($setupId))->toBeNull();
+    }
+
+    expect((int) $user->fresh()->usage['setups_count'])->toBe(0);
 });
 
 it('does not create a setup when no current game version exists', function () {

@@ -9,7 +9,7 @@ class GameVersionService extends Service
     /**
      * Retrieves the current game version.
      *
-     * @return \App\Models\GameVersion The current game version.
+     * @return GameVersion The current game version.
      */
     public function getCurrent(): GameVersion
     {

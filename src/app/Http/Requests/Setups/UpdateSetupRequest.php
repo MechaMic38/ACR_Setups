@@ -3,13 +3,9 @@
 namespace App\Http\Requests\Setups;
 
 use App\Concerns\SetupValidationRules;
-use App\Enums\SurfaceConditionEnum;
-use App\Validation\SetupConfigurationValidator;
-use App\Validation\ValidateSetupConfiguration;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Validation\Rules\Enum;
 
 class UpdateSetupRequest extends FormRequest
 {
@@ -31,28 +27,7 @@ class UpdateSetupRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'surface_condition' => ['required', 'string', new Enum(SurfaceConditionEnum::class)],
-            // Configuration
-            ...$this->configurationRules(),
-        ];
-    }
-
-    /**
-     * Get the "after" validation callables for the request.
-     */
-    public function after(): array
-    {
-        $setup = $this->route('setup');
-
-        $location = $setup->location;
-        $vehicle = $setup->vehicle;
-
-        return [
-            new ValidateSetupConfiguration(
-                $location,
-                $vehicle,
-                new SetupConfigurationValidator()
-            ),
+            ...$this->metadataRules(),
         ];
     }
 }

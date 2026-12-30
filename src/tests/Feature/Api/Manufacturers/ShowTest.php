@@ -5,7 +5,7 @@ use App\Models\Manufacturer;
 it('allows guests to retrieve an individual manufacturer', function () {
     $manufacturer = Manufacturer::factory()->create([
         'name' => 'Rally Cars',
-        'img_path' => "images/manufacturers/default.png",
+        'img_path' => 'images/manufacturers/default.png',
     ]);
 
     $this->getJson(route('api.manufacturers.show', $manufacturer))
@@ -13,7 +13,7 @@ it('allows guests to retrieve an individual manufacturer', function () {
         ->assertExactJson([
             'id' => $manufacturer->id,
             'name' => 'Rally Cars',
-            'imgPath' => "http://localhost:8080/storage/images/manufacturers/default.png",
+            'imgPath' => 'http://localhost:8080/storage/images/manufacturers/default.png',
         ]);
 });
 

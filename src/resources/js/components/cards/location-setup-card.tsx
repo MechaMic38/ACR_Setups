@@ -1,11 +1,13 @@
 import { Link } from '@inertiajs/react';
 import { FiChevronRight } from 'react-icons/fi';
 
-import { Location } from '@/types';
+import { Location } from '@/types/catalog';
 
 import { SURFACE_TYPES_MAP } from '@/constants';
 
 import * as webLocationRoutes from '@/routes/locations';
+
+import LinkButton from '../ui/link-button';
 
 interface LocationSetupCardProps {
     location: Location;
@@ -53,13 +55,16 @@ export default function LocationSetupCard({
                 <p className="mb-4 line-clamp-3 text-onSurface/70">
                     {location.description}
                 </p>
-                <Link
+                <LinkButton
                     href={webLocationRoutes.show(location.id)}
-                    className="hover:bg-primary-600 inline-flex w-full items-center justify-center rounded-xl bg-primary px-4 py-3 font-medium text-surfaceContainer transition-colors duration-200"
+                    className="w-full px-4 py-3"
+                    variant="primary"
+                    appearance="soft"
+                    size="lg"
                 >
                     View Setups
-                    <FiChevronRight className="ml-2" />
-                </Link>
+                    <FiChevronRight />
+                </LinkButton>
             </div>
         </div>
     );

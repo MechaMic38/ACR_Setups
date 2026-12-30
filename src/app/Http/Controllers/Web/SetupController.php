@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rules\Enum;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class SetupController extends Controller
 {
@@ -47,7 +48,6 @@ class SetupController extends Controller
         ]);
     }
 
-
     /**
      * Show the location page of the setup creation wizard.
      */
@@ -59,13 +59,12 @@ class SetupController extends Controller
     /**
      * Show the vehicle page of the setup creation wizard.
      *
-     * @param \Illuminate\Http\Request $request
-     * @return \Inertia\Response
+     * @return Response
      */
     public function createVehicle(Request $request)
     {
         $data = $request->validate([
-            'location_id' => 'required|exists:locations,id'
+            'location_id' => 'required|exists:locations,id',
         ]);
 
         return Inertia::render('setup-wizard/vehicle', [
@@ -76,14 +75,13 @@ class SetupController extends Controller
     /**
      * Show the options page of the setup creation wizard.
      *
-     * @param \Illuminate\Http\Request $request
-     * @return \Inertia\Response
+     * @return Response
      */
     public function createOptions(Request $request)
     {
         $data = $request->validate([
             'location_id' => 'required|exists:locations,id',
-            'vehicle_id' => 'required|exists:vehicles,id'
+            'vehicle_id' => 'required|exists:vehicles,id',
         ]);
 
         return Inertia::render('setup-wizard/options', [
@@ -95,8 +93,7 @@ class SetupController extends Controller
     /**
      * Show the configurations page of the setup creation wizard.
      *
-     * @param \Illuminate\Http\Request $request
-     * @return \Inertia\Response
+     * @return Response
      */
     public function createConfiguration(Request $request)
     {
@@ -118,7 +115,7 @@ class SetupController extends Controller
         Gate::authorize('update', $setup);
 
         return Inertia::render('setups/setup-edit', [
-            'setup_id' => $setup->id
+            'setup_id' => $setup->id,
         ]);
     }
 
@@ -127,7 +124,7 @@ class SetupController extends Controller
         Gate::authorize('revise', $setup);
 
         return Inertia::render('setups/setup-revision', [
-            'setup_id' => $setup->id
+            'setup_id' => $setup->id,
         ]);
     }
 
@@ -137,7 +134,7 @@ class SetupController extends Controller
     public function show(Setup $setup)
     {
         return Inertia::render('public/setup-show', [
-            'setup_id' => $setup->id
+            'setup_id' => $setup->id,
         ]);
     }
 }

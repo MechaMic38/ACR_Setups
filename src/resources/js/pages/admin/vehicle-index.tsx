@@ -1,19 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { Field, Label, Select } from '@headlessui/react';
+import { Field, Label } from '@headlessui/react';
 import { Head, router } from '@inertiajs/react';
 import { BsTools } from 'react-icons/bs';
-import {
-    FiFilter,
-    FiPlus,
-    FiRefreshCw,
-    FiSearch,
-    FiTag,
-    FiX,
-} from 'react-icons/fi';
+import { FiTag } from 'react-icons/fi';
 import { LiaCarSideSolid } from 'react-icons/lia';
 
-import { Category, Manufacturer, PaginatedData, Vehicle } from '@/types';
+import { Category, Manufacturer, Vehicle } from '@/types/catalog';
+import { PaginatedData } from '@/types/pagination';
 
 import * as webAdminVehicleRoutes from '@/routes/admin/vehicles';
 
@@ -26,13 +20,16 @@ import useAxiosForm from '@/hooks/use-axios-form';
 import AdminLayout from '@/layouts/admin-layout';
 
 import FilteredEmptyState from '@/components/filtered-empty-state';
-import CategoryListbox from '@/components/form/category-list-box';
-import ManufacturerListbox from '@/components/form/manufacturer-list-box';
-import TextInput from '@/components/form/text-input';
 import VehicleShowModal from '@/components/modals/vehicle/vehicle-show-modal';
 import Pagination from '@/components/pagination';
 import VehicleRow from '@/components/rows/vehicle-row';
 import VehicleRowSkeleton from '@/components/skeletons/vehicle-row-skeleton';
+import ActiveFilters, {
+    ActiveFilter,
+} from '@/components/ui/filters/active-filters';
+import FilterPanel from '@/components/ui/filters/filter-panel';
+import CategoryListbox from '@/components/ui/listboxes/category-list-box';
+import ManufacturerListbox from '@/components/ui/listboxes/manufacturer-list-box';
 
 interface VehicleIndexProps {
     page?: number;
@@ -260,8 +257,9 @@ const VehicleIndex = ({
         }
     };
 
-    const hasActiveFilters =
-        filters.name || filters.category_id || filters.manufacturer_id;
+    const hasActiveFilters = Boolean(
+        filters.name || filters.category_id || filters.manufacturer_id,
+    );
 
     return (
         <AdminLayout>
@@ -280,187 +278,113 @@ const VehicleIndex = ({
                             </p>
                         </div>
                     </div>
-
                     {/* Search and Filter Bar */}
-                    <div className="mb-6 rounded-xl border border-surfaceContainerHigh bg-surfaceContainer p-4">
-                        <div className="flex flex-col gap-4 sm:flex-row">
-                            <div className="relative flex-1">
-                                <TextInput
-                                    type="text"
-                                    name="search"
-                                    placeholder="Search vehicles by name..."
-                                    value={filters.name}
-                                    onChange={(e) =>
-                                        onFilterChange('name', e.target.value)
-                                    }
-                                    icon={
-                                        <FiSearch className="text-onSurface/50" />
-                                    }
-                                />
-                            </div>
-                            <button
-                                onClick={() => setIsFiltersOpen(!isFiltersOpen)}
-                                className="flex items-center rounded-lg border border-surfaceContainerHigh bg-surface px-4 py-3 transition-colors duration-200 hover:border-primary/30"
-                            >
-                                <FiFilter className="mr-2 text-onSurface/70" />
-                                Filters
-                                {hasActiveFilters && (
-                                    <span className="ml-2 rounded-full bg-primary px-2 py-1 text-xs text-surfaceContainer">
-                                        Active
-                                    </span>
-                                )}
-                            </button>
-                            <button
-                                onClick={() => {
-                                    fetchVehicles();
-                                    updateUrlWithFilters(filters);
-                                }}
-                                className="flex items-center rounded-lg border border-surfaceContainerHigh bg-surface px-4 py-3 transition-colors duration-200 hover:border-primary/30"
-                            >
-                                <FiRefreshCw className="text-onSurface/70" />
-                            </button>
-                        </div>
+                    <FilterPanel
+                        searchQuery={filters.name}
+                        searchPlaceholder="Search vehicles by name..."
+                        onSearchChange={(value) =>
+                            onFilterChange('name', value)
+                        }
+                        isOpen={isFiltersOpen}
+                        onToggle={() => setIsFiltersOpen((prev) => !prev)}
+                        hasActiveFilters={hasActiveFilters}
+                        onClear={clearFilters}
+                        onRefresh={() => {
+                            fetchVehicles();
+                            updateUrlWithFilters(filters);
+                        }}
+                    >
+                        {/* Category Filter */}
+                        <Field>
+                            <Label className="mb-2 block text-sm font-medium text-onSurface/70">
+                                Category
+                            </Label>
 
-                        {/* Advanced Filters Dropdown */}
-                        {isFiltersOpen && (
-                            <div className="mt-4 rounded-lg border border-surfaceContainerHigh bg-surface p-4">
-                                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                                    {/* Category Filter */}
-                                    <Field>
-                                        <Label className="mb-2 block text-sm font-medium text-onSurface/70">
-                                            Category
-                                        </Label>
-                                        <CategoryListbox
-                                            options={categories}
-                                            selectedOption={categories.find(
-                                                (category) =>
-                                                    category.id ===
-                                                    filters.category_id,
-                                            )!}
-                                            onChange={(value) =>
-                                                onFilterChange(
-                                                    'category_id',
-                                                    value?.id || '',
-                                                )
-                                            }
-                                        />
-                                    </Field>
+                            <CategoryListbox
+                                options={categories}
+                                selectedOption={
+                                    categories.find(
+                                        (category) =>
+                                            category.id === filters.category_id,
+                                    ) ?? null
+                                }
+                                onChange={(value) =>
+                                    onFilterChange(
+                                        'category_id',
+                                        value?.id || '',
+                                    )
+                                }
+                            />
+                        </Field>
 
-                                    {/* Manufacturer Filter */}
-                                    <Field>
-                                        <Label className="mb-2 block text-sm font-medium text-onSurface/70">
-                                            Manufacturer
-                                        </Label>
-                                        <ManufacturerListbox
-                                            options={manufacturers}
-                                            selectedOption={manufacturers.find(
-                                                (manufacturer) =>
-                                                    manufacturer.id ===
-                                                    filters.manufacturer_id,
-                                            )!}
-                                            onChange={(value) =>
-                                                onFilterChange(
-                                                    'manufacturer_id',
-                                                    value?.id || '',
-                                                )
-                                            }
-                                        />
-                                    </Field>
-                                </div>
+                        {/* Manufacturer Filter */}
+                        <Field>
+                            <Label className="mb-2 block text-sm font-medium text-onSurface/70">
+                                Manufacturer
+                            </Label>
 
-                                {/* Clear Filters Button */}
-                                {hasActiveFilters && (
-                                    <div className="mt-4 flex justify-end">
-                                        <button
-                                            onClick={clearFilters}
-                                            className="flex items-center px-4 py-2 text-onSurface/70 transition-colors duration-200 hover:text-onSurface"
-                                        >
-                                            <FiX className="mr-1" />
-                                            Clear all filters
-                                        </button>
-                                    </div>
-                                )}
-                            </div>
-                        )}
-                    </div>
+                            <ManufacturerListbox
+                                options={manufacturers}
+                                selectedOption={
+                                    manufacturers.find(
+                                        (manufacturer) =>
+                                            manufacturer.id ===
+                                            filters.manufacturer_id,
+                                    ) ?? null
+                                }
+                                onChange={(value) =>
+                                    onFilterChange(
+                                        'manufacturer_id',
+                                        value?.id || '',
+                                    )
+                                }
+                            />
+                        </Field>
+                    </FilterPanel>
 
                     {/* Active Filters Display */}
-                    {hasActiveFilters && (
-                        <div className="mb-6 rounded-xl border border-surfaceContainerHigh bg-surfaceContainer p-4">
-                            <div className="flex items-center justify-between">
-                                <span className="text-sm font-medium text-onSurface/70">
-                                    Active filters:
-                                </span>
-                                <button
-                                    onClick={clearFilters}
-                                    className="hover:text-primary-600 text-sm text-primary transition-colors duration-200"
-                                >
-                                    Clear all
-                                </button>
-                            </div>
-                            <div className="mt-2 flex flex-wrap gap-2">
-                                {filters.name && (
-                                    <span className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-sm text-primary">
-                                        Name: {filters.name}
-                                        <button
-                                            onClick={() =>
-                                                onFilterChange('name', '')
-                                            }
-                                            className="hover:text-primary-800 ml-2"
-                                        >
-                                            <FiX size={14} />
-                                        </button>
-                                    </span>
-                                )}
-                                {filters.category_id && (
-                                    <span className="inline-flex items-center rounded-full bg-secondary/10 px-3 py-1 text-sm text-secondary">
-                                        Category:{' '}
-                                        {
-                                            categories.find(
-                                                (c) =>
-                                                    c.id ===
-                                                    filters.category_id,
-                                            )?.name
-                                        }
-                                        <button
-                                            onClick={() =>
-                                                onFilterChange(
-                                                    'category_id',
-                                                    '',
-                                                )
-                                            }
-                                            className="hover:text-secondary-800 ml-2"
-                                        >
-                                            <FiX size={14} />
-                                        </button>
-                                    </span>
-                                )}
-                                {filters.manufacturer_id && (
-                                    <span className="inline-flex items-center rounded-full bg-tertiary/10 px-3 py-1 text-sm text-tertiary">
-                                        Manufacturer:{' '}
-                                        {
-                                            manufacturers.find(
-                                                (m) =>
-                                                    m.id ===
-                                                    filters.manufacturer_id,
-                                            )?.name
-                                        }
-                                        <button
-                                            onClick={() =>
-                                                onFilterChange(
-                                                    'manufacturer_id',
-                                                    '',
-                                                )
-                                            }
-                                            className="hover:text-tertiary-800 ml-2"
-                                        >
-                                            <FiX size={14} />
-                                        </button>
-                                    </span>
-                                )}
-                            </div>
-                        </div>
-                    )}
+                    <ActiveFilters
+                        active={hasActiveFilters}
+                        onClear={clearFilters}
+                    >
+                        {filters.name && (
+                            <ActiveFilter
+                                label="Search"
+                                value={filters.name}
+                                onRemove={() => onFilterChange('name', '')}
+                            />
+                        )}
+
+                        {filters.category_id && (
+                            <ActiveFilter
+                                label="Category"
+                                value={
+                                    categories.find(
+                                        (c) => c.id === filters.category_id,
+                                    )?.name
+                                }
+                                variant="secondary"
+                                onRemove={() =>
+                                    onFilterChange('category_id', '')
+                                }
+                            />
+                        )}
+
+                        {filters.manufacturer_id && (
+                            <ActiveFilter
+                                label="Manufacturer"
+                                value={
+                                    manufacturers.find(
+                                        (m) => m.id === filters.manufacturer_id,
+                                    )?.name
+                                }
+                                variant="tertiary"
+                                onRemove={() =>
+                                    onFilterChange('manufacturer_id', '')
+                                }
+                            />
+                        )}
+                    </ActiveFilters>
 
                     {/* Stats Cards */}
                     <div className="mb-6 grid grid-cols-1 gap-6 md:grid-cols-3">

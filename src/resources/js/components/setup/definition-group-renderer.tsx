@@ -1,11 +1,11 @@
 import type { CSSProperties } from 'react';
 
+import type { SettingValue } from '@/types/setup';
+import type { SetupBlueprint } from '@/types/setup-blueprint';
 import type {
     DefinitionGroup,
-    SettingValue,
-    SetupBlueprint,
     SetupDefinition,
-} from '@/types';
+} from '@/types/setup-definition';
 import type { SetupRevisionAnalysis } from '@/types/setup-revision';
 
 import {
@@ -202,11 +202,34 @@ function NestedDefinitionGroup({
         onSettingFocus,
     };
 
+    const isPrimaryLevel = depth === 1;
+
+    const sectionStyle = isPrimaryLevel
+        ? 'border-surfaceContainerHigh bg-surfaceContainer'
+        : 'border-surfaceContainerHigh/70 bg-surface/50';
+
+    const accentStyle = isPrimaryLevel ? 'bg-primary' : 'bg-tertiary';
+
+    const headingStyle = isPrimaryLevel
+        ? 'text-sm font-bold tracking-wider text-primary'
+        : 'text-xs font-semibold tracking-wider text-onSurface/65';
+
     return (
         <section
-            className="min-w-0 self-start rounded-2xl border border-surfaceContainerHigh bg-surfaceContainer/45 p-4 shadow-sm"
+            className={`min-w-0 self-start rounded-xl border p-4 shadow-sm ${sectionStyle}`}
             style={placement}
         >
+            {/* Subgroup Header */}
+            <header className="mb-4 flex items-center gap-2.5 border-b border-surfaceContainerHigh pb-3">
+                <span
+                    aria-hidden="true"
+                    className={`h-5 w-1 shrink-0 rounded-full ${accentStyle}`}
+                />
+
+                <h3 className={`uppercase ${headingStyle}`}>{group.name}</h3>
+            </header>
+
+            {/* Subgroup Settings */}
             <div className="space-y-2.5">
                 {visibleChildren.map((child) => {
                     if (child.kind === 'setting') {
@@ -223,12 +246,6 @@ function NestedDefinitionGroup({
                     );
                 })}
             </div>
-
-            <header className="mt-3 border-t border-surfaceContainerHigh pt-3">
-                <h3 className="bg-surface pt-3 pb-3 text-center text-xl font-bold tracking-wide text-onSurface uppercase">
-                    {group.name}
-                </h3>
-            </header>
         </section>
     );
 }
@@ -278,7 +295,7 @@ export default function DefinitionGroupRenderer({
     return (
         <div className="space-y-4">
             <div
-                className="grid items-start gap-4"
+                className="setup-subgroup-grid grid items-start gap-4"
                 style={getSubgroupGridStyle(group.key)}
             >
                 {visibleChildren.map((child) => {
@@ -305,7 +322,7 @@ export default function DefinitionGroupRenderer({
             </div>
 
             {removedSettings.length > 0 && (
-                <section className="rounded-2xl border border-amber-500/25 bg-amber-500/5 p-4">
+                <section className="rounded-2xl border border-warning/25 bg-warning/5 p-4">
                     <div className="mb-3">
                         <h3 className="text-sm font-bold text-onSurface">
                             Settings removed in the current version
@@ -327,7 +344,7 @@ export default function DefinitionGroupRenderer({
                             return (
                                 <div
                                     key={path}
-                                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/15 bg-surface px-3 py-2.5"
+                                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-warning/15 bg-surface px-3 py-2.5"
                                 >
                                     <div className="min-w-0">
                                         <p className="text-sm font-semibold text-onSurface">
@@ -341,7 +358,7 @@ export default function DefinitionGroupRenderer({
                                         <span className="text-xs font-medium text-onSurface/65">
                                             {formatRevisionValue(field.value)}
                                         </span>
-                                        <span className="rounded-full bg-amber-500/10 px-2 py-1 text-[10px] font-semibold text-amber-700">
+                                        <span className="rounded-full bg-warning/10 px-2 py-1 text-[10px] font-semibold text-warning">
                                             Removed
                                         </span>
                                     </div>

@@ -28,6 +28,8 @@ it('creates a setup with a valid configuration', function () {
     $response = $this
         ->actingAs($user, 'sanctum')
         ->postJson(route('api.setups.store'), [
+            'title' => 'Setup Title',
+            'description' => 'Setup Description',
             'surface_condition' => $surfaceCondition,
             'location_id' => $location->id,
             'vehicle_id' => $vehicle->id,
@@ -38,6 +40,8 @@ it('creates a setup with a valid configuration', function () {
         ->assertCreated()
         ->assertJsonStructure([
             'id',
+            'title',
+            'description',
             'surfaceCondition',
             'createdAt',
             'blueprint_id',
@@ -47,6 +51,8 @@ it('creates a setup with a valid configuration', function () {
             ],
             'needsRevision',
         ])
+        ->assertJsonPath('title', 'Setup Title')
+        ->assertJsonPath('description', 'Setup Description')
         ->assertJsonPath('surfaceCondition', $surfaceCondition)
         ->assertJsonPath('blueprint_id', $blueprint->id)
         ->assertJsonPath('permissions.update', true)

@@ -9,13 +9,13 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use MongoDB\Laravel\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
 use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Sanctum\HasApiTokens;
+use MongoDB\Laravel\Auth\User as Authenticatable;
 
 /**
  * Eloquent model for users.
@@ -23,9 +23,11 @@ use Laravel\Sanctum\HasApiTokens;
  * @property string $id The unique identifier for the user.
  * @property string $username The username of the user.
  * @property string $email The email address of the user.
+ * @property string|null $google_id The ID of the google account.
  * @property string $role The role of the user (e.g., admin, user).
  * @property Carbon|null $email_verified_at
  * @property string $password The hashed password of the user.
+ * @property Carbon|null $password_set_at The timestamp when the password was set by the user.
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
  * @property Carbon|null $two_factor_confirmed_at
@@ -37,13 +39,21 @@ use Laravel\Sanctum\HasApiTokens;
     'username',
     'email',
     'password',
-    'role'
+    'google_id',
+    'password_set_at',
+    'email_verified_at',
 ])]
 #[Hidden([
     'password',
     'two_factor_secret',
     'two_factor_recovery_codes',
-    'remember_token'
+    'remember_token',
+    'pending_email',
+    'email_change_token_hash',
+    'email_change_expires_at',
+    'account_deletion_token_hash',
+    'account_deletion_email',
+    'account_deletion_expires_at',
 ])]
 class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
@@ -57,6 +67,10 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
      */
     protected $attributes = [
         'role' => 'user',
+        'is_protected' => false,
+        'usage' => [
+            'setups_count' => 0,
+        ],
     ];
 
     /**
@@ -68,16 +82,20 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     {
         return [
             'email_verified_at' => 'datetime',
+            'password_set_at' => 'datetime',
+            'email_change_expires_at' => 'datetime',
+            'account_deletion_expires_at' => 'datetime',
+
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
+
             'role' => UserRole::class,
+            'is_protected' => 'boolean',
         ];
     }
 
     /**
      * Determine if the user is an administrator.
-     *
-     * @return bool
      */
     public function isAdmin(): bool
     {
@@ -87,12 +105,27 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     /**
      * Determine if the user has a given role.
      *
-     * @param UserRole|string $role
-     * @return bool
+     * @param  UserRole|string  $role
      */
     public function hasRole($role): bool
     {
         return $this->role == $role;
+    }
+
+    /**
+     * Determine if the user manually set a password.
+     */
+    public function hasPassword(): bool
+    {
+        return $this->password_set_at !== null;
+    }
+
+    /**
+     * Determine if the user has a Google account linked.
+     */
+    public function hasGoogleConnected(): bool
+    {
+        return filled($this->google_id);
     }
 
     /**

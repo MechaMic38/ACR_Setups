@@ -2,7 +2,6 @@
 
 namespace App\Policies;
 
-use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Auth\Access\Response;
 
@@ -33,7 +32,7 @@ class UserPolicy
      */
     public function delete(User $user, User $model)
     {
-        return ($user->isAdmin() || $user->id === $model->id)
+        return (! $model->is_protected && ($user->isAdmin() || $user->id === $model->id))
             ? Response::allow()
             : Response::denyAsNotFound();
     }

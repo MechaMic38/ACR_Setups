@@ -1,14 +1,13 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
-import type {
-    Location,
-    SettingValue,
-    SetupBlueprint,
-    SetupDefinition,
-    Tire,
-    TirePosition,
-    Vehicle,
-} from '@/types';
+import { Head, router } from '@inertiajs/react';
+
+import type { Location, Tire, Vehicle } from '@/types/catalog';
+import type { SettingValue } from '@/types/setup';
+import type { SetupBlueprint, TirePosition } from '@/types/setup-blueprint';
+import type { SetupDefinition } from '@/types/setup-definition';
+
+import { SETUP_TITLE_MAX_LENGTH, SURFACE_CONDITIONS_MAP } from '@/constants';
 
 import * as webSetupRoutes from '@/routes/setups';
 import * as webSetupWizardRoutes from '@/routes/setups/create';
@@ -30,8 +29,15 @@ import {
 
 import useAxiosForm from '@/hooks/use-axios-form';
 
+import SetupEditorLayout from '@/layouts/setup-editor-layout';
+
+import {
+    SetupDetails,
+    SetupDetailsModal,
+} from '@/components/modals/setup/setup-details-modal';
 import SuccessModal from '@/components/modals/success-modal';
 import SetupEditor from '@/components/setup/setup-editor';
+import SetupHero from '@/components/ui/heroes/setup-hero';
 
 interface SetupCreationProps {
     location_id: string;
@@ -53,6 +59,8 @@ interface SetupConfigFormData {
     location_id: string;
     vehicle_id: string;
     surface_condition: string;
+    title: string;
+    description: string;
     configuration: SetupConfigurationFormData;
 }
 
@@ -77,10 +85,13 @@ export default function SetupCreation({
         post: postConfiguration,
         isProcessing: isSaving,
         errors,
+        clearErrors,
     } = useAxiosForm<SetupConfigResponse, SetupConfigFormData>({
         location_id,
         vehicle_id,
         surface_condition,
+        title: '',
+        description: '',
         configuration: {
             tires: {},
             settings: {},
@@ -95,9 +106,17 @@ export default function SetupCreation({
     const [blueprint, setBlueprint] = useState<SetupBlueprint | null>(null);
     const [definition, setDefinition] = useState<SetupDefinition | null>(null);
     const [showSuccessModal, setShowSuccessModal] = useState(false);
+    const [showDetailsModal, setShowDetailsModal] = useState(false);
     const [createdSetupId, setCreatedSetupId] = useState<string | null>(null);
     const [isConfigurationInitialized, setIsConfigurationInitialized] =
         useState(false);
+
+    const hasGeneratedTitle = useRef(false);
+    const redirectTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    useEffect(() => {
+        return () => clearRedirectTimeout();
+    }, []);
 
     useEffect(() => {
         // Clear data from a previous vehicle/location before loading the new
@@ -142,6 +161,28 @@ export default function SetupCreation({
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [vehicle_id, location_id]);
 
+    // Generate a useful initial title once the vehicle and location are known.
+    // The ref prevents a user who intentionally clears the title from having it
+    // silently populated again on a later render.
+    useEffect(() => {
+        if (!vehicle || !location || hasGeneratedTitle.current) return;
+
+        hasGeneratedTitle.current = true;
+        const vehicleName = [vehicle.manufacturer?.name, vehicle.name]
+            .filter(Boolean)
+            .join(' ');
+        const suggestedTitle =
+            `${vehicleName} - ${location.name} - ${SURFACE_CONDITIONS_MAP[surface_condition].text}`.slice(
+                0,
+                SETUP_TITLE_MAX_LENGTH,
+            );
+
+        setData((previous) => ({
+            ...previous,
+            title: previous.title.trim() ? previous.title : suggestedTitle,
+        }));
+    }, [vehicle, location, setData]);
+
     // Match the vehicle preset to the selected location's surface type.
     // Compare case-insensitively so API casing differences do not prevent a
     // match (the extracted preset keys are typically "Tarmac" and "Gravel").
@@ -154,7 +195,7 @@ export default function SetupCreation({
             return undefined;
         }
 
-        const surfaceType = location.surfaceType.trim().toLowerCase();
+        const surfaceType = location.presetSurfaceType.trim().toLowerCase();
         const matchingPreset = Object.entries(
             vehiclePresets.presets ?? {},
         ).find(
@@ -234,6 +275,8 @@ export default function SetupCreation({
                 selectedPreset,
             ),
         }));
+
+        clearErrors();
     };
 
     const isLoading =
@@ -250,50 +293,99 @@ export default function SetupCreation({
 
         postConfiguration(apiSetupRoutes.store.url(), {
             onSuccess: (response) => {
-                setCreatedSetupId(response.data.id);
+                const setupId = response.data.id;
+
+                setCreatedSetupId(setupId);
                 setShowSuccessModal(true);
+
+                redirectTimeout.current = setTimeout(() => {
+                    redirectTimeout.current = null;
+                    router.visit(webSetupRoutes.show.url(setupId));
+                }, 3000);
             },
         });
     };
 
-    return (
-        <>
-            <SetupEditor
-                mode="create"
-                title="Configure setup"
-                vehicle={vehicle}
-                location={location}
-                tires={tires}
-                blueprint={blueprint}
-                definition={definition}
-                configuration={data.configuration}
-                surfaceCondition={surface_condition}
-                isLoading={isLoading}
-                isSaving={isSaving}
-                errors={errors as Record<string, unknown>}
-                backHref={webSetupWizardRoutes.options.url({
-                    query: { location_id, vehicle_id },
-                })}
-                backLabel="Back to options"
-                onTireChange={changeTire}
-                onSettingChange={changeSetting}
-                onReset={resetConfiguration}
-                onSave={submitSetup}
-            />
+    const applySetupDetails = (details: SetupDetails) => {
+        setData((previous) => ({
+            ...previous,
+            ...details,
+        }));
+        setShowDetailsModal(false);
+    };
 
-            <SuccessModal
-                isOpen={showSuccessModal}
-                title="Setup created successfully!"
-                message="Your setup has been saved and is now available."
-                redirectUrl={
-                    createdSetupId
-                        ? webSetupRoutes.show.url(createdSetupId)
-                        : undefined
-                }
-                redirectMessage="View setup now"
-                onRedirect={() => setShowSuccessModal(false)}
-                duration={3000}
-            />
-        </>
+    const clearRedirectTimeout = () => {
+        if (redirectTimeout.current !== null) {
+            clearTimeout(redirectTimeout.current);
+            redirectTimeout.current = null;
+        }
+    };
+
+    const handleManualRedirect = () => {
+        clearRedirectTimeout();
+        setShowSuccessModal(false);
+    };
+
+    return (
+        <SetupEditorLayout>
+            <Head title="Configure setup" />
+            <div className="min-h-[calc(100dvh-4rem)] bg-surface">
+                <SetupHero
+                    location={location}
+                    vehicle={vehicle}
+                    surfaceCondition={surface_condition}
+                    needsRevision={false}
+                    mode="create"
+                    title={data.title || 'Configure setup'}
+                    description={data.description}
+                    readOnly={false}
+                    backLabel="Back to options"
+                    backHref={webSetupWizardRoutes.options.url({
+                        query: { location_id, vehicle_id },
+                    })}
+                    isLoading={isLoading}
+                    isSaving={isSaving}
+                    onReset={resetConfiguration}
+                    onSave={submitSetup}
+                    onEditDetails={() => setShowDetailsModal(true)}
+                />
+                <SetupEditor
+                    mode="create"
+                    readOnly={false}
+                    location={location}
+                    tires={tires}
+                    blueprint={blueprint}
+                    definition={definition}
+                    configuration={data.configuration}
+                    isLoading={isLoading}
+                    errors={errors as Record<string, string>}
+                    onTireChange={changeTire}
+                    onSettingChange={changeSetting}
+                />
+
+                <SetupDetailsModal
+                    isOpen={showDetailsModal}
+                    title={data.title}
+                    description={data.description}
+                    errors={errors}
+                    onClose={() => setShowDetailsModal(false)}
+                    onSave={applySetupDetails}
+                />
+
+                <SuccessModal
+                    isOpen={showSuccessModal}
+                    title="Setup created successfully!"
+                    message="Your setup has been saved and is now available."
+                    redirectUrl={
+                        createdSetupId
+                            ? webSetupRoutes.show.url(createdSetupId)
+                            : undefined
+                    }
+                    redirectMessage="View setup now"
+                    onRedirect={handleManualRedirect}
+                    duration={3000}
+                />
+            </div>
+        </SetupEditorLayout>
     );
 }

@@ -26,7 +26,7 @@ class VehicleResource extends JsonResource
             'category' => $this->whenLoaded('category', function () {
                 return new CategoryResource($this->category);
             }),
-            'imgPath' => Storage::disk('public')->url($this->img_path)
+            'imgPath' => Storage::disk('public')->url($this->img_path),
         ];
     }
 }

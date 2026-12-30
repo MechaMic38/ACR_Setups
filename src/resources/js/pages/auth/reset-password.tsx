@@ -8,16 +8,15 @@ import AuthLayout from '@/layouts/auth-layout';
 
 import InputError from '@/components/form/input-error';
 import InputLabel from '@/components/form/input-label';
-import PrimaryButton from '@/components/form/primary-button';
 import TextInput from '@/components/form/text-input';
+import Button from '@/components/ui/button';
 
-export default function ResetPassword({
-    token,
-    email,
-}: {
+export interface ResetPasswordProps {
     token: string;
     email: string;
-}) {
+}
+
+export default function ResetPassword({ token, email }: ResetPasswordProps) {
     const { data, setData, post, processing, errors, reset } = useForm({
         token: token,
         email: email,
@@ -92,9 +91,16 @@ export default function ResetPassword({
                 </div>
 
                 <div className="mt-4 flex items-center justify-end">
-                    <PrimaryButton className="ms-4" disabled={processing}>
+                    <Button
+                        className="w-full uppercase"
+                        type="submit"
+                        variant="primary"
+                        appearance="solid"
+                        size="lg"
+                        disabled={processing}
+                    >
                         Reset Password
-                    </PrimaryButton>
+                    </Button>
                 </div>
             </form>
         </AuthLayout>

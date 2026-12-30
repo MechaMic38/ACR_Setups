@@ -17,10 +17,12 @@ class SetupResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        //echo "SetupResource toArray called\n"; // Debugging line
+        // echo "SetupResource toArray called\n"; // Debugging line
 
         return [
             'id' => $this->id,
+            'title' => $this->title,
+            'description' => $this->description,
             'surfaceCondition' => $this->surface_condition,
             'createdAt' => Carbon::parse($this->created_at)->toDateTimeLocalString(),
             'user' => $this->whenLoaded('user', function () {

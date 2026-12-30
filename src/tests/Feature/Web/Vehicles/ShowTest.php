@@ -6,7 +6,7 @@ use Tests\Support\VehicleTestData;
 it('renders the vehicle page with its resource and relationships', function () {
     $vehicle = VehicleTestData::create();
 
-    $this->get(route('vehicles.show', $vehicle) . '?page=3&location_id=location-123')
+    $this->get(route('vehicles.show', $vehicle).'?page=3&location_id=location-123')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('public/vehicle-show')
@@ -35,7 +35,7 @@ it('provides null values for absent filters', function () {
 it('validates the page and location filters', function (string $query, string $field) {
     $vehicle = VehicleTestData::create();
 
-    $this->get(route('vehicles.show', $vehicle) . "?$query")
+    $this->get(route('vehicles.show', $vehicle)."?$query")
         ->assertSessionHasErrors($field);
 })->with([
     'invalid page' => ['page=0', 'page'],

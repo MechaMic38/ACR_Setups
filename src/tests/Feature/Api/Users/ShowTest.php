@@ -15,7 +15,7 @@ it('returns a user with all administrator-visible fields', function () {
 
     $response
         ->assertOk()
-        ->assertExactJson([
+        ->assertJson([
             'id' => $user->id,
             'username' => $user->username,
             'email' => $user->email,

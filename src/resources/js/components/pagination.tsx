@@ -2,7 +2,13 @@ import React from 'react';
 
 import { FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 
-import { PaginatedData, PaginationLinks, PaginationMeta } from '@/types';
+import {
+    PaginatedData,
+    PaginationLinks,
+    PaginationMeta,
+} from '@/types/pagination';
+
+import Button from './ui/button';
 
 interface PaginationProps {
     meta: PaginationMeta;
@@ -25,23 +31,25 @@ export default function Pagination({
                 </div>
                 <nav className="flex items-center space-x-2">
                     {links.prev && (
-                        <button
+                        <Button
                             onClick={() => onPageChange(links.prev!)}
-                            className="rounded-lg border border-surfaceContainerHigh bg-surface p-2 transition-colors duration-200 hover:border-primary/30"
+                            className="rounded-lg p-2"
+                            variant="primary"
+                            appearance="surfaceLit"
+                            size="md"
                         >
                             <FiChevronLeft className="h-5 w-5" />
-                        </button>
+                        </Button>
                     )}
 
                     {meta.links?.slice(1, -1).map((link, index) => (
-                        <button
+                        <Button
                             key={index}
                             onClick={() => link.url && onPageChange(link.url)}
-                            className={`rounded-lg border px-3 py-2 text-sm font-medium transition-colors duration-200 ${
-                                link.active
-                                    ? 'border-primary bg-primary text-surfaceContainer'
-                                    : 'border-surfaceContainerHigh bg-surface text-onSurface hover:border-primary/30'
-                            }`}
+                            className="rounded-lg px-3 py-2"
+                            variant="primary"
+                            appearance={link.active ? 'solid' : 'surfaceLit'}
+                            size="md"
                             dangerouslySetInnerHTML={{
                                 __html: link.label,
                             }}
@@ -49,12 +57,15 @@ export default function Pagination({
                     ))}
 
                     {links.next && (
-                        <button
+                        <Button
                             onClick={() => onPageChange(links.next!)}
-                            className="rounded-lg border border-surfaceContainerHigh bg-surface p-2 transition-colors duration-200 hover:border-primary/30"
+                            className="rounded-lg p-2"
+                            variant="primary"
+                            appearance="surfaceLit"
+                            size="md"
                         >
                             <FiChevronRight className="h-5 w-5" />
-                        </button>
+                        </Button>
                     )}
                 </nav>
             </div>

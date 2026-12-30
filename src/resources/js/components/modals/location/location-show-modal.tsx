@@ -3,13 +3,15 @@ import { useEffect, useState } from 'react';
 import { DialogPanel, DialogTitle } from '@headlessui/react';
 import { FiCalendar, FiCloud, FiInfo, FiMap, FiX } from 'react-icons/fi';
 
-import { Location } from '@/types';
+import { Location } from '@/types/catalog';
 
 import { SURFACE_TYPES_MAP } from '@/constants';
 
 import * as apiLocationRoutes from '@/routes/api/locations';
 
 import useAxiosForm from '@/hooks/use-axios-form';
+
+import Button from '@/components/ui/button';
 
 import BaseModal from '../base-modal';
 
@@ -112,7 +114,7 @@ export default function LocationShowModal({
                                             Surface Type
                                         </p>
                                         <div className="flex flex-wrap gap-3">
-                                            <div className="flex items-center rounded-lg bg-surfaceContainerHigh px-3 py-2">
+                                            <div className="flex items-center rounded-lg bg-surfaceContainerHigh px-3 py-1">
                                                 {SURFACE_TYPES_MAP[
                                                     location.surfaceType as keyof typeof SURFACE_TYPES_MAP
                                                 ]?.icon || <FiMap />}
@@ -130,12 +132,16 @@ export default function LocationShowModal({
                         </div>
 
                         <div className="border-t border-surfaceContainerHigh pt-6">
-                            <button
+                            <Button
+                                className="w-full"
+                                type="button"
                                 onClick={onClose}
-                                className="w-full rounded-xl bg-surfaceContainer px-6 py-3 text-center font-medium text-onSurface transition-colors duration-200 hover:bg-surfaceContainerHigh"
+                                variant="secondary"
+                                appearance="ghost"
+                                size="lg"
                             >
                                 Close Details
-                            </button>
+                            </Button>
                         </div>
                     </div>
                 </div>

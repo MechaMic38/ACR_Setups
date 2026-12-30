@@ -3,9 +3,10 @@ import { useEffect, useRef, useState } from 'react';
 import { Field, Label } from '@headlessui/react';
 import { Head, router } from '@inertiajs/react';
 import { BsWrenchAdjustable } from 'react-icons/bs';
-import { FiFilter, FiSearch, FiX } from 'react-icons/fi';
 
-import { Location, PaginatedData, Setup, Vehicle } from '@/types';
+import { Location, Vehicle } from '@/types/catalog';
+import { PaginatedData } from '@/types/pagination';
+import { SetupSummary } from '@/types/setup';
 
 import { SURFACE_CONDITIONS_MAP } from '@/constants';
 
@@ -20,11 +21,15 @@ import UserLayout from '@/layouts/user-layout';
 
 import SetupCard from '@/components/cards/setup-card';
 import FilteredEmptyState from '@/components/filtered-empty-state';
-import LocationListbox from '@/components/form/location-list-box';
-import SurfaceConditionListbox from '@/components/form/surface-condition-list-box';
-import TextInput from '@/components/form/text-input';
 import Pagination from '@/components/pagination';
 import SetupCardSkeleton from '@/components/skeletons/setup-card-skeleton';
+import ActiveFilters, {
+    ActiveFilter,
+} from '@/components/ui/filters/active-filters';
+import FilterPanel from '@/components/ui/filters/filter-panel';
+import VehicleHero from '@/components/ui/heroes/vehicle-hero';
+import LocationListbox from '@/components/ui/listboxes/location-list-box';
+import SurfaceConditionListbox from '@/components/ui/listboxes/surface-condition-list-box';
 
 interface VehicleShowProps {
     vehicle: Vehicle;
@@ -40,10 +45,10 @@ export default function VehicleShow({
     const { get: getLocations, isProcessing: isProcessingLocations } =
         useAxiosForm<PaginatedData<Location>>([]);
     const { get: getSetup, isProcessing: isProcessingSetup } = useAxiosForm<
-        PaginatedData<Setup>
+        PaginatedData<SetupSummary>
     >([]);
 
-    const [setupsData, setSetupsData] = useState<PaginatedData<Setup>>({
+    const [setupsData, setSetupsData] = useState<PaginatedData<SetupSummary>>({
         data: [],
         links: {},
         meta: {
@@ -58,12 +63,14 @@ export default function VehicleShow({
         },
     });
     const [locations, setLocations] = useState<Location[]>([]);
-    const [searchQuery, setSearchQuery] = useState('');
+
     const [filters, setFilters] = useState({
         page: page || 1,
+        title: '',
         location_id: location_id || '',
-        surface_condition: '',
+        surface_condition: null as string | null,
     });
+
     const [isFiltersOpen, setIsFiltersOpen] = useState(false);
 
     const [isInitialLoading, setIsInitialLoading] = useState(true);
@@ -123,6 +130,7 @@ export default function VehicleShow({
         const params: any = { vehicle_id: vehicle.id };
 
         if (filters.page) params['page'] = filters.page;
+        if (filters.title) params['title'] = filters.title;
         if (filters.location_id) params['location_id'] = filters.location_id;
         if (filters.surface_condition)
             params['surface_condition'] = filters.surface_condition;
@@ -145,6 +153,13 @@ export default function VehicleShow({
             case 'page':
                 setFilters((prev) => ({ ...prev, page: parseInt(value) }));
                 break;
+            case 'title':
+                setFilters((prev) => ({
+                    ...prev,
+                    title: value,
+                    page: 1,
+                }));
+                break;
             case 'location_id':
                 setFilters((prev) => ({
                     ...prev,
@@ -163,10 +178,10 @@ export default function VehicleShow({
     const clearFilters = () => {
         setFilters({
             page: 1,
+            title: '',
             location_id: '',
-            surface_condition: '',
+            surface_condition: null,
         });
-        setSearchQuery('');
     };
 
     /**
@@ -184,237 +199,140 @@ export default function VehicleShow({
         }
     };
 
-    const hasActiveFilters =
-        filters.location_id || filters.surface_condition || searchQuery;
+    const hasActiveFilters = Boolean(
+        filters.location_id || filters.surface_condition || filters.title,
+    );
+
+    const selectedLocation = locations.find(
+        (location) => location.id === filters.location_id,
+    );
 
     return (
-        <UserLayout>
+        <UserLayout contentClassName="p-0">
             <Head title={`${vehicle.name} Setups`} />
 
-            {/* Vehicle Hero Banner */}
-            <div className="relative h-64 w-full overflow-hidden bg-surfaceContainerHigh">
-                <img
-                    src={vehicle.imgPath}
-                    alt={vehicle.name}
-                    className="h-full w-full object-cover"
-                />
-                <div className="absolute inset-0 bg-linear-to-t from-surfaceContainer to-transparent" />
-                <div className="absolute right-0 bottom-0 left-0">
-                    <div className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
-                        <div className="flex items-end justify-between">
-                            <div>
-                                <h1 className="text-4xl font-bold text-onSurface">
-                                    {vehicle.name}
-                                </h1>
-                                <div className="mt-4 flex items-center gap-6">
-                                    <div className="flex items-center rounded-xl bg-surfaceContainer/90 px-4 py-2 backdrop-blur-sm">
-                                        <img
-                                            src={vehicle.manufacturer.imgPath}
-                                            alt={vehicle.manufacturer.name}
-                                            className="mr-3 h-8 w-8 object-contain"
-                                        />
-                                        <span className="font-medium text-onSurface">
-                                            {vehicle.manufacturer.name}
-                                        </span>
-                                    </div>
-                                    <div className="flex items-center rounded-xl bg-surfaceContainer/90 px-4 py-2 backdrop-blur-sm">
-                                        <img
-                                            src={vehicle.category.imgPath}
-                                            alt={vehicle.category.name}
-                                            className="mr-3 h-6 w-6 object-contain"
-                                        />
-                                        <span className="font-medium text-onSurface">
-                                            {vehicle.category.name}
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            {/* Vehicle Hero */}
+            <VehicleHero vehicle={vehicle} />
 
             {/* Content Section */}
             <div className="bg-surface py-8">
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     {/* Search and Filter Bar */}
-                    <div className="mb-6 rounded-xl border border-surfaceContainerHigh bg-surfaceContainer p-4">
-                        <div className="flex flex-col gap-4 sm:flex-row">
-                            <div className="relative flex-1">
-                                <TextInput
-                                    type="text"
-                                    name="search"
-                                    placeholder="Search setups by location or creator..."
-                                    value={searchQuery}
-                                    onChange={(e) =>
-                                        setSearchQuery(e.target.value)
-                                    }
-                                    icon={
-                                        <FiSearch className="text-onSurface/50" />
-                                    }
-                                />
-                            </div>
-                            <button
-                                onClick={() => setIsFiltersOpen(!isFiltersOpen)}
-                                className="flex items-center rounded-lg border border-surfaceContainerHigh bg-surface px-4 py-3 transition-colors duration-200 hover:border-primary/30"
-                            >
-                                <FiFilter className="mr-2 text-onSurface/70" />
-                                Filters
-                                {hasActiveFilters && (
-                                    <span className="ml-2 rounded-full bg-primary px-2 py-1 text-xs text-surfaceContainer">
-                                        Active
-                                    </span>
-                                )}
-                            </button>
-                        </div>
+                    <FilterPanel
+                        searchQuery={filters.title}
+                        searchPlaceholder="Search setups by name..."
+                        onSearchChange={(value) =>
+                            onFilterChange('title', value)
+                        }
+                        isOpen={isFiltersOpen}
+                        onToggle={() => setIsFiltersOpen((prev) => !prev)}
+                        hasActiveFilters={hasActiveFilters}
+                        onClear={clearFilters}
+                    >
+                        {/* Location Filter */}
+                        <Field>
+                            <Label className="mb-2 block text-sm font-medium text-onSurface/70">
+                                Location
+                            </Label>
+                            <LocationListbox
+                                options={locations}
+                                selectedOption={
+                                    locations.find(
+                                        (location) =>
+                                            location.id === filters.location_id,
+                                    ) ?? null
+                                }
+                                onChange={(value) =>
+                                    onFilterChange(
+                                        'location_id',
+                                        value?.id || '',
+                                    )
+                                }
+                            />
+                        </Field>
 
-                        {/* Advanced Filters Dropdown */}
-                        {isFiltersOpen && (
-                            <div className="mt-4 rounded-lg border border-surfaceContainerHigh bg-surface p-4">
-                                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2">
-                                    {/* Location Filter */}
-                                    <Field>
-                                        <Label className="mb-2 block text-sm font-medium text-onSurface/70">
-                                            Location
-                                        </Label>
-                                        <LocationListbox
-                                            options={locations}
-                                            selectedOption={locations.find(
-                                                (location) =>
-                                                    location.id ===
-                                                    filters.location_id,
-                                            )!}
-                                            onChange={(value) =>
-                                                onFilterChange(
-                                                    'location_id',
-                                                    value?.id || '',
-                                                )
-                                            }
-                                        />
-                                    </Field>
-
-                                    {/* Surface Condition Filter */}
-                                    <Field>
-                                        <Label className="mb-2 block text-sm font-medium text-onSurface/70">
-                                            Surface Condition
-                                        </Label>
-                                        <SurfaceConditionListbox
-                                            options={Object.keys(
-                                                SURFACE_CONDITIONS_MAP,
-                                            )}
-                                            selectedOption={
-                                                filters.surface_condition
-                                            }
-                                            onChange={(option) =>
-                                                onFilterChange(
-                                                    'surface_condition',
-                                                    option || '',
-                                                )
-                                            }
-                                        />
-                                    </Field>
-                                </div>
-
-                                {/* Clear Filters Button */}
-                                {hasActiveFilters && (
-                                    <div className="mt-4 flex justify-end">
-                                        <button
-                                            onClick={clearFilters}
-                                            className="flex items-center px-4 py-2 text-onSurface/70 transition-colors duration-200 hover:text-onSurface"
-                                        >
-                                            <FiX className="mr-1" />
-                                            Clear all filters
-                                        </button>
-                                    </div>
-                                )}
-                            </div>
-                        )}
-                    </div>
+                        {/* Surface Condition Filter */}
+                        <Field>
+                            <Label className="mb-2 block text-sm font-medium text-onSurface/70">
+                                Surface Condition
+                            </Label>
+                            <SurfaceConditionListbox
+                                options={Object.keys(SURFACE_CONDITIONS_MAP)}
+                                selectedOption={filters.surface_condition}
+                                onChange={(option) =>
+                                    onFilterChange(
+                                        'surface_condition',
+                                        option || '',
+                                    )
+                                }
+                            />
+                        </Field>
+                    </FilterPanel>
 
                     {/* Active Filters Display */}
-                    {hasActiveFilters && (
-                        <div className="mb-6 rounded-xl border border-surfaceContainerHigh bg-surfaceContainer p-4">
-                            <div className="flex items-center justify-between">
-                                <span className="text-sm font-medium text-onSurface/70">
-                                    Active filters:
-                                </span>
-                                <button
-                                    onClick={clearFilters}
-                                    className="hover:text-primary-600 text-sm text-primary transition-colors duration-200"
-                                >
-                                    Clear all
-                                </button>
-                            </div>
-                            <div className="mt-2 flex flex-wrap gap-2">
-                                {searchQuery && (
-                                    <span className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-sm text-primary">
-                                        Search: {searchQuery}
-                                        <button
-                                            onClick={() => setSearchQuery('')}
-                                            className="hover:text-primary-800 ml-2"
-                                        >
-                                            <FiX size={14} />
-                                        </button>
-                                    </span>
-                                )}
-                                {filters.location_id && (
-                                    <span className="inline-flex items-center rounded-full bg-secondary/10 px-3 py-1 text-sm text-secondary">
-                                        Location:{' '}
-                                        {
-                                            locations.find(
-                                                (l) =>
-                                                    l.id ===
-                                                    filters.location_id,
-                                            )?.name
-                                        }
-                                        <button
-                                            onClick={() =>
-                                                onFilterChange(
-                                                    'location_id',
-                                                    '',
-                                                )
-                                            }
-                                            className="hover:text-secondary-800 ml-2"
-                                        >
-                                            <FiX size={14} />
-                                        </button>
-                                    </span>
-                                )}
-                                {filters.surface_condition && (
-                                    <span className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-sm text-primary">
-                                        Surface:{' '}
-                                        {
-                                            SURFACE_CONDITIONS_MAP[
-                                                filters.surface_condition as keyof typeof SURFACE_CONDITIONS_MAP
-                                            ]?.text
-                                        }
-                                        <button
-                                            onClick={() =>
-                                                onFilterChange(
-                                                    'surface_condition',
-                                                    '',
-                                                )
-                                            }
-                                            className="hover:text-primary-800 ml-2"
-                                        >
-                                            <FiX size={14} />
-                                        </button>
-                                    </span>
-                                )}
-                            </div>
-                        </div>
-                    )}
+                    <ActiveFilters
+                        active={hasActiveFilters}
+                        onClear={clearFilters}
+                    >
+                        {/* Search */}
+                        {filters.title && (
+                            <ActiveFilter
+                                label="Search"
+                                value={filters.title}
+                                onRemove={() => onFilterChange('title', '')}
+                            />
+                        )}
 
-                    {/* Results Count */}
-                    {!isProcessingSetup && (
-                        <div className="mb-6">
-                            <p className="text-onSurface/70">
-                                Showing {setupsData.data.length} setup
-                                {setupsData.data.length !== 1 ? 's' : ''}
-                                {hasActiveFilters && ' (filtered)'}
+                        {/* Location */}
+                        {filters.location_id && (
+                            <ActiveFilter
+                                label="Location"
+                                variant="secondary"
+                                value={
+                                    selectedLocation?.name ??
+                                    filters.location_id
+                                }
+                                onRemove={() =>
+                                    onFilterChange('location_id', '')
+                                }
+                            />
+                        )}
+
+                        {/* Surface Condition */}
+                        {filters.surface_condition && (
+                            <ActiveFilter
+                                label="Surface"
+                                variant="tertiary"
+                                value={
+                                    SURFACE_CONDITIONS_MAP[
+                                        filters.surface_condition
+                                    ]?.text ?? filters.surface_condition
+                                }
+                                onRemove={() =>
+                                    onFilterChange('surface_condition', '')
+                                }
+                            />
+                        )}
+                    </ActiveFilters>
+
+                    {/* Results Heading */}
+                    <div className="mt-10 mb-6 flex flex-col gap-3 border-b border-surfaceContainerHigh pb-4 sm:flex-row sm:items-end sm:justify-between">
+                        <div>
+                            <p className="mb-2 text-xs font-bold tracking-[0.2em] text-primary uppercase">
+                                The setup library
                             </p>
+
+                            <h2 className="text-2xl font-bold text-onSurface">
+                                Available Setups
+                            </h2>
                         </div>
-                    )}
+
+                        <span className="inline-flex w-fit items-center gap-2 rounded-full border border-surfaceContainerHigh bg-surfaceContainer px-4 py-2 text-sm font-medium text-onSurface/70">
+                            <BsWrenchAdjustable />
+                            {setupsData.meta.total} setup
+                            {setupsData.meta.total !== 1 ? 's' : ''}
+                        </span>
+                    </div>
 
                     {/* Setups Grid */}
                     {isInitialLoading || isProcessingSetup ? (

@@ -2,15 +2,17 @@ import { Link } from '@inertiajs/react';
 import { BsWrenchAdjustable } from 'react-icons/bs';
 import { FiChevronRight } from 'react-icons/fi';
 
-import { Setup } from '@/types';
+import { SetupSummary } from '@/types/setup';
 
 import { SURFACE_CONDITIONS_MAP } from '@/constants';
 
 import * as webSetupRoutes from '@/routes/setups';
 import * as webUserSetupRoutes from '@/routes/users/setups';
 
+import LinkButton from '../ui/link-button';
+
 interface SetupCardProps {
-    setup: Setup;
+    setup: SetupSummary;
     image?: 'vehicle' | 'location';
     hideVehicle?: boolean;
     hideLocation?: boolean;
@@ -29,7 +31,7 @@ export default function SetupCard({
     primaryAction,
 }: SetupCardProps) {
     return (
-        <div className="group overflow-hidden rounded-xl border border-surfaceContainerHigh bg-surfaceContainer transition-all duration-200 hover:border-primary/30 hover:shadow-lg">
+        <div className="group flex h-full flex-col overflow-hidden rounded-xl border border-surfaceContainerHigh bg-surfaceContainer transition-all duration-200 hover:border-primary/30 hover:shadow-lg">
             {/* Vehicle Image */}
             <div className="relative h-48 overflow-hidden bg-surfaceContainerHigh">
                 <img
@@ -63,7 +65,7 @@ export default function SetupCard({
             </div>
 
             {/* Setup Details */}
-            <div className="p-4">
+            <div className="flex flex-1 flex-col p-4">
                 <div className="mb-4 flex items-center justify-between">
                     <Link
                         href={webUserSetupRoutes.index.url(setup.user.id)}
@@ -83,6 +85,19 @@ export default function SetupCard({
                     <span className="text-xs text-onSurface/70">
                         {new Date(setup.createdAt).toLocaleDateString()}
                     </span>
+                </div>
+
+                {/* Setup Title and Description */}
+                <div className="mb-5">
+                    <h3 className="line-clamp-2 text-lg leading-snug font-bold text-onSurface">
+                        {setup.title}
+                    </h3>
+
+                    {setup.description && (
+                        <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-onSurface/60">
+                            {setup.description}
+                        </p>
+                    )}
                 </div>
 
                 {!hideVehicle && (
@@ -130,15 +145,18 @@ export default function SetupCard({
                     </div>
                 )}
 
-                <div className="flex flex-col gap-2">
+                <div className="mt-auto flex flex-col gap-2">
                     {primaryAction && (
-                        <Link
+                        <LinkButton
                             href={primaryAction.href}
-                            className={`flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 font-medium transition-colors duration-200 ${
+                            className="w-full px-4 py-3"
+                            variant={
                                 primaryAction.tone === 'warning'
-                                    ? 'border border-amber-500/30 bg-amber-500/10 text-amber-500 hover:bg-amber-500/20'
-                                    : 'hover:bg-primary-600 bg-primary text-surfaceContainer'
-                            } `}
+                                    ? 'warning'
+                                    : 'primary'
+                            }
+                            appearance="soft"
+                            size="lg"
                         >
                             {primaryAction.tone === 'warning' && (
                                 <BsWrenchAdjustable size={17} />
@@ -147,20 +165,19 @@ export default function SetupCard({
                             {primaryAction.label}
 
                             <FiChevronRight />
-                        </Link>
+                        </LinkButton>
                     )}
 
-                    <Link
+                    <LinkButton
                         href={webSetupRoutes.show(setup.id)}
-                        className={`flex w-full items-center justify-center rounded-xl px-4 py-3 font-medium transition-colors duration-200 ${
-                            primaryAction
-                                ? 'border border-surfaceContainerHigh bg-surface text-onSurface/70 hover:border-primary/30 hover:text-onSurface'
-                                : 'hover:bg-primary-600 bg-primary text-surfaceContainer'
-                        } `}
+                        className="w-full px-4 py-3"
+                        variant="primary"
+                        appearance="soft"
+                        size="lg"
                     >
                         View Setup Details
-                        <FiChevronRight className="ml-2" />
-                    </Link>
+                        <FiChevronRight />
+                    </LinkButton>
                 </div>
             </div>
         </div>

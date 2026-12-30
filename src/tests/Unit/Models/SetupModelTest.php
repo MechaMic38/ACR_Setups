@@ -4,7 +4,7 @@ use App\Enums\SurfaceConditionEnum;
 use App\Models\Setup;
 
 test('has the correct default attributes', function () {
-    $setup = new Setup();
+    $setup = new Setup;
 
     expect($setup->needs_revision)->toBeFalse();
 });

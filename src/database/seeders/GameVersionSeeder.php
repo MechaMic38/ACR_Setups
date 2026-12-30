@@ -20,7 +20,7 @@ class GameVersionSeeder extends Seeder
     public function run(): void
     {
         // Load the JSON file
-        $jsonPath = database_path('seeders/assets/json' . '/' . $this->filename);
+        $jsonPath = database_path('seeders/assets/json'.'/'.$this->filename);
         $json = File::get($jsonPath);
         $data = json_decode($json, true);
 
@@ -40,18 +40,19 @@ class GameVersionSeeder extends Seeder
     /**
      * Seed the setup definition file.
      *
-     * @param string $setupDefinitionPath The path to the setup definition JSON file.
+     * @param  string  $setupDefinitionPath  The path to the setup definition JSON file.
      * @return string The ID of the created setup definition.
      */
     private function seedSetupDefinitionFile(string $setupDefinitionPath): string
     {
         // Load the setup definition file
-        $setupDefinitionFullPath = database_path('seeders/assets/json' . '/' . $setupDefinitionPath);
+        $setupDefinitionFullPath = database_path('seeders/assets/json'.'/'.$setupDefinitionPath);
         $json = File::get($setupDefinitionFullPath);
         $data = json_decode($json, true);
 
         // Insert the setup definition into the database and return the ID
         $setupDefinition = SetupDefinition::create($data);
+
         return $setupDefinition->id;
     }
 }

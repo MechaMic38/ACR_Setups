@@ -1,67 +1,21 @@
 import { useEffect, useState } from 'react';
 
-import type {
-    Location,
-    SetupBlueprint,
-    SetupDefinition,
-    Tire,
-    Vehicle,
-} from '@/types';
+import type { Location, Tire } from '@/types/catalog';
+import { SetupDetail } from '@/types/setup';
+import type { SetupBlueprint } from '@/types/setup-blueprint';
+import type { SetupDefinition } from '@/types/setup-definition';
 
 import * as apiLocationRoutes from '@/routes/api/locations';
 import * as apiBlueprintRoutes from '@/routes/api/setup-blueprints';
 import * as apiDefinitionRoutes from '@/routes/api/setup-definitions';
 import * as apiSetupRoutes from '@/routes/api/setups';
-import * as apiVehicleRoutes from '@/routes/api/vehicles';
-
-import type { SetupConfigurationFormData } from '@/lib/setup-configuration';
 
 import useAxiosForm from '@/hooks/use-axios-form';
 
-export interface SetupPageResponse {
-    id: string;
-    surfaceCondition: string;
-    createdAt: string;
-    user: {
-        id: string;
-        username: string;
-    };
-    location: {
-        id: string;
-        name: string;
-        description?: string | null;
-        surfaceType?: string;
-        tireCompoundIds?: string[];
-        imgBannerPath?: string | null;
-        imgBgPath?: string | null;
-    };
-    vehicle: {
-        id: string;
-        name: string;
-        imgPath?: string | null;
-    };
-    configuration: SetupConfigurationFormData;
-    game_version: {
-        id: string;
-        number: string | number;
-        name: string;
-        releasedAt: string | null;
-        setupDefinitionId: string;
-        isCurrent: boolean;
-    };
-    blueprint_id: string;
-    permissions: {
-        update: boolean;
-        delete: boolean;
-    };
-}
-
 interface UseSetupDataResult {
-    setup: SetupPageResponse | null;
+    setup: SetupDetail | null;
     blueprint: SetupBlueprint | null;
     definition: SetupDefinition | null;
-    vehicle: Vehicle | null;
-    location: Location | null;
     tires: Tire[];
     isLoading: boolean;
     hasStartedLoading: boolean;
@@ -75,21 +29,17 @@ interface UseSetupDataResult {
  */
 export default function useSetupData(setupId: string): UseSetupDataResult {
     const { get: getSetup, isProcessing: isProcessingSetup } =
-        useAxiosForm<SetupPageResponse>([]);
+        useAxiosForm<SetupDetail>([]);
     const { get: getBlueprint, isProcessing: isProcessingBlueprint } =
         useAxiosForm<SetupBlueprint>([]);
     const { get: getDefinition, isProcessing: isProcessingDefinition } =
         useAxiosForm<SetupDefinition>([]);
-    const { get: getVehicle, isProcessing: isProcessingVehicle } =
-        useAxiosForm<Vehicle>([]);
     const { get: getLocation, isProcessing: isProcessingLocation } =
         useAxiosForm<Location>([]);
 
-    const [setup, setSetup] = useState<SetupPageResponse | null>(null);
+    const [setup, setSetup] = useState<SetupDetail | null>(null);
     const [blueprint, setBlueprint] = useState<SetupBlueprint | null>(null);
     const [definition, setDefinition] = useState<SetupDefinition | null>(null);
-    const [vehicle, setVehicle] = useState<Vehicle | null>(null);
-    const [location, setLocation] = useState<Location | null>(null);
     const [tires, setTires] = useState<Tire[]>([]);
     const [hasStartedLoading, setHasStartedLoading] = useState(false);
 
@@ -98,8 +48,6 @@ export default function useSetupData(setupId: string): UseSetupDataResult {
         setSetup(null);
         setBlueprint(null);
         setDefinition(null);
-        setVehicle(null);
-        setLocation(null);
         setTires([]);
 
         getSetup(apiSetupRoutes.show.url(setupId), {
@@ -128,18 +76,12 @@ export default function useSetupData(setupId: string): UseSetupDataResult {
                     },
                 );
 
-                getVehicle(apiVehicleRoutes.show.url(savedSetup.vehicle.id), {
-                    onSuccess: (vehicleResponse) =>
-                        setVehicle(vehicleResponse.data),
-                });
-
                 getLocation(
                     apiLocationRoutes.show.url(savedSetup.location.id, {
                         query: { with_tires: true },
                     }),
                     {
                         onSuccess: (locationResponse) => {
-                            setLocation(locationResponse.data);
                             setTires(locationResponse.data.tires ?? []);
                         },
                     },
@@ -156,20 +98,15 @@ export default function useSetupData(setupId: string): UseSetupDataResult {
         !setup ||
         isProcessingBlueprint ||
         isProcessingDefinition ||
-        isProcessingVehicle ||
         isProcessingLocation;
 
     const hasMissingAsset =
-        Boolean(setup) &&
-        !isLoading &&
-        (!blueprint || !definition || !vehicle || !location);
+        Boolean(setup) && !isLoading && (!blueprint || !definition);
 
     return {
         setup,
         blueprint,
         definition,
-        vehicle,
-        location,
         tires,
         isLoading,
         hasStartedLoading,

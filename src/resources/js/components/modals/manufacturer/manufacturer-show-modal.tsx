@@ -2,7 +2,9 @@ import { DialogPanel, DialogTitle } from '@headlessui/react';
 import { BsTools } from 'react-icons/bs';
 import { FiX } from 'react-icons/fi';
 
-import { Manufacturer } from '@/types';
+import { Manufacturer } from '@/types/catalog';
+
+import Button from '@/components/ui/button';
 
 import BaseModal from '../base-modal';
 
@@ -82,12 +84,16 @@ export default function ManufacturerShowModal({
 
                     {/* Footer Section */}
                     <div className="p-6 pt-0">
-                        <button
+                        <Button
+                            className="w-full"
+                            type="button"
                             onClick={onClose}
-                            className="w-full rounded-xl bg-surfaceContainer px-6 py-3 text-center font-medium text-onSurface transition-colors duration-200 hover:bg-surfaceContainerHigh"
+                            variant="secondary"
+                            appearance="ghost"
+                            size="lg"
                         >
                             Close Details
-                        </button>
+                        </Button>
                     </div>
                 </div>
             </DialogPanel>

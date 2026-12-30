@@ -31,21 +31,37 @@ return new class extends Migration
         });
 
         Schema::create('setups', function (Blueprint $collection) {
-            // Main browse: setups for a vehicle at a location, newest first
+            // Public browsing: vehicle + location, newest first
             $collection->index([
+                'needs_revision' => 1,
                 'vehicle_id' => 1,
                 'location_id' => 1,
                 'created_at' => -1,
             ]);
 
-            // "My setups"
+            // Public browsing: vehicle-specific setups, newest first
+            $collection->index([
+                'needs_revision' => 1,
+                'vehicle_id' => 1,
+                'created_at' => -1,
+            ]);
+
+            // Public browsing: location-specific setups, newest first
+            $collection->index([
+                'needs_revision' => 1,
+                'location_id' => 1,
+                'created_at' => -1,
+            ]);
+
+            // My setups: filtered by revision status, newest first
             $collection->index([
                 'user_id' => 1,
+                'needs_revision' => 1,
                 'created_at' => -1,
             ]);
 
             // Finding setups tied to a given blueprint (outdated checks on release)
-            $collection->index('setup_blueprint_id');
+            $collection->index('blueprint_id');
         });
     }
 

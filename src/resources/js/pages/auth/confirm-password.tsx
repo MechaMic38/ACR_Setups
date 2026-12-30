@@ -8,8 +8,8 @@ import AuthLayout from '@/layouts/auth-layout';
 
 import InputError from '@/components/form/input-error';
 import InputLabel from '@/components/form/input-label';
-import PrimaryButton from '@/components/form/primary-button';
 import TextInput from '@/components/form/text-input';
+import Button from '@/components/ui/button';
 
 export default function ConfirmPassword() {
     const { data, setData, post, processing, errors, reset } = useForm({
@@ -50,9 +50,16 @@ export default function ConfirmPassword() {
                 </div>
 
                 <div className="mt-4 flex items-center justify-end">
-                    <PrimaryButton className="ms-4" disabled={processing}>
+                    <Button
+                        className="w-full uppercase"
+                        type="submit"
+                        variant="primary"
+                        appearance="solid"
+                        size="lg"
+                        disabled={processing}
+                    >
                         Confirm
-                    </PrimaryButton>
+                    </Button>
                 </div>
             </form>
         </AuthLayout>

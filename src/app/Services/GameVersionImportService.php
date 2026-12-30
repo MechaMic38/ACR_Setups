@@ -119,10 +119,10 @@ class GameVersionImportService extends Service
     /** Image fields per model => name of the model constant holding the storage directory. */
     private const IMAGE_FIELDS = [
         Manufacturer::class => ['img_path' => 'STORAGE_IMG_PATH'],
-        Vehicle::class      => ['img_path' => 'STORAGE_IMG_PATH'],
-        Location::class     => [
+        Vehicle::class => ['img_path' => 'STORAGE_IMG_PATH'],
+        Location::class => [
             'img_banner_path' => 'STORAGE_IMG_BANNER_PATH',
-            'img_bg_path'     => 'STORAGE_IMG_BG_PATH',
+            'img_bg_path' => 'STORAGE_IMG_BG_PATH',
         ],
     ];
 
@@ -135,29 +135,30 @@ class GameVersionImportService extends Service
             if (! is_file($file)) {
                 throw new RuntimeException("Missing file: {$file}");
             }
+
             return json_decode(file_get_contents($file), true, 512, JSON_THROW_ON_ERROR);
         };
 
-        $version  = $read('game_version.json');
+        $version = $read('game_version.json');
         $vehicles = $this->stringIds($read('vehicles.json'), ['_id', 'category_id', 'manufacturer_id']);
 
         $blueprints = [];
-        $presets    = [];
+        $presets = [];
         foreach ($vehicles as $v) {
             $blueprints[$v['_id']] = $read($v['setup_blueprint_path']);
-            $presets[$v['_id']]    = $read($v['setup_presets_path']);
+            $presets[$v['_id']] = $read($v['setup_presets_path']);
         }
 
         return [
-            'version'       => $version,
-            'definition'    => $read($version['setup_definition_path']),
+            'version' => $version,
+            'definition' => $read($version['setup_definition_path']),
             'manufacturers' => $this->stringIds($read('manufacturers.json'), ['_id']),
-            'categories'    => $this->stringIds($read('categories.json'), ['_id']),
-            'tires'         => $this->stringIds($read('tires.json'), ['_id']),
-            'locations'     => $this->stringIds($read('locations.json'), ['_id']),
-            'vehicles'      => $vehicles,
-            'blueprints'    => $blueprints,
-            'presets'       => $presets,
+            'categories' => $this->stringIds($read('categories.json'), ['_id']),
+            'tires' => $this->stringIds($read('tires.json'), ['_id']),
+            'locations' => $this->stringIds($read('locations.json'), ['_id']),
+            'vehicles' => $vehicles,
+            'blueprints' => $blueprints,
+            'presets' => $presets,
         ];
     }
 
@@ -184,8 +185,7 @@ class GameVersionImportService extends Service
         string $name,
         string $base,
         bool $dryRun,
-    ): array
-    {
+    ): array {
         $previousVersion = GameVersion::where('is_current', true)->first();
 
         $stats = [
@@ -230,9 +230,9 @@ class GameVersionImportService extends Service
         // 3. Vehicles + versioned blueprints
         $changedBlueprints = [];
         foreach ($data['vehicles'] as $row) {
-            $id      = $row['_id'];
-            $bp      = $data['blueprints'][$id];
-            $hash    = $this->blueprintHash($bp['settings']);
+            $id = $row['_id'];
+            $bp = $data['blueprints'][$id];
+            $hash = $this->blueprintHash($bp['settings']);
             $vehicle = Vehicle::find($id);
             $current = $vehicle?->setup_blueprint_id ? SetupBlueprint::find($vehicle->setup_blueprint_id) : null;
 
@@ -245,8 +245,8 @@ class GameVersionImportService extends Service
                 $blueprintId = $current->id;
                 if ($current->hash === null || $current->valid_from === null) {
                     $current->update([
-                        'hash'        => $currentHash,
-                        'valid_from'  => $current->valid_from ?? 1,
+                        'hash' => $currentHash,
+                        'valid_from' => $current->valid_from ?? 1,
                         'valid_until' => null,
                     ]);
                 }
@@ -255,8 +255,8 @@ class GameVersionImportService extends Service
                 if ($current) {
                     $current->update([
                         'valid_until' => $number - 1,
-                        'valid_from'  => $current->valid_from ?? 1,
-                        'hash'        => $currentHash,
+                        'valid_from' => $current->valid_from ?? 1,
+                        'hash' => $currentHash,
                     ]);
                     $stats['blueprints created (changed)']++;
                 } else {
@@ -264,12 +264,12 @@ class GameVersionImportService extends Service
                 }
 
                 $newBlueprint = SetupBlueprint::create([
-                    'vehicle_id'  => $id,
-                    'valid_from'  => $number,
+                    'vehicle_id' => $id,
+                    'valid_from' => $number,
                     'valid_until' => null,
-                    'hash'        => $hash,
-                    'settings'    => $bp['settings'],
-                    'warnings'    => $bp['warnings'] ?? [],
+                    'hash' => $hash,
+                    'settings' => $bp['settings'],
+                    'warnings' => $bp['warnings'] ?? [],
                 ]);
 
                 $blueprintId = $newBlueprint->id;
@@ -284,11 +284,11 @@ class GameVersionImportService extends Service
             }
 
             // Presets: one document per vehicle, updated in place on every release
-            $preset = SetupPreset::where('vehicle_id', $id)->first() ?? new SetupPreset();
+            $preset = SetupPreset::where('vehicle_id', $id)->first() ?? new SetupPreset;
             $preset->forceFill([
-                'vehicle_id'         => $id,
+                'vehicle_id' => $id,
                 'setup_blueprint_id' => $blueprintId,
-                'presets'            => $data['presets'][$id]['presets'],
+                'presets' => $data['presets'][$id]['presets'],
             ])->save();
             $stats['presets upserted']++;
 
@@ -386,7 +386,7 @@ class GameVersionImportService extends Service
     {
         $m = $model::find($id);
         $created = $m === null;
-        $m ??= new $model();
+        $m ??= new $model;
         $m->_id = $id;
         $m->forceFill($attributes);
         $m->save();
@@ -405,23 +405,23 @@ class GameVersionImportService extends Service
         array $attributes,
         string $base,
         bool $dryRun,
-    ): array
-    {
+    ): array {
         $disk = Storage::disk('public');
 
         foreach (self::IMAGE_FIELDS[$model] ?? [] as $field => $dirConstant) {
             $relative = $attributes[$field] ?? null;
-            $source   = $relative ? "{$base}/{$relative}" : null;
+            $source = $relative ? "{$base}/{$relative}" : null;
 
             if (! $source || ! is_file($source)) {
                 unset($attributes[$field]);
                 if ($model::find($id) === null) {
                     $attributes[$field] = null;
                 }
+
                 continue;
             }
 
-            $path = constant("{$model}::{$dirConstant}") . '/' . $id . '.' . pathinfo($source, PATHINFO_EXTENSION);
+            $path = constant("{$model}::{$dirConstant}").'/'.$id.'.'.pathinfo($source, PATHINFO_EXTENSION);
             if (! $dryRun) {
                 $disk->put($path, file_get_contents($source));
             }
@@ -463,6 +463,7 @@ class GameVersionImportService extends Service
         if (! array_is_list($value)) {
             ksort($value);
         }
+
         return array_map(fn ($v) => $this->canonical($v), $value);
     }
 }

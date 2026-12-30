@@ -20,7 +20,7 @@ class ManufacturerSeeder extends Seeder
     public function run(): void
     {
         // Load from JSON file
-        $jsonPath = database_path('seeders/assets/json' . '/' . $this->fileName);
+        $jsonPath = database_path('seeders/assets/json'.'/'.$this->fileName);
         $json = File::get($jsonPath);
         $data = json_decode($json, true);
 
@@ -36,11 +36,11 @@ class ManufacturerSeeder extends Seeder
             $manufacturer = Manufacturer::create($item);
 
             // Handle the image
-            $imgAssetPath = $assetsDirectory . '/' . $item['img_path'];
+            $imgAssetPath = $assetsDirectory.'/'.$item['img_path'];
 
             if (File::exists($imgAssetPath)) {
-                $imageName = $manufacturer->id . '.' . File::extension($imgAssetPath);
-                $imgPath = Manufacturer::STORAGE_IMG_PATH . '/' . $imageName;
+                $imageName = $manufacturer->id.'.'.File::extension($imgAssetPath);
+                $imgPath = Manufacturer::STORAGE_IMG_PATH.'/'.$imageName;
                 Storage::disk('public')->put(
                     $imgPath,
                     File::get($imgAssetPath)

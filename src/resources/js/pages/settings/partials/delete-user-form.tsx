@@ -1,17 +1,13 @@
-import { FormEventHandler, useRef, useState } from 'react';
+import { useState } from 'react';
 
-import { useForm } from '@inertiajs/react';
-
-import * as webSettingsProfileRoutes from '@/routes/settings/profile';
-
-import DangerButton from '@/components/form/danger-button';
 import ProfileDeleteModal from '@/components/modals/profile-delete-modal';
+import Button from '@/components/ui/button';
 
-export default function DeleteUserForm({
-    className = '',
-}: {
+export interface DeleteUserForm {
     className?: string;
-}) {
+}
+
+export default function DeleteUserForm({ className = '' }: DeleteUserForm) {
     const [confirmingUserDeletion, setConfirmingUserDeletion] = useState(false);
 
     const confirmUserDeletion = () => {
@@ -30,9 +26,15 @@ export default function DeleteUserForm({
                 download any data or information that you wish to retain.
             </p>
 
-            <DangerButton onClick={confirmUserDeletion} className="px-6 py-3">
+            <Button
+                onClick={confirmUserDeletion}
+                type="submit"
+                variant="danger"
+                appearance="solid"
+                size="lg"
+            >
                 Delete Account
-            </DangerButton>
+            </Button>
 
             <ProfileDeleteModal
                 isOpen={confirmingUserDeletion}

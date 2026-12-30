@@ -20,7 +20,7 @@ class ManufacturerResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
-            'imgPath' => Storage::disk('public')->url($this->img_path)
+            'imgPath' => Storage::disk('public')->url($this->img_path),
         ];
     }
 }

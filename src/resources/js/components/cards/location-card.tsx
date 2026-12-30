@@ -2,7 +2,7 @@ import React from 'react';
 
 import { FiCheck } from 'react-icons/fi';
 
-import { Location } from '@/types';
+import { Location } from '@/types/catalog';
 
 import { SURFACE_TYPES_MAP } from '@/constants';
 

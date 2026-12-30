@@ -13,7 +13,8 @@ use App\Services\SetupService;
 class SetupRevisionController extends Controller
 {
     public function __construct(
-        private SetupRevisionAnalysisService $analysisService,
+        private readonly SetupService $setupService,
+        private readonly SetupRevisionAnalysisService $analysisService,
     ) {}
 
     /**
@@ -39,13 +40,13 @@ class SetupRevisionController extends Controller
         return new SetupRevisionAnalysisResource($analysis);
     }
 
-    public function revise(ReviseSetupRequest $request, Setup $setup, SetupService $setupService)
+    public function revise(ReviseSetupRequest $request, Setup $setup)
     {
         $data = $request->validated();
 
         $configuration = $data['configuration'];
         $data = collect($data)->except('configuration')->toArray();
-        $setup = $setupService->reviseSetup(
+        $setup = $this->setupService->reviseSetup(
             $setup,
             $data,
             $configuration

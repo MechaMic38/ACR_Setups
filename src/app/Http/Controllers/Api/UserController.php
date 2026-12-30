@@ -16,6 +16,10 @@ use Illuminate\Validation\Rules\Enum;
 
 class UserController extends Controller
 {
+    public function __construct(
+        private readonly UserService $userService,
+    ) {}
+
     /**
      * Display a listing of the resource.
      */
@@ -25,7 +29,7 @@ class UserController extends Controller
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
             'username' => ['sometimes', 'string', 'max:100'],
             'email' => ['sometimes', 'string', 'max:100'],
-            'role' => ['sometimes', 'string', new Enum(UserRole::class)]
+            'role' => ['sometimes', 'string', new Enum(UserRole::class)],
         ]);
 
         $users = User::query()
@@ -58,11 +62,17 @@ class UserController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreUserRequest $request, UserService $userService)
+    public function store(StoreUserRequest $request)
     {
         $data = $request->validated();
 
-        $user = $userService->createUser($data);
+        $role = isset($data['role'])
+            ? UserRole::from($data['role'])
+            : null;
+
+        unset($data['role']);
+
+        $user = $this->userService->createUser($data, $role);
 
         return new UserResource($user);
     }
@@ -78,11 +88,17 @@ class UserController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(UpdateUserRequest $request, User $user, UserService $userService)
+    public function update(UpdateUserRequest $request, User $user)
     {
         $data = $request->validated();
 
-        $user = $userService->updateUser($user, $data);
+        $role = isset($data['role'])
+            ? UserRole::from($data['role'])
+            : null;
+
+        unset($data['role']);
+
+        $user = $this->userService->updateUser($user, $data, $role);
 
         return new UserResource($user);
     }
@@ -90,11 +106,11 @@ class UserController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(User $user, UserService $userService)
+    public function destroy(User $user)
     {
         Gate::authorize('delete', $user);
 
-        $userService->deleteUser($user);
+        $this->userService->deleteUser($user);
 
         return response()->noContent();
     }

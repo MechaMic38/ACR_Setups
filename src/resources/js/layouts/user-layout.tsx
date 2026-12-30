@@ -6,12 +6,10 @@ import { BsWrenchAdjustable } from 'react-icons/bs';
 import {
     FiChevronDown,
     FiHome,
-    FiInfo,
     FiLogIn,
     FiMapPin,
     FiMenu,
     FiSettings,
-    FiUser,
     FiUserPlus,
     FiX,
 } from 'react-icons/fi';
@@ -25,14 +23,17 @@ import * as webVehicleRoutes from '@/routes/vehicles';
 import ApplicationLogo from '@/components/application-logo';
 import Dropdown from '@/components/dropdown';
 import NavLink from '@/components/nav-link';
+import UserFooter from '@/components/user-footer';
 
 interface UserLayoutProps extends PropsWithChildren {
     contentClassName?: string;
+    disableFooter?: boolean;
 }
 
 export default function UserLayout({
     children,
     contentClassName = 'mx-auto max-w-7xl p-4 sm:p-6 lg:p-8',
+    disableFooter = false,
 }: UserLayoutProps) {
     const { url, props } = usePage();
     const user = props.auth.user;
@@ -74,11 +75,11 @@ export default function UserLayout({
     ];
 
     return (
-        <div className="min-h-screen bg-surface">
+        <div className="flex min-h-screen flex-col bg-surface">
             {/* Mobile sidebar overlay */}
             {mobileMenuOpen && (
                 <div
-                    className="bg-opacity-50 fixed inset-0 z-40 bg-black lg:hidden"
+                    className="fixed inset-0 z-40 bg-black/50 lg:hidden"
                     onClick={() => setMobileMenuOpen(false)}
                 />
             )}
@@ -187,14 +188,14 @@ export default function UserLayout({
                                                     href={webSettingsProfileRoutes.edit()}
                                                     className="flex items-center rounded-lg px-3 py-2 text-sm text-onSurface transition-all duration-200 hover:bg-surfaceContainerHigh"
                                                 >
-                                                    <FiUser className="mr-2 h-4 w-4" />
-                                                    Profile Settings
+                                                    <FiSettings className="mr-2 h-4 w-4" />
+                                                    Settings
                                                 </Dropdown.Link>
                                                 <Dropdown.Link
                                                     href={webMainRoutes.logout()}
                                                     method="post"
                                                     as="button"
-                                                    className="flex w-full items-center rounded-lg px-3 py-2 text-left text-sm text-red-500 transition-all duration-200 hover:bg-surfaceContainerHigh"
+                                                    className="flex w-full items-center rounded-lg px-3 py-2 text-left text-sm text-error transition-all duration-200 hover:bg-surfaceContainerHigh"
                                                 >
                                                     <FiLogIn className="mr-2 h-4 w-4" />
                                                     Log Out
@@ -308,14 +309,14 @@ export default function UserLayout({
                                         className="flex w-full items-center rounded-xl px-4 py-2 text-sm text-onSurface transition-all duration-200 hover:bg-surfaceContainerHigh"
                                         onClick={() => setMobileMenuOpen(false)}
                                     >
-                                        <FiUser className="mr-2 h-4 w-4" />
-                                        Profile Settings
+                                        <FiSettings className="mr-2 h-4 w-4" />
+                                        Settings
                                     </Link>
                                     <Link
                                         href={webMainRoutes.logout()}
                                         method="post"
                                         as="button"
-                                        className="flex w-full items-center rounded-xl px-4 py-2 text-left text-sm text-red-500 transition-all duration-200 hover:bg-surfaceContainerHigh"
+                                        className="flex w-full items-center rounded-xl px-4 py-2 text-left text-sm text-onSurface transition-all duration-200 hover:bg-surfaceContainerHigh"
                                         onClick={() => setMobileMenuOpen(false)}
                                     >
                                         <FiLogIn className="mr-2 h-4 w-4" />
@@ -348,9 +349,9 @@ export default function UserLayout({
             </div>
 
             {/* Page Content */}
-            <main>
-                <div className={contentClassName}>{children}</div>
-            </main>
+            <main className={`flex-1 ${contentClassName}`}>{children}</main>
+
+            {!disableFooter && <UserFooter />}
         </div>
     );
 }

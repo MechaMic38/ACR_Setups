@@ -10,6 +10,10 @@ use Illuminate\Http\Request;
 
 class SetupDefinitionController extends Controller
 {
+    public function __construct(
+        private readonly GameVersionService $gameVersionService,
+    ) {}
+
     /**
      * Display the specified resource.
      */
@@ -21,9 +25,9 @@ class SetupDefinitionController extends Controller
     /**
      * Get the current game version's setup definition.
      */
-    public function current(Request $request, GameVersionService $gameVersionService)
+    public function current(Request $request)
     {
-        $version = $gameVersionService->getCurrent();
+        $version = $this->gameVersionService->getCurrent();
         $definition = SetupDefinition::findOrFail($version->setup_definition_id);
 
         return new SetupDefinitionResource($definition);

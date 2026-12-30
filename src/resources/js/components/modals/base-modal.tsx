@@ -30,7 +30,7 @@ export default function BaseModal({
                     leaveFrom="opacity-100"
                     leaveTo="opacity-0"
                 >
-                    <DialogBackdrop className="bg-opacity-50 fixed inset-0 bg-black" />
+                    <DialogBackdrop className="fixed inset-0 bg-black/50" />
                 </TransitionChild>
 
                 <div className="fixed inset-0 overflow-y-auto">

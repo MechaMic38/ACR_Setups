@@ -1,12 +1,11 @@
-import React from 'react';
 import { useEffect, useState } from 'react';
 
 import { Field, Label } from '@headlessui/react';
 import { Head } from '@inertiajs/react';
-import { FiFilter, FiSearch, FiX } from 'react-icons/fi';
 import { LiaCarSideSolid } from 'react-icons/lia';
 
-import { Category, Manufacturer, PaginatedData, Vehicle } from '@/types';
+import { Category, Manufacturer, Vehicle } from '@/types/catalog';
+import { PaginatedData } from '@/types/pagination';
 
 import * as apiCategoryRoutes from '@/routes/api/categories';
 import * as apiManufacturerRoutes from '@/routes/api/manufacturers';
@@ -18,10 +17,14 @@ import UserLayout from '@/layouts/user-layout';
 
 import VehicleSetupCard from '@/components/cards/vehicle-setup-card';
 import FilteredEmptyState from '@/components/filtered-empty-state';
-import CategoryListbox from '@/components/form/category-list-box';
-import ManufacturerListbox from '@/components/form/manufacturer-list-box';
-import TextInput from '@/components/form/text-input';
 import VehicleSetupCardSkeleton from '@/components/skeletons/vehicle-setup-card-skeleton';
+import ActiveFilters, {
+    ActiveFilter,
+} from '@/components/ui/filters/active-filters';
+import FilterPanel from '@/components/ui/filters/filter-panel';
+import CatalogHero from '@/components/ui/heroes/catalog-hero';
+import CategoryListbox from '@/components/ui/listboxes/category-list-box';
+import ManufacturerListbox from '@/components/ui/listboxes/manufacturer-list-box';
 
 export default function VehicleIndex() {
     // API hooks
@@ -98,11 +101,11 @@ export default function VehicleIndex() {
     });
 
     const onCategoryChange = (category: Category | null) => {
-        setFilters({ ...filters, category });
+        setFilters((prev) => ({ ...prev, category }));
     };
 
     const onManufacturerChange = (manufacturer: Manufacturer | null) => {
-        setFilters({ ...filters, manufacturer });
+        setFilters((prev) => ({ ...prev, manufacturer }));
     };
 
     const clearFilters = () => {
@@ -110,173 +113,112 @@ export default function VehicleIndex() {
         setSearchQuery('');
     };
 
-    const hasActiveFilters =
-        filters.category || filters.manufacturer || searchQuery;
+    const hasActiveFilters = Boolean(
+        filters.category || filters.manufacturer || searchQuery,
+    );
 
     return (
-        <UserLayout>
+        <UserLayout contentClassName="p-0">
             <Head title="Rally Vehicles" />
 
             {/* Hero Section */}
-            <div className="relative border-b border-surfaceContainerHigh bg-surfaceContainer py-16">
-                <div className="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
-                    <h1 className="text-4xl font-bold tracking-tight text-onSurface sm:text-5xl">
-                        Rally Vehicles
-                    </h1>
-                    <p className="mx-auto mt-4 max-w-3xl text-lg text-onSurface/70">
-                        Discover all the powerful machines in Assetto Corsa
-                        Rally
-                    </p>
-                </div>
-            </div>
+            <CatalogHero
+                eyebrow="Find your perfect machine"
+                title="Rally Vehicles"
+                description="Explore the available rally cars and discover configurations suited to your driving style."
+                icon={<LiaCarSideSolid />}
+                accent="primary"
+            />
 
             {/* Search and Filter Section */}
             <div className="bg-surface py-8">
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                    <div className="mb-6 rounded-xl border border-surfaceContainerHigh bg-surfaceContainer p-4">
-                        <div className="flex flex-col gap-4 sm:flex-row">
-                            <div className="relative flex-1">
-                                <TextInput
-                                    value={searchQuery}
-                                    onChange={(e) =>
-                                        setSearchQuery(e.target.value)
-                                    }
-                                    icon={
-                                        <FiSearch className="text-onSurface/50" />
-                                    }
-                                    placeholder="Search vehicles by name, manufacturer, or category..."
-                                />
-                            </div>
-                            <button
-                                onClick={() => setIsFiltersOpen(!isFiltersOpen)}
-                                className="flex items-center rounded-lg border border-surfaceContainerHigh bg-surface px-4 py-3 transition-colors duration-200 hover:border-primary/30"
-                            >
-                                <FiFilter className="mr-2 text-onSurface/70" />
-                                Filters
-                                {hasActiveFilters && (
-                                    <span className="ml-2 rounded-full bg-primary px-2 py-1 text-xs text-surfaceContainer">
-                                        Active
-                                    </span>
-                                )}
-                            </button>
-                        </div>
+                    {/* Search and Filter Bar */}
+                    <FilterPanel
+                        searchQuery={searchQuery}
+                        searchPlaceholder="Search vehicles by name..."
+                        onSearchChange={setSearchQuery}
+                        isOpen={isFiltersOpen}
+                        onToggle={() => setIsFiltersOpen((prev) => !prev)}
+                        hasActiveFilters={hasActiveFilters}
+                        onClear={clearFilters}
+                    >
+                        {/* Category Filter */}
+                        <Field>
+                            <Label className="mb-2 block text-sm font-medium text-onSurface/70">
+                                Category
+                            </Label>
 
-                        {/* Advanced Filters Dropdown */}
-                        {isFiltersOpen && (
-                            <div className="mt-4 rounded-lg border border-surfaceContainerHigh bg-surface p-4">
-                                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                                    {/* Category Filter */}
-                                    <Field>
-                                        <Label className="mb-2 block text-sm font-medium text-onSurface/70">
-                                            Category
-                                        </Label>
-                                        <CategoryListbox
-                                            options={categories}
-                                            selectedOption={
-                                                filters.category || null
-                                            }
-                                            onChange={onCategoryChange}
-                                        />
-                                    </Field>
+                            <CategoryListbox
+                                options={categories}
+                                selectedOption={filters.category}
+                                onChange={onCategoryChange}
+                            />
+                        </Field>
 
-                                    {/* Manufacturer Filter */}
-                                    <Field>
-                                        <Label className="mb-2 block text-sm font-medium text-onSurface/70">
-                                            Manufacturer
-                                        </Label>
-                                        <ManufacturerListbox
-                                            options={manufacturers}
-                                            selectedOption={
-                                                filters.manufacturer
-                                            }
-                                            onChange={onManufacturerChange}
-                                        />
-                                    </Field>
-                                </div>
+                        {/* Manufacturer Filter */}
+                        <Field>
+                            <Label className="mb-2 block text-sm font-medium text-onSurface/70">
+                                Manufacturer
+                            </Label>
 
-                                {/* Clear Filters Button */}
-                                {hasActiveFilters && (
-                                    <div className="mt-4 flex justify-end">
-                                        <button
-                                            onClick={clearFilters}
-                                            className="flex items-center px-4 py-2 text-onSurface/70 transition-colors duration-200 hover:text-onSurface"
-                                        >
-                                            <FiX className="mr-1" />
-                                            Clear all filters
-                                        </button>
-                                    </div>
-                                )}
-                            </div>
-                        )}
-                    </div>
+                            <ManufacturerListbox
+                                options={manufacturers}
+                                selectedOption={filters.manufacturer}
+                                onChange={onManufacturerChange}
+                            />
+                        </Field>
+                    </FilterPanel>
 
                     {/* Active Filters Display */}
-                    {hasActiveFilters && (
-                        <div className="mb-6 rounded-xl border border-surfaceContainerHigh bg-surfaceContainer p-4">
-                            <div className="flex items-center justify-between">
-                                <span className="text-sm font-medium text-onSurface/70">
-                                    Active filters:
-                                </span>
-                                <button
-                                    onClick={clearFilters}
-                                    className="hover:text-primary-600 text-sm text-primary transition-colors duration-200"
-                                >
-                                    Clear all
-                                </button>
-                            </div>
-                            <div className="mt-2 flex flex-wrap gap-2">
-                                {searchQuery && (
-                                    <span className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-sm text-primary">
-                                        Search: {searchQuery}
-                                        <button
-                                            onClick={() => setSearchQuery('')}
-                                            className="hover:text-primary-800 ml-2"
-                                        >
-                                            <FiX size={14} />
-                                        </button>
-                                    </span>
-                                )}
-                                {filters.category && (
-                                    <span className="inline-flex items-center rounded-full bg-secondary/10 px-3 py-1 text-sm text-secondary">
-                                        Category: {filters.category.name}
-                                        <button
-                                            onClick={() =>
-                                                onCategoryChange(null)
-                                            }
-                                            className="hover:text-secondary-800 ml-2"
-                                        >
-                                            <FiX size={14} />
-                                        </button>
-                                    </span>
-                                )}
-                                {filters.manufacturer && (
-                                    <span className="inline-flex items-center rounded-full bg-tertiary/10 px-3 py-1 text-sm text-tertiary">
-                                        Manufacturer:{' '}
-                                        {filters.manufacturer.name}
-                                        <button
-                                            onClick={() =>
-                                                onManufacturerChange(null)
-                                            }
-                                            className="hover:text-tertiary-800 ml-2"
-                                        >
-                                            <FiX size={14} />
-                                        </button>
-                                    </span>
-                                )}
-                            </div>
-                        </div>
-                    )}
+                    <ActiveFilters
+                        active={hasActiveFilters}
+                        onClear={clearFilters}
+                    >
+                        {searchQuery && (
+                            <ActiveFilter
+                                label="Search"
+                                value={searchQuery}
+                                onRemove={() => setSearchQuery('')}
+                            />
+                        )}
 
-                    {/* Results Count */}
-                    {!isProcessingVehicles && (
-                        <div className="mb-6">
-                            <p className="text-onSurface/70">
-                                Showing {filteredVehicles.length} vehicle
-                                {filteredVehicles.length !== 1 ? 's' : ''}
-                                {hasActiveFilters && ' (filtered)'}
+                        {filters.category && (
+                            <ActiveFilter
+                                label="Category"
+                                value={filters.category.name}
+                                variant="secondary"
+                                onRemove={() => onCategoryChange(null)}
+                            />
+                        )}
+
+                        {filters.manufacturer && (
+                            <ActiveFilter
+                                label="Manufacturer"
+                                value={filters.manufacturer.name}
+                                variant="tertiary"
+                                onRemove={() => onManufacturerChange(null)}
+                            />
+                        )}
+                    </ActiveFilters>
+
+                    {/* Results Heading */}
+                    <div className="mt-10 mb-6 flex flex-col gap-3 border-b border-surfaceContainerHigh pb-4 sm:flex-row sm:items-end sm:justify-between">
+                        <div>
+                            <p className="mb-2 text-xs font-bold tracking-[0.2em] text-primary uppercase">
+                                The directory
                             </p>
+
+                            <h2 className="text-2xl font-bold text-onSurface">
+                                Explore the vehicles
+                            </h2>
                         </div>
-                    )}
+
+                        <span className="inline-flex w-fit items-center rounded-full border border-surfaceContainerHigh bg-surfaceContainer px-4 py-2 text-sm font-medium text-onSurface/70">
+                            {filteredVehicles.length} vehicle
+                            {filteredVehicles.length !== 1 ? 's' : ''}
+                        </span>
+                    </div>
                 </div>
             </div>
 

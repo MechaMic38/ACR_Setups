@@ -1,9 +1,11 @@
 import { DialogPanel, DialogTitle } from '@headlessui/react';
 import { FiMail, FiShield, FiUser, FiX } from 'react-icons/fi';
 
-import { User } from '@/types';
+import { User } from '@/types/catalog';
 
 import { USER_ROLES_MAP } from '@/constants';
+
+import Button from '@/components/ui/button';
 
 import BaseModal from '../base-modal';
 
@@ -23,11 +25,9 @@ export default function UserShowModal({
     const getRoleColor = (role: string) => {
         switch (role) {
             case 'admin':
-                return 'bg-red-100 text-red-800 border-red-200';
-            case 'moderator':
-                return 'bg-blue-100 text-blue-800 border-blue-200';
+                return 'bg-tertiaryContainer text-onTertiaryContainer';
             default:
-                return 'bg-surfaceContainer text-onSurface border-surfaceContainerHigh';
+                return 'bg-surfaceContainer text-onSurfaceContainer';
         }
     };
 
@@ -105,7 +105,7 @@ export default function UserShowModal({
                                         User Role
                                     </p>
                                     <span
-                                        className={`rounded-full border px-4 py-2 text-sm font-medium ${getRoleColor(
+                                        className={`rounded-full px-3 py-1 text-sm font-medium ${getRoleColor(
                                             user.role,
                                         )}`}
                                     >
@@ -120,12 +120,16 @@ export default function UserShowModal({
 
                     {/* Footer Section */}
                     <div className="p-6 pt-0">
-                        <button
+                        <Button
+                            className="w-full"
+                            type="button"
                             onClick={onClose}
-                            className="w-full rounded-xl bg-surfaceContainer px-6 py-3 text-center font-medium text-onSurface transition-colors duration-200 hover:bg-surfaceContainerHigh"
+                            variant="secondary"
+                            appearance="ghost"
+                            size="lg"
                         >
                             Close Details
-                        </button>
+                        </Button>
                     </div>
                 </div>
             </DialogPanel>

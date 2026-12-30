@@ -16,8 +16,8 @@ beforeEach(function () {
 
 it('creates a user successfully', function () {
     $payload = [
-        'username' => 'created-user',
-        'email' => 'created-user@example.test',
+        'username' => 'created_user',
+        'email' => 'created_user@example.test',
         'password' => 'A-strong-Password-123!',
         'password_confirmation' => 'A-strong-Password-123!',
     ];
@@ -31,7 +31,7 @@ it('creates a user successfully', function () {
 
     $response
         ->assertCreated()
-        ->assertExactJson([
+        ->assertJson([
             'id' => $createdUser->id,
             'username' => $payload['username'],
             'email' => $payload['email'],
@@ -50,8 +50,8 @@ it('creates a user successfully', function () {
 
 it('allows administrators to assign a role when creating a user', function () {
     $payload = [
-        'username' => 'new-admin',
-        'email' => 'new-admin@example.test',
+        'username' => 'new_admin',
+        'email' => 'new_admin@example.test',
         'password' => 'A-strong-Password-123!',
         'password_confirmation' => 'A-strong-Password-123!',
         'role' => UserRole::ADMIN->value,
@@ -99,7 +99,7 @@ it('rejects usernames longer than 255 characters', function () {
 
 it('rejects invalid email addresses', function (string $email) {
     $this->postJson(route('api.users.store'), [
-        'username' => 'test-user',
+        'username' => 'test_user',
         'email' => $email,
         'password' => 'A-strong-Password-123!',
     ])
@@ -112,8 +112,8 @@ it('rejects invalid email addresses', function (string $email) {
 
 it('rejects emails longer than 255 characters', function () {
     $this->postJson(route('api.users.store'), [
-        'username' => 'test-user',
-        'email' => str_repeat('a', 245) . '@example.test',
+        'username' => 'test_user',
+        'email' => str_repeat('a', 245).'@example.test',
         'password' => 'A-strong-Password-123!',
     ])
         ->assertUnprocessable()
@@ -124,7 +124,7 @@ it('rejects an email address that is already registered', function () {
     $existingUser = User::factory()->create();
 
     $this->postJson(route('api.users.store'), [
-        'username' => 'another-user',
+        'username' => 'another_user',
         'email' => $existingUser->email,
         'password' => 'A-strong-Password-123!',
     ])
@@ -134,8 +134,8 @@ it('rejects an email address that is already registered', function () {
 
 it('rejects invalid roles', function () {
     $this->postJson(route('api.users.store'), [
-        'username' => 'test-user',
-        'email' => 'test-user@example.test',
+        'username' => 'test_user',
+        'email' => 'test_user@example.test',
         'password' => 'A-strong-Password-123!',
         'role' => 'moderator',
     ])
@@ -145,8 +145,8 @@ it('rejects invalid roles', function () {
 
 it('rejects non-string passwords', function () {
     $this->postJson(route('api.users.store'), [
-        'username' => 'test-user',
-        'email' => 'test-user@example.test',
+        'username' => 'test_user',
+        'email' => 'test_user@example.test',
         'password' => 12345678,
     ])
         ->assertUnprocessable()

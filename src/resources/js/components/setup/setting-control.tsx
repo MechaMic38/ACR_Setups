@@ -1,10 +1,8 @@
 import type { ReactNode } from 'react';
 
-import type {
-    BlueprintSetting,
-    DefinitionSetting,
-    SettingValue,
-} from '@/types';
+import type { SettingValue } from '@/types/setup';
+import type { BlueprintSetting } from '@/types/setup-blueprint';
+import type { DefinitionSetting } from '@/types/setup-definition';
 import type {
     SetupRevisionFieldAnalysis,
     SetupRevisionStatus,
@@ -68,14 +66,14 @@ function getStatusLabel(status: SetupRevisionStatus): string {
 function getStatusClassName(status: SetupRevisionStatus): string {
     switch (status) {
         case 'new':
-            return 'bg-sky-500/10 text-sky-700';
+            return 'bg-new/10 text-new';
         case 'incompatible':
         case 'missing':
-            return 'bg-red-500/10 text-red-700';
+            return 'bg-tertiary/10 text-tertiary';
         case 'removed':
-            return 'bg-amber-500/10 text-amber-700';
+            return 'bg-warning/10 text-warning';
         default:
-            return 'bg-emerald-500/10 text-emerald-700';
+            return 'bg-success/10 text-success';
     }
 }
 
@@ -99,86 +97,116 @@ function SettingShell({
     const needsReview =
         revisionField !== undefined && revisionField.status !== 'compatible';
 
-    const revisionHighlightClassName = (() => {
-        if (!revisionField || revisionField.status === 'compatible') return '';
+    // Revision status styling
+    const revisionStyle = (() => {
+        if (!needsReview || !revisionField) return null;
 
         switch (revisionField.status) {
             case 'new':
-                return 'border-sky-500/55 bg-sky-500/[0.045] shadow-sm';
+                return {
+                    border: 'border-new/55',
+                    overlay: 'bg-new/4',
+                };
+
             case 'incompatible':
             case 'missing':
-                return 'border-red-500/55 bg-red-500/[0.045] shadow-sm';
+                return {
+                    border: 'border-tertiary/55',
+                    overlay: 'bg-tertiary/4',
+                };
+
             case 'removed':
-                return 'border-amber-500/55 bg-amber-500/[0.045] shadow-sm';
+                return {
+                    border: 'border-warning/55',
+                    overlay: 'bg-warning/4',
+                };
+
             default:
-                return '';
+                return null;
         }
     })();
+
+    // Border styling
+    const borderClassName =
+        revisionStyle?.border ??
+        (isActive
+            ? 'border-primary/45'
+            : 'border-surfaceContainerHigh/80 group-hover:border-primary/25');
+
+    // Overlay styling
+    const overlayClassName =
+        revisionStyle?.overlay ??
+        (isActive ? 'bg-primary/4' : 'bg-transparent group-hover:bg-primary/4');
 
     return (
         <div
             onPointerEnter={() => onFocusSetting(path)}
             onFocusCapture={() => onFocusSetting(path)}
-            className={`min-w-0 rounded-xl border px-3 py-3 transition-colors ${
-                needsReview
-                    ? revisionHighlightClassName
-                    : isActive
-                      ? 'border-primary/45 bg-primary/5 shadow-sm'
-                      : 'border-surfaceContainerHigh/80 bg-surface hover:border-primary/25 hover:bg-surfaceContainer/55'
+            className={`group relative isolate min-w-0 rounded-xl border bg-surface px-3 py-3 transition-all duration-200 ${borderClassName} ${
+                needsReview || isActive ? 'shadow-sm' : ''
             }`}
         >
-            <div className="mb-3 flex min-w-0 items-center justify-between gap-2">
-                <div className="flex min-w-0 items-center gap-1.5">
-                    <h4 className="truncate text-sm font-semibold text-onSurface">
-                        {title}
-                    </h4>
-                    {unit && (
-                        <span className="shrink-0 text-[10px] font-medium text-onSurface/45">
-                            {unit}
+            {/* Status Overlay */}
+            <div
+                aria-hidden="true"
+                className={`pointer-events-none absolute inset-px rounded-[11px] transition-colors duration-200 ${overlayClassName}`}
+            />
+
+            {/* Card Content */}
+            <div className="relative">
+                <div className="mb-3 flex min-w-0 items-center justify-between gap-2">
+                    <div className="flex min-w-0 items-center gap-1.5">
+                        <h4 className="truncate text-sm font-semibold text-onSurface">
+                            {title}
+                        </h4>
+                        {unit && (
+                            <span className="shrink-0 text-[10px] font-medium text-onSurface/45">
+                                {unit}
+                            </span>
+                        )}
+                        <span
+                            className={`shrink-0 rounded-full p-1 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                                isActive
+                                    ? 'text-primary'
+                                    : 'text-onSurface/45 hover:bg-surfaceContainer hover:text-primary'
+                            }`}
+                        >
+                            <InfoIcon />
+                        </span>
+                    </div>
+                    {needsReview && (
+                        <span
+                            className={`shrink-0 rounded-full px-2 py-1 text-[10px] font-bold ${getStatusClassName(revisionField.status)}`}
+                        >
+                            {getStatusLabel(revisionField.status)}
                         </span>
                     )}
-                    <span
-                        className={`shrink-0 rounded-full p-1 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
-                            isActive
-                                ? 'text-primary'
-                                : 'text-onSurface/45 hover:bg-surfaceContainer hover:text-primary'
-                        }`}
-                    >
-                        <InfoIcon />
-                    </span>
                 </div>
-                {needsReview && (
-                    <span
-                        className={`shrink-0 rounded-full px-2 py-1 text-[10px] font-bold ${getStatusClassName(revisionField.status)}`}
-                    >
-                        {getStatusLabel(revisionField.status)}
-                    </span>
+
+                {children}
+
+                {revisionField?.status === 'new' && (
+                    <p className="mt-3 rounded-lg bg-new/5 px-2.5 py-2 text-xs leading-5 text-new">
+                        This setting was introduced in the current version.
+                        Review its initial value.
+                    </p>
+                )}
+
+                {revisionField?.status === 'incompatible' &&
+                    revisionField.errors.length > 0 && (
+                        <div className="mt-3 rounded-lg bg-tertiary/5 px-2.5 py-2 text-xs leading-5 text-tertiary">
+                            {revisionField.errors.map((error, index) => (
+                                <p key={`${path}-error-${index}`}>{error}</p>
+                            ))}
+                        </div>
+                    )}
+
+                {revisionField?.status === 'missing' && (
+                    <p className="mt-3 rounded-lg bg-tertiary/5 px-2.5 py-2 text-xs leading-5 text-tertiary">
+                        This setting has no configured value.
+                    </p>
                 )}
             </div>
-
-            {children}
-
-            {revisionField?.status === 'new' && (
-                <p className="mt-3 rounded-lg bg-sky-500/5 px-2.5 py-2 text-xs leading-5 text-sky-800">
-                    This setting was introduced in the current version. Review
-                    its initial value.
-                </p>
-            )}
-
-            {revisionField?.status === 'incompatible' &&
-                revisionField.errors.length > 0 && (
-                    <div className="mt-3 rounded-lg bg-red-500/5 px-2.5 py-2 text-xs leading-5 text-red-700">
-                        {revisionField.errors.map((error, index) => (
-                            <p key={`${path}-error-${index}`}>{error}</p>
-                        ))}
-                    </div>
-                )}
-
-            {revisionField?.status === 'missing' && (
-                <p className="mt-3 rounded-lg bg-red-500/5 px-2.5 py-2 text-xs leading-5 text-red-700">
-                    This setting has no configured value.
-                </p>
-            )}
         </div>
     );
 }
@@ -361,7 +389,7 @@ export default function SettingControl({
                     </div>
                     {storedValueUnavailable &&
                         revisionField?.status === 'incompatible' && (
-                            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs leading-5 text-red-700">
+                            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs leading-5 text-tertiary">
                                 <span>
                                     Stored value “{String(value)}” is no longer
                                     available.

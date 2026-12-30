@@ -15,20 +15,28 @@ class GameDrop
     private const FIXTURE_PATH = 'tests/Fixtures/GameVersion/valid/json';
 
     public array $version = [];
+
     public array $definition = [];
+
     public array $manufacturers = [];
+
     public array $categories = [];
+
     public array $tires = [];
+
     public array $locations = [];
+
     public array $vehicles = [];
+
     public array $blueprints = [];
+
     public array $presets = [];
 
     private bool $withImages = false;
 
     public static function make(string $versionName = '1.0'): static
     {
-        $d = new static();
+        $d = new static;
 
         $d->version = self::readJson('game_version.json');
         $d->version['name'] = $versionName;
@@ -57,7 +65,7 @@ class GameDrop
 
     private static function readJson(string $path): array
     {
-        $file = base_path(self::FIXTURE_PATH . '/' . $path);
+        $file = base_path(self::FIXTURE_PATH.'/'.$path);
 
         return json_decode(
             File::get($file),
@@ -70,6 +78,7 @@ class GameDrop
     public function withImages(): static
     {
         $this->withImages = true;
+
         return $this;
     }
 
@@ -116,7 +125,7 @@ class GameDrop
 
     public function write(): string
     {
-        $dir = sys_get_temp_dir() . '/acr-drop-' . uniqid('', true);
+        $dir = sys_get_temp_dir().'/acr-drop-'.uniqid('', true);
         self::$dirs[] = $dir;
 
         foreach (['json/vehicle_blueprints', 'json/vehicle_presets', 'images/vehicles', 'images/manufacturers', 'images/locations'] as $sub) {
@@ -188,6 +197,7 @@ class GameDrop
                 }
             }
         }
+
         return $paths;
     }
 }

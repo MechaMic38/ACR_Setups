@@ -2,7 +2,9 @@ import { DialogPanel, DialogTitle } from '@headlessui/react';
 import { BsTools } from 'react-icons/bs';
 import { FiPackage, FiX } from 'react-icons/fi';
 
-import { Vehicle } from '@/types';
+import { Vehicle } from '@/types/catalog';
+
+import Button from '@/components/ui/button';
 
 import BaseModal from '../base-modal';
 
@@ -102,12 +104,16 @@ export default function VehicleShowModal({
                         </div>
 
                         <div className="border-t border-surfaceContainerHigh pt-6">
-                            <button
+                            <Button
+                                className="w-full"
+                                type="button"
                                 onClick={onClose}
-                                className="w-full rounded-xl bg-surfaceContainer px-6 py-3 text-center font-medium text-onSurface transition-colors duration-200 hover:bg-surfaceContainerHigh"
+                                variant="secondary"
+                                appearance="ghost"
+                                size="lg"
                             >
                                 Close Details
-                            </button>
+                            </Button>
                         </div>
                     </div>
                 </div>

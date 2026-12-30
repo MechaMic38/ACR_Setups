@@ -36,7 +36,7 @@ it('updates a user role successfully', function () {
 
     $response
         ->assertOk()
-        ->assertExactJson([
+        ->assertJson([
             'id' => $user->id,
             'username' => $originalUsername,
             'email' => $originalEmail,

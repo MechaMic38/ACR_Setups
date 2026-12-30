@@ -57,7 +57,7 @@ export default function TextInput({
                 placeholder={placeholder}
                 value={value}
                 onChange={onChange}
-                className={`w-full rounded-lg border bg-surface py-3 text-onSurface focus:border-primary focus:ring-1 focus:ring-primary ${
+                className={`w-full rounded-lg border bg-surface py-3 text-onSurface transition-colors outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 ${
                     error ? 'border-error' : 'border-surfaceContainerHigh'
                 } ${icon ? 'pl-10' : 'pl-4'} ${
                     type === 'password' ? 'pr-10' : 'pr-4'

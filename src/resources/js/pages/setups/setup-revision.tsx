@@ -1,16 +1,14 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 
-import type {
-    SettingValue,
-    SetupBlueprint,
-    SetupDefinition,
-    TirePosition,
-} from '@/types';
+import type { SettingValue } from '@/types/setup';
+import type { SetupBlueprint, TirePosition } from '@/types/setup-blueprint';
+import type { SetupDefinition } from '@/types/setup-definition';
 import type { SetupRevisionAnalysis } from '@/types/setup-revision';
 
 import * as webSetupRoutes from '@/routes/setups';
+import * as webUserSetupRoutes from '@/routes/users/setups';
 import * as webVehicleRoutes from '@/routes/vehicles';
 
 import * as apiDefinitionRoutes from '@/routes/api/setup-definitions';
@@ -31,6 +29,7 @@ import SetupEditorLayout from '@/layouts/setup-editor-layout';
 
 import SuccessModal from '@/components/modals/success-modal';
 import SetupEditor from '@/components/setup/setup-editor';
+import SetupHero from '@/components/ui/heroes/setup-hero';
 
 interface SetupRevisionPageProps {
     setup_id: string;
@@ -69,8 +68,6 @@ export default function SetupRevisionPage({
 }: SetupRevisionPageProps) {
     const {
         setup,
-        vehicle,
-        location,
         tires,
         isLoading,
         hasStartedLoading,
@@ -94,7 +91,8 @@ export default function SetupRevisionPage({
         patch: patchRevision,
         isProcessing: isSaving,
         errors,
-    } = useAxiosForm<unknown, SetupRevisionFormData>({
+        clearErrors,
+    } = useAxiosForm<{ id: string }, SetupRevisionFormData>({
         configuration: {
             tires: {},
             settings: {},
@@ -110,6 +108,12 @@ export default function SetupRevisionPage({
     const [isConfigurationInitialized, setIsConfigurationInitialized] =
         useState(false);
     const [showSuccessModal, setShowSuccessModal] = useState(false);
+
+    const redirectTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    useEffect(() => {
+        return () => clearRedirectTimeout();
+    }, []);
 
     useEffect(() => {
         setRevisionAnalysis(null);
@@ -134,16 +138,16 @@ export default function SetupRevisionPage({
     // have been created against an older blueprint, which is exactly what this
     // page is intended to revise.
     useEffect(() => {
-        if (!vehicle?.id || setup?.id !== setup_id) return;
+        if (!setup?.vehicle?.id || setup?.id !== setup_id) return;
 
         setBlueprint(null);
-        getBlueprint(apiVehicleBlueprintRoutes.show.url(vehicle.id), {
+        getBlueprint(apiVehicleBlueprintRoutes.show.url(setup.vehicle.id), {
             onSuccess: (response) => setBlueprint(response.data),
         });
         // Request helpers are provided by useAxiosForm; vehicle.id is the
         // request input that should trigger a fresh blueprint load.
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [setup_id, setup?.id, vehicle?.id]);
+    }, [setup_id, setup?.id, setup?.vehicle?.id]);
 
     // Preserve all existing values that the new blueprint still recognizes.
     // New settings receive defaults, while removed settings are kept only in
@@ -279,14 +283,36 @@ export default function SetupRevisionPage({
                 settings: { ...initialConfiguration.settings },
             },
         }));
+
+        clearErrors();
     };
 
     const submitRevision = () => {
         if (!setup || !isConfigurationInitialized || isSaving) return;
 
         patchRevision(apiSetupRevisionRoutes.revise.url(setup_id), {
-            onSuccess: () => setShowSuccessModal(true),
+            onSuccess: () => {
+                setShowSuccessModal(true);
+
+                // Auto-redirect after 3 seconds
+                redirectTimeout.current = setTimeout(() => {
+                    redirectTimeout.current = null;
+                    router.visit(webSetupRoutes.show.url(setup_id));
+                }, 3000);
+            },
         });
+    };
+
+    const clearRedirectTimeout = () => {
+        if (redirectTimeout.current !== null) {
+            clearTimeout(redirectTimeout.current);
+            redirectTimeout.current = null;
+        }
+    };
+
+    const handleManualRedirect = () => {
+        clearRedirectTimeout();
+        setShowSuccessModal(false);
     };
 
     if (hasStartedLoading && !setup && !isProcessingSetup) {
@@ -343,55 +369,75 @@ export default function SetupRevisionPage({
         : '';
 
     return (
-        <>
-            <SetupEditor
-                key={setup_id}
-                mode="revision"
-                title="Revise setup"
-                vehicle={vehicle}
-                location={location}
-                tires={tires}
-                blueprint={blueprint}
-                definition={definition}
-                configuration={data.configuration}
-                revisionAnalysis={displayRevisionAnalysis ?? undefined}
-                surfaceCondition={setup?.surfaceCondition ?? ''}
-                isLoading={
-                    isLoading ||
-                    isProcessingAnalysis ||
-                    isProcessingBlueprint ||
-                    setup?.id !== setup_id ||
-                    !blueprint ||
-                    !revisionAnalysis ||
-                    !isConfigurationInitialized
-                }
-                isSaving={isSaving}
-                errors={errors as Record<string, unknown>}
-                backHref={setup ? webSetupRoutes.show.url(setup.id) : undefined}
-                backLabel="Back to setup"
-                metadata={{
-                    author: setup?.user.username,
-                    createdAt: setup?.createdAt,
-                    gameVersion,
-                }}
-                onTireChange={changeTire}
-                onSettingChange={changeSetting}
-                onReset={resetConfiguration}
-                onSave={submitRevision}
-                actionError={analysisError || null}
-            />
+        <SetupEditorLayout>
+            <Head title="Revise setup" />
+            <div className="min-h-[calc(100dvh-4rem)] bg-surface">
+                <SetupHero
+                    location={setup?.location ?? null}
+                    vehicle={setup?.vehicle ?? null}
+                    surfaceCondition={setup?.surfaceCondition ?? ''}
+                    needsRevision={setup?.needsRevision ?? false}
+                    mode="revision"
+                    title={setup?.title ?? 'Revise Setup'}
+                    description={setup?.description ?? ''}
+                    readOnly={false}
+                    metadata={{
+                        author: setup?.user.username,
+                        createdAt: setup?.createdAt,
+                        gameVersion: gameVersion,
+                    }}
+                    permissions={setup?.permissions}
+                    backLabel="Back to setup"
+                    userHref={
+                        setup?.user
+                            ? webUserSetupRoutes.index.url(setup?.user.id)
+                            : undefined
+                    }
+                    backHref={
+                        setup ? webSetupRoutes.show.url(setup.id) : undefined
+                    }
+                    isLoading={isLoading}
+                    isSaving={isSaving}
+                    onReset={resetConfiguration}
+                    onSave={submitRevision}
+                />
+                <SetupEditor
+                    key={setup_id}
+                    mode="revision"
+                    readOnly={false}
+                    location={setup?.location ?? null}
+                    tires={tires}
+                    blueprint={blueprint}
+                    definition={definition}
+                    configuration={data.configuration}
+                    revisionAnalysis={displayRevisionAnalysis ?? undefined}
+                    isLoading={
+                        isLoading ||
+                        isProcessingAnalysis ||
+                        isProcessingBlueprint ||
+                        setup?.id !== setup_id ||
+                        !blueprint ||
+                        !revisionAnalysis ||
+                        !isConfigurationInitialized
+                    }
+                    errors={errors as Record<string, string>}
+                    onTireChange={changeTire}
+                    onSettingChange={changeSetting}
+                    actionError={analysisError || null}
+                />
 
-            <SuccessModal
-                isOpen={showSuccessModal}
-                title="Setup revised successfully!"
-                message="Your setup has been updated to the current game version."
-                redirectUrl={
-                    setup ? webSetupRoutes.show.url(setup.id) : undefined
-                }
-                redirectMessage="View revised setup"
-                onRedirect={() => setShowSuccessModal(false)}
-                duration={3000}
-            />
-        </>
+                <SuccessModal
+                    isOpen={showSuccessModal}
+                    title="Setup revised successfully!"
+                    message="Your setup has been updated to the current game version."
+                    redirectUrl={
+                        setup ? webSetupRoutes.show.url(setup.id) : undefined
+                    }
+                    redirectMessage="View revised setup"
+                    onRedirect={handleManualRedirect}
+                    duration={3000}
+                />
+            </div>
+        </SetupEditorLayout>
     );
 }

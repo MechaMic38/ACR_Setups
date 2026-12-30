@@ -50,6 +50,11 @@ final class SetupTestData
                 'game_version_id' => $gameVersion->id,
             ], $attributes));
 
+        // Update user setup count
+        User::query()
+            ->whereKey($user->getKey())
+            ->increment('usage.setups_count');
+
         // Optionally replace the factory-generated configuration.
         if ($configuration !== null) {
             $setup->configuration()->firstOrFail()->update($configuration);
@@ -99,6 +104,8 @@ final class SetupTestData
     public static function validStorePayload(array $context): array
     {
         return [
+            'title' => 'Setup Title',
+            'description' => 'Setup Description',
             'surface_condition' => SurfaceConditionEnum::cases()[0]->value,
             'location_id' => $context['location']->id,
             'vehicle_id' => $context['vehicle']->id,

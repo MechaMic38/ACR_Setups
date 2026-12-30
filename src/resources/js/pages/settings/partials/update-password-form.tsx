@@ -9,8 +9,8 @@ import useAxiosForm from '@/hooks/use-axios-form';
 
 import InputError from '@/components/form/input-error';
 import InputLabel from '@/components/form/input-label';
-import PrimaryButton from '@/components/form/primary-button';
 import TextInput from '@/components/form/text-input';
+import Button from '@/components/ui/button';
 
 interface UpdatePasswordFormData {
     current_password: string;
@@ -18,11 +18,13 @@ interface UpdatePasswordFormData {
     password_confirmation: string;
 }
 
+export interface UpdatePasswordFormProps {
+    className?: string;
+}
+
 export default function UpdatePasswordForm({
     className = '',
-}: {
-    className?: string;
-}) {
+}: UpdatePasswordFormProps) {
     const {
         data,
         setData,
@@ -122,12 +124,16 @@ export default function UpdatePasswordForm({
                 </div>
 
                 <div className="flex items-center gap-4">
-                    <PrimaryButton
-                        disabled={isProcessing}
+                    <Button
                         className="px-6 py-3"
+                        type="submit"
+                        variant="primary"
+                        appearance="solid"
+                        size="lg"
+                        disabled={isProcessing}
                     >
                         {isProcessing ? 'Updating...' : 'Update Password'}
-                    </PrimaryButton>
+                    </Button>
 
                     <Transition
                         show={isRecentlySuccessful}
@@ -138,7 +144,7 @@ export default function UpdatePasswordForm({
                         leaveFrom="opacity-100"
                         leaveTo="opacity-0"
                     >
-                        <div className="flex items-center text-green-500">
+                        <div className="flex items-center text-success">
                             <FiCheck className="mr-2" />
                             <span className="text-sm font-medium">
                                 Password updated

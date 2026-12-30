@@ -24,7 +24,7 @@ use MongoDB\Laravel\Eloquent\Model;
     'manufacturer_id',
     'setup_blueprint_id',
     'setup_presets_id',
-    'img_path'
+    'img_path',
 ])]
 class Vehicle extends Model
 {

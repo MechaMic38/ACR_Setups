@@ -7,9 +7,13 @@ import * as webVerificationRoutes from '@/routes/verification';
 
 import AuthLayout from '@/layouts/auth-layout';
 
-import PrimaryButton from '@/components/form/primary-button';
+import Button from '@/components/ui/button';
 
-export default function VerifyEmail({ status }: { status?: string }) {
+export interface VerifyEmailProps {
+    status?: string;
+}
+
+export default function VerifyEmail({ status }: VerifyEmailProps) {
     const { post, processing } = useForm({});
 
     const submit: FormEventHandler = (e) => {
@@ -30,7 +34,7 @@ export default function VerifyEmail({ status }: { status?: string }) {
             </div>
 
             {status === 'verification-link-sent' && (
-                <div className="mb-4 text-sm font-medium text-green-600 dark:text-green-400">
+                <div className="mb-4 text-sm font-medium text-success">
                     A new verification link has been sent to the email address
                     you provided during registration.
                 </div>
@@ -38,9 +42,16 @@ export default function VerifyEmail({ status }: { status?: string }) {
 
             <form onSubmit={submit}>
                 <div className="mt-4 flex items-center justify-between">
-                    <PrimaryButton disabled={processing}>
+                    <Button
+                        className="w-full uppercase"
+                        type="submit"
+                        variant="primary"
+                        appearance="solid"
+                        size="lg"
+                        disabled={processing}
+                    >
                         Resend Verification Email
-                    </PrimaryButton>
+                    </Button>
 
                     <Link
                         href={webMainRoutes.logout()}

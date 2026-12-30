@@ -9,10 +9,11 @@ import * as webRegisterRoutes from '@/routes/register';
 
 import AuthLayout from '@/layouts/auth-layout';
 
+import GoogleAuthButton from '@/components/auth/google-auth-button';
 import InputError from '@/components/form/input-error';
 import InputLabel from '@/components/form/input-label';
-import PrimaryButton from '@/components/form/primary-button';
 import TextInput from '@/components/form/text-input';
+import Button from '@/components/ui/button';
 
 export default function Register() {
     const { data, setData, post, processing, errors, reset } = useForm({
@@ -64,6 +65,22 @@ export default function Register() {
             }
         >
             <Head title="Register" />
+
+            {/* Google Authentication */}
+            <div className="mb-6 space-y-6">
+                <GoogleAuthButton />
+
+                {/* Divider */}
+                <div className="flex items-center gap-4">
+                    <div className="h-px flex-1 bg-onSurface/15" />
+
+                    <span className="text-xs font-medium tracking-wider text-onSurface/50 uppercase">
+                        Or continue with email
+                    </span>
+
+                    <div className="h-px flex-1 bg-onSurface/15" />
+                </div>
+            </div>
 
             <form onSubmit={submit} className="space-y-6">
                 {/* Name Field */}
@@ -296,8 +313,12 @@ export default function Register() {
 
                 {/* Submit Button */}
                 <div className="mt-8">
-                    <PrimaryButton
-                        className="w-full transform justify-center rounded-xl border border-transparent px-4 py-3 text-sm font-medium shadow-sm transition-all duration-200 hover:scale-105 focus:ring-2 focus:ring-offset-2 focus:outline-none"
+                    <Button
+                        className="w-full uppercase"
+                        type="submit"
+                        variant="primary"
+                        appearance="solid"
+                        size="lg"
                         disabled={
                             processing ||
                             data.password !== data.password_confirmation
@@ -311,7 +332,7 @@ export default function Register() {
                         ) : (
                             'Create Account'
                         )}
-                    </PrimaryButton>
+                    </Button>
                 </div>
 
                 {/* Error Summary */}
@@ -319,7 +340,7 @@ export default function Register() {
                     errors.email ||
                     errors.password ||
                     errors.password_confirmation) && (
-                    <div className="rounded-xl border border-red-400 bg-red-100 px-4 py-3 text-red-700">
+                    <div className="rounded-xl border border-errorContainer bg-errorContainer/10 px-4 py-3 text-onErrorContainer">
                         <div className="flex items-center">
                             <FiAlertCircle className="mr-2" />
                             <span className="text-sm">

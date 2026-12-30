@@ -34,7 +34,7 @@ abstract class TestCase extends BaseTestCase
         // inside Docker Compose, use the local service DNS name "mongodb" instead.
         if (! in_array($host, ['127.0.0.1', 'localhost', 'mongodb'], true)) {
             throw new RuntimeException(
-                'Database-backed tests only connect to local MongoDB at 127.0.0.1, localhost, or the Compose service mongodb. ' .
+                'Database-backed tests only connect to local MongoDB at 127.0.0.1, localhost, or the Compose service mongodb. '.
                 'Do not point tests at MongoDB Atlas or any production database.'
             );
         }

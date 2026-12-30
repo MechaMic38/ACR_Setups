@@ -1,6 +1,5 @@
 <?php
 
-use App\Models\SetupBlueprint;
 use Tests\Support\VehicleTestData;
 
 it('returns a setup blueprint with all its data', function () {

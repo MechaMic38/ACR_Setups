@@ -11,7 +11,7 @@ import {
     FiX,
 } from 'react-icons/fi';
 
-import { User } from '@/types';
+import { User } from '@/types/catalog';
 
 import * as apiUserRoutes from '@/routes/api/users';
 
@@ -19,6 +19,7 @@ import useAxiosForm from '@/hooks/use-axios-form';
 
 import InputError from '@/components/form/input-error';
 import TextInput from '@/components/form/text-input';
+import Button from '@/components/ui/button';
 
 import BaseModal from '../base-modal';
 
@@ -81,7 +82,7 @@ export default function UserCreateModal({
             setData((prev) => ({
                 ...prev,
                 password: value,
-                password_confirmation: value
+                password_confirmation: value,
             }));
         } else {
             setData((prev) => ({ ...prev, [name]: value }));
@@ -165,12 +166,12 @@ export default function UserCreateModal({
 
                         {/* Error Message */}
                         {showError && (
-                            <div className="flex items-start rounded-lg border border-red-400 bg-red-100 px-4 py-3 text-red-700">
-                                <FiAlertCircle className="mt-0.5 mr-2 shrink-0 text-red-600" />
+                            <div className="flex items-start rounded-lg border border-errorContainer bg-errorContainer/10 px-4 py-3 text-onErrorContainer">
+                                <FiAlertCircle className="mt-0.5 mr-2 shrink-0 text-onErrorContainer" />
                                 <span>{errorMessage}</span>
                                 <button
                                     onClick={() => setShowError(false)}
-                                    className="ml-auto text-red-700 hover:text-red-900"
+                                    className="ml-auto text-onErrorContainer hover:text-onErrorContainer"
                                 >
                                     <FiX size={18} />
                                 </button>
@@ -332,27 +333,27 @@ export default function UserCreateModal({
                     {/* Footer Section */}
                     <div className="p-6 pt-0">
                         <div className="flex justify-end space-x-3">
-                            <button
+                            <Button
                                 type="button"
                                 onClick={handleClose}
-                                className="rounded-xl bg-surfaceContainer px-6 py-3 font-medium text-onSurface transition-colors duration-200 hover:bg-surfaceContainerHigh"
                                 disabled={isProcessing}
+                                variant="secondary"
+                                appearance="ghost"
+                                size="lg"
                             >
                                 Cancel
-                            </button>
-                            <button
+                            </Button>
+                            <Button
                                 type="submit"
                                 onClick={handleSubmit}
                                 disabled={isProcessing}
-                                className={`flex items-center rounded-xl px-6 py-3 font-medium transition-colors duration-200 ${
-                                    isProcessing
-                                        ? 'bg-surfaceContainer text-onSurface/50'
-                                        : 'hover:bg-primary-600 bg-primary text-surfaceContainer'
-                                }`}
+                                variant="primary"
+                                appearance="solid"
+                                size="lg"
                             >
                                 <FiCheck className="mr-2" />
                                 {isProcessing ? 'Creating...' : 'Create User'}
-                            </button>
+                            </Button>
                         </div>
                     </div>
                 </div>

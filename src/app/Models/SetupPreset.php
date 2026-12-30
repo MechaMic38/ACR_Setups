@@ -17,10 +17,9 @@ use MongoDB\Laravel\Eloquent\Model;
 #[Table(name: 'setup_presets')]
 #[Fillable([
     'setup_blueprint_id',
-    'presets'
+    'presets',
 ])]
 class SetupPreset extends Model
 {
     use HasFactory;
-
 }

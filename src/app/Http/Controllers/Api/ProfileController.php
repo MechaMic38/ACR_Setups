@@ -6,11 +6,17 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Profiles\ProfileUpdateRequest;
 use App\Http\Requests\Settings\ProfileDeleteRequest;
 use App\Http\Resources\UserResource;
+use App\Services\EmailChangeService;
 use App\Services\UserService;
 use Illuminate\Http\Request;
 
 class ProfileController extends Controller
 {
+    public function __construct(
+        private readonly EmailChangeService $emailChangeService,
+        private readonly UserService $userService,
+    ) {}
+
     /**
      * Display the specified resource.
      */
@@ -24,25 +30,33 @@ class ProfileController extends Controller
      */
     public function update(ProfileUpdateRequest $request)
     {
-        $request->user()->fill($request->validated());
+        $user = $request->user();
+        $validated = $request->validated();
 
-        if ($request->user()->isDirty('email')) {
-            $request->user()->email_verified_at = null;
+        $requestedEmail = trim($validated['email']);
+
+        // The current email remains active and verified while the new address
+        // is pending. The service sends a one-time verification link.
+        if ($requestedEmail !== $user->email) {
+            $this->emailChangeService->request($user, $requestedEmail);
         }
 
-        $request->user()->save();
+        $user->username = $validated['username'];
+        $user->save();
 
-        return new UserResource($request->user());
+        $user->refresh();
+
+        return new UserResource($user);
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(ProfileDeleteRequest $request, UserService $userService)
+    public function destroy(ProfileDeleteRequest $request)
     {
         $request->validated();
 
-        $userService->deleteUser($request->user());
+        $this->userService->deleteUser($request->user());
 
         return response()->noContent();
     }

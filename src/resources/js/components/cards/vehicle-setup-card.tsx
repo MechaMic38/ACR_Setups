@@ -3,9 +3,11 @@ import React from 'react';
 import { Link } from '@inertiajs/react';
 import { FiChevronRight } from 'react-icons/fi';
 
-import { Vehicle } from '@/types';
+import { Vehicle } from '@/types/catalog';
 
 import * as webVehicleRoutes from '@/routes/vehicles';
+
+import LinkButton from '../ui/link-button';
 
 interface VehicleSetupCardProps {
     vehicle: Vehicle;
@@ -36,7 +38,7 @@ export default function VehicleSetupCard({ vehicle }: VehicleSetupCardProps) {
                         <img
                             src={vehicle.manufacturer.imgPath}
                             alt={vehicle.manufacturer.name}
-                            className="h-12 w-12 object-contain p-1"
+                            className="h-12 w-12 object-contain"
                         />
                     </div>
                     {/* Vertical divider */}
@@ -51,13 +53,16 @@ export default function VehicleSetupCard({ vehicle }: VehicleSetupCardProps) {
                         </h3>
                     </div>
                 </div>
-                <Link
+                <LinkButton
                     href={webVehicleRoutes.show(vehicle.id)}
-                    className="hover:bg-primary-600 inline-flex w-full items-center justify-center rounded-xl bg-primary px-4 py-3 font-medium text-surfaceContainer transition-colors duration-200"
+                    className="w-full px-4 py-3"
+                    variant="primary"
+                    appearance="soft"
+                    size="lg"
                 >
                     View Setups
-                    <FiChevronRight className="ml-2" />
-                </Link>
+                    <FiChevronRight />
+                </LinkButton>
             </div>
         </div>
     );

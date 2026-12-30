@@ -1,9 +1,8 @@
-import React from 'react';
+import { FiEye } from 'react-icons/fi';
 
-import { Link } from '@inertiajs/react';
-import { FiEdit, FiEye, FiMap, FiTrash2 } from 'react-icons/fi';
+import { Vehicle } from '@/types/catalog';
 
-import { Vehicle } from '@/types';
+import Button from '../ui/button';
 
 interface VehicleRowProps {
     vehicle: Vehicle;
@@ -47,13 +46,16 @@ export default function VehicleRow({
                     </div>
                 </div>
                 <div className="flex space-x-2">
-                    <button
+                    <Button
                         onClick={() => onShowVehicle(vehicle)}
-                        className="rounded-lg bg-surfaceContainer p-2 text-onSurface transition-colors duration-200 hover:bg-surfaceContainerHigh"
+                        className="bg-surfaceContainer p-2"
                         title="View details"
+                        variant="secondary"
+                        appearance="surfaceUnlit"
+                        size="lg"
                     >
                         <FiEye />
-                    </button>
+                    </Button>
                 </div>
             </div>
         </div>

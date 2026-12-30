@@ -6,7 +6,7 @@ use App\Validation\SetupConfigurationValidator;
 
 beforeEach(function () {
     $this->service = new SetupRevisionAnalysisService(
-        new SetupConfigurationValidator(),
+        new SetupConfigurationValidator,
     );
 
     $this->validTireIds = [

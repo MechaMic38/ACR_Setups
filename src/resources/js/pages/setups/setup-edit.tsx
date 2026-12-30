@@ -1,16 +1,19 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { Head, Link, router } from '@inertiajs/react';
 
-import type { SettingValue, TirePosition } from '@/types';
+import type { SettingValue } from '@/types/setup';
+import type { TirePosition } from '@/types/setup-blueprint';
 
 import * as webProfileSetupRoutes from '@/routes/profile/setups';
 import * as webSetupRoutes from '@/routes/setups';
+import * as webUserSetupRoutes from '@/routes/users/setups';
 
-import * as apiSetupRoutes from '@/routes/api/setups';
+import * as apiSetupConfigurationRoutes from '@/routes/api/setups/configuration';
 
 import {
     type SetupConfigurationFormData,
+    cloneConfiguration,
     updateSettingConfiguration,
     updateTireConfiguration,
 } from '@/lib/setup-configuration';
@@ -20,37 +23,24 @@ import useSetupData from '@/hooks/use-setup-data';
 
 import SetupEditorLayout from '@/layouts/setup-editor-layout';
 
+import SuccessModal from '@/components/modals/success-modal';
 import SetupEditor from '@/components/setup/setup-editor';
+import SetupHero from '@/components/ui/heroes/setup-hero';
 
 interface SetupEditProps {
     setup_id: string;
 }
 
 interface SetupEditFormData {
-    location_id: string;
-    vehicle_id: string;
-    surface_condition: string;
     configuration: SetupConfigurationFormData;
 }
 
 const EMPTY_FORM: SetupEditFormData = {
-    location_id: '',
-    vehicle_id: '',
-    surface_condition: '',
     configuration: {
         tires: {},
         settings: {},
     },
 };
-
-function cloneConfiguration(
-    configuration: SetupConfigurationFormData,
-): SetupConfigurationFormData {
-    return {
-        tires: { ...configuration.tires },
-        settings: { ...configuration.settings },
-    };
-}
 
 function UnavailableState({
     title,
@@ -81,8 +71,6 @@ export default function SetupEdit({ setup_id }: SetupEditProps) {
         setup,
         blueprint,
         definition,
-        vehicle,
-        location,
         tires,
         isLoading: isLoadingSetupData,
         hasStartedLoading,
@@ -96,6 +84,7 @@ export default function SetupEdit({ setup_id }: SetupEditProps) {
         patch: updateSetup,
         isProcessing: isSaving,
         errors,
+        clearErrors,
     } = useAxiosForm<{ id: string }, SetupEditFormData>(EMPTY_FORM);
 
     const [originalConfiguration, setOriginalConfiguration] =
@@ -103,9 +92,18 @@ export default function SetupEdit({ setup_id }: SetupEditProps) {
     const [initializedSetupId, setInitializedSetupId] = useState<string | null>(
         null,
     );
+
+    const [showSuccessModal, setShowSuccessModal] = useState(false);
+
+    const redirectTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+
     const isConfigurationInitialized = Boolean(
         setup && initializedSetupId === setup.id,
     );
+
+    useEffect(() => {
+        return () => clearRedirectTimeout();
+    }, []);
 
     useEffect(() => {
         if (!setup) return;
@@ -113,9 +111,6 @@ export default function SetupEdit({ setup_id }: SetupEditProps) {
         const savedConfiguration = cloneConfiguration(setup.configuration);
         setOriginalConfiguration(savedConfiguration);
         setData({
-            location_id: setup.location.id,
-            vehicle_id: setup.vehicle.id,
-            surface_condition: setup.surfaceCondition,
             configuration: cloneConfiguration(savedConfiguration),
         });
         setInitializedSetupId(setup.id);
@@ -161,6 +156,8 @@ export default function SetupEdit({ setup_id }: SetupEditProps) {
             ...previous,
             configuration: cloneConfiguration(originalConfiguration),
         }));
+
+        clearErrors();
     };
 
     const saveChanges = () => {
@@ -168,9 +165,29 @@ export default function SetupEdit({ setup_id }: SetupEditProps) {
             return;
         }
 
-        updateSetup(apiSetupRoutes.update.url(setup.id), {
-            onSuccess: () => router.visit(webSetupRoutes.show.url(setup.id)),
+        updateSetup(apiSetupConfigurationRoutes.update.url(setup.id), {
+            onSuccess: () => {
+                setShowSuccessModal(true);
+
+                // Auto-redirect after 3 seconds
+                redirectTimeout.current = setTimeout(() => {
+                    redirectTimeout.current = null;
+                    router.visit(webSetupRoutes.show.url(setup.id));
+                }, 3000);
+            },
         });
+    };
+
+    const clearRedirectTimeout = () => {
+        if (redirectTimeout.current !== null) {
+            clearTimeout(redirectTimeout.current);
+            redirectTimeout.current = null;
+        }
+    };
+
+    const handleManualRedirect = () => {
+        clearRedirectTimeout();
+        setShowSuccessModal(false);
     };
 
     if (hasStartedLoading && !setup && !isProcessingSetup) {
@@ -205,32 +222,63 @@ export default function SetupEdit({ setup_id }: SetupEditProps) {
         : '';
 
     return (
-        <SetupEditor
-            mode="edit"
-            title="Edit setup"
-            vehicle={vehicle}
-            location={location}
-            tires={tires}
-            blueprint={blueprint}
-            definition={definition}
-            configuration={data.configuration}
-            surfaceCondition={
-                data.surface_condition || setup?.surfaceCondition || ''
-            }
-            isLoading={isLoadingSetupData || !isConfigurationInitialized}
-            isSaving={isSaving}
-            errors={errors as Record<string, unknown>}
-            backHref={setup ? webSetupRoutes.show.url(setup.id) : undefined}
-            backLabel="Back to setup"
-            metadata={{
-                author: setup?.user.username,
-                createdAt: setup?.createdAt,
-                gameVersion,
-            }}
-            onTireChange={changeTire}
-            onSettingChange={changeSetting}
-            onReset={resetConfiguration}
-            onSave={saveChanges}
-        />
+        <SetupEditorLayout>
+            <Head title="Edit setup" />
+            <div className="min-h-[calc(100dvh-4rem)] bg-surface">
+                <SetupHero
+                    location={setup?.location ?? null}
+                    vehicle={setup?.vehicle ?? null}
+                    surfaceCondition={setup?.surfaceCondition ?? ''}
+                    needsRevision={setup?.needsRevision ?? false}
+                    mode="edit"
+                    title={setup?.title ?? 'Edit Setup'}
+                    description={setup?.description ?? ''}
+                    readOnly={false}
+                    metadata={{
+                        author: setup?.user.username,
+                        createdAt: setup?.createdAt,
+                        gameVersion: gameVersion,
+                    }}
+                    permissions={setup?.permissions}
+                    backLabel="Back to setup"
+                    userHref={
+                        setup?.user
+                            ? webUserSetupRoutes.index.url(setup?.user.id)
+                            : undefined
+                    }
+                    backHref={
+                        setup ? webSetupRoutes.show.url(setup.id) : undefined
+                    }
+                    isLoading={
+                        isLoadingSetupData || !isConfigurationInitialized
+                    }
+                    isSaving={isSaving}
+                    onReset={resetConfiguration}
+                    onSave={saveChanges}
+                />
+                <SetupEditor
+                    mode="edit"
+                    readOnly={false}
+                    location={setup?.location ?? null}
+                    tires={tires}
+                    blueprint={blueprint}
+                    definition={definition}
+                    configuration={data.configuration}
+                    errors={errors as Record<string, string>}
+                    onTireChange={changeTire}
+                    onSettingChange={changeSetting}
+                />
+
+                <SuccessModal
+                    isOpen={showSuccessModal}
+                    title="Setup updated successfully!"
+                    message="Your setup has been updated."
+                    redirectUrl={webSetupRoutes.show.url(setup_id)}
+                    redirectMessage="View setup now"
+                    onRedirect={handleManualRedirect}
+                    duration={3000}
+                />
+            </div>
+        </SetupEditorLayout>
     );
 }

@@ -10,7 +10,6 @@ final readonly class SetupConfigurationAnalysis
      *     is_valid: bool,
      *     errors: array<int, string>
      * }> $tires The configuration tires analysis result.
-     *
      * @param array<string, array{
      *     value: mixed,
      *     is_valid: bool,

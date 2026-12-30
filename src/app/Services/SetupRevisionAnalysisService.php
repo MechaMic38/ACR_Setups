@@ -17,10 +17,9 @@ class SetupRevisionAnalysisService extends Service
      * Analyzes the revision requirements of a setup configuration against the provided set
      * of valid tire IDs and the blueprint settings.
      *
-     * @param array $validTireIds The location valid tire IDs.
-     * @param array $blueprintSettings The blueprint settings used to create the setup.
-     * @param array $configuration The setup configuration to validate.
-     *
+     * @param  array  $validTireIds  The location valid tire IDs.
+     * @param  array  $blueprintSettings  The blueprint settings used to create the setup.
+     * @param  array  $configuration  The setup configuration to validate.
      * @return SetupRevisionAnalysis The revision analysis result.
      */
     public function analyze(

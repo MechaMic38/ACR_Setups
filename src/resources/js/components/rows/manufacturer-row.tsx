@@ -1,8 +1,8 @@
-import React from 'react';
+import { FiEye } from 'react-icons/fi';
 
-import { FiEdit, FiEye, FiTrash2 } from 'react-icons/fi';
+import { Manufacturer } from '@/types/catalog';
 
-import { Manufacturer } from '@/types';
+import Button from '../ui/button';
 
 interface ManufacturerRowProps {
     manufacturer: Manufacturer;
@@ -34,13 +34,16 @@ export default function ManufacturerRow({
                     </div>
                 </div>
                 <div className="flex space-x-2">
-                    <button
+                    <Button
                         onClick={() => onShowManufacturer(manufacturer)}
-                        className="rounded-lg bg-surfaceContainer p-2 text-onSurface transition-colors duration-200 hover:bg-surfaceContainerHigh"
+                        className="bg-surfaceContainer p-2"
                         title="View details"
+                        variant="secondary"
+                        appearance="surfaceUnlit"
+                        size="lg"
                     >
                         <FiEye />
-                    </button>
+                    </Button>
                 </div>
             </div>
         </div>

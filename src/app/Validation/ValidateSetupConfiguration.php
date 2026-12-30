@@ -9,9 +9,9 @@ use Illuminate\Validation\Validator;
 class ValidateSetupConfiguration
 {
     /**
-     * @param Location $location The location for the setup.
-     * @param Vehicle $vehicle The vehicle for the setup.
-     * @param SetupConfigurationValidator $configurationValidator The validator instance.
+     * @param  Location  $location  The location for the setup.
+     * @param  Vehicle  $vehicle  The vehicle for the setup.
+     * @param  SetupConfigurationValidator  $configurationValidator  The validator instance.
      */
     public function __construct(
         protected Location $location,

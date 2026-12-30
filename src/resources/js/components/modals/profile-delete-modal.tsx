@@ -4,13 +4,12 @@ import { Description, DialogPanel, DialogTitle } from '@headlessui/react';
 import { useForm } from '@inertiajs/react';
 import { FiAlertCircle, FiAlertTriangle, FiX } from 'react-icons/fi';
 
-import * as webSettingsProfileRoutes from '@/routes/settings/profile';
+import * as webSettingsAccountRoutes from '@/routes/settings/account';
 
-import DangerButton from '../form/danger-button';
 import InputError from '../form/input-error';
 import InputLabel from '../form/input-label';
-import SecondaryButton from '../form/secondary-button';
 import TextInput from '../form/text-input';
+import Button from '../ui/button';
 import BaseModal from './base-modal';
 
 interface ProfileDeleteModalProps {
@@ -37,7 +36,7 @@ export default function ProfileDeleteModal({
     const deleteUser: FormEventHandler = (e) => {
         e.preventDefault();
 
-        destroy(webSettingsProfileRoutes.destroy.url(), {
+        destroy(webSettingsAccountRoutes.destroy.url(), {
             preserveScroll: true,
             onSuccess: () => handleClose(),
             onFinish: () => reset(),
@@ -140,22 +139,26 @@ export default function ProfileDeleteModal({
 
                             {/* Footer Section */}
                             <div className="flex justify-end gap-4">
-                                <SecondaryButton
+                                <Button
                                     onClick={handleClose}
                                     type="button"
-                                    className="px-6 py-2"
+                                    variant="secondary"
+                                    appearance="ghost"
+                                    size="lg"
                                 >
                                     Cancel
-                                </SecondaryButton>
-                                <DangerButton
+                                </Button>
+                                <Button
                                     type="submit"
+                                    variant="danger"
+                                    appearance="solid"
+                                    size="lg"
                                     disabled={processing}
-                                    className="px-6 py-2"
                                 >
                                     {processing
                                         ? 'Deleting...'
                                         : 'Delete Account'}
-                                </DangerButton>
+                                </Button>
                             </div>
                         </form>
                     </div>
