@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { Head, router } from '@inertiajs/react';
 
+import { PaginatedData } from '@/types';
 import type { Location, Tire, Vehicle } from '@/types/catalog';
 import type { SettingValue } from '@/types/setup';
 import type { SetupBlueprint, TirePosition } from '@/types/setup-blueprint';
@@ -15,6 +16,7 @@ import * as webSetupWizardRoutes from '@/routes/setups/create';
 import * as apiLocationRoutes from '@/routes/api/locations';
 import * as apiDefinitionRoutes from '@/routes/api/setup-definitions';
 import * as apiSetupRoutes from '@/routes/api/setups';
+import * as apiTireRoutes from '@/routes/api/tires';
 import * as apiVehicleRoutes from '@/routes/api/vehicles';
 import * as apiVehicleBlueprintRoutes from '@/routes/api/vehicles/blueprint';
 import * as apiVehiclePresetsRoutes from '@/routes/api/vehicles/presets';
@@ -78,6 +80,9 @@ export default function SetupCreation({
         useAxiosForm<Location>([]);
     const { get: getVehiclePresets, isProcessing: isProcessingVehiclePresets } =
         useAxiosForm<VehiclePresetsResponse>([]);
+    const { get: getTires, isProcessing: isProcessingTires } = useAxiosForm<
+        PaginatedData<Tire>
+    >([]);
 
     const {
         data,
@@ -145,17 +150,24 @@ export default function SetupCreation({
             onSuccess: (response) => setVehiclePresets(response.data),
         });
 
-        getLocation(
-            apiLocationRoutes.show.url(location_id, {
-                query: { with_tires: true },
-            }),
-            {
-                onSuccess: (response) => {
-                    setLocation(response.data);
-                    setTires(response.data.tires ?? []);
-                },
+        getLocation(apiLocationRoutes.show.url(location_id), {
+            onSuccess: (response) => {
+                setLocation(response.data);
+
+                getTires(
+                    apiTireRoutes.index.url({
+                        query: {
+                            ids: response.data.tireCompoundIds,
+                        },
+                    }),
+                    {
+                        onSuccess: (tireResponse) =>
+                            setTires(tireResponse.data.data),
+                    },
+                );
             },
-        );
+        });
+
         // Request helpers are provided by useAxiosForm; these IDs are the
         // request inputs that should trigger a reload when page context changes.
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -211,7 +223,12 @@ export default function SetupCreation({
     // When no matching preset is available, the helper falls back to the
     // blueprint's minimum/first-option defaults.
     useEffect(() => {
-        if (!blueprint || isProcessingLocation || isProcessingVehiclePresets) {
+        if (
+            !blueprint ||
+            isProcessingLocation ||
+            isProcessingTires ||
+            isProcessingVehiclePresets
+        ) {
             return;
         }
 
@@ -227,6 +244,7 @@ export default function SetupCreation({
         blueprint,
         selectedPreset,
         isProcessingLocation,
+        isProcessingTires,
         isProcessingVehiclePresets,
         setData,
     ]);
@@ -283,6 +301,7 @@ export default function SetupCreation({
         isProcessingBlueprint ||
         isProcessingDefinition ||
         isProcessingLocation ||
+        isProcessingTires ||
         isProcessingVehiclePresets ||
         !blueprint ||
         !definition ||
