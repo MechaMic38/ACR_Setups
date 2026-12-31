@@ -49,6 +49,7 @@ RUN apt-get update && \
         libjpeg62-turbo-dev \
         libpng-dev \
         libssl-dev \
+        libtool \
         libxml2-dev \
         libzip-dev \
         pkg-config \
@@ -92,5 +93,9 @@ RUN mkdir -p /var/www/html && \
 # Configure Apache
 COPY ./docker/apache/000-default.conf \
     /etc/apache2/sites-available/000-default.conf
+
+# Configure PHP upload limits
+COPY ./docker/php/uploads.ini \
+    /usr/local/etc/php/conf.d/zz-uploads.ini
 
 WORKDIR /var/www/html
