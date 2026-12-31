@@ -14,12 +14,15 @@ import {
     FiX,
 } from 'react-icons/fi';
 
-import type {
+import {
     ApiResponse,
-    GameVersionImportDetails,
+    type GameVersionImportDetails,
 } from '@/types/game-version-import';
 
 import * as apiGameVersionImportRoutes from '@/routes/api/game-version-imports';
+import * as apiGameVersionImportArchiveRoutes from '@/routes/api/game-version-imports/archive';
+
+import useAxiosForm from '@/hooks/use-axios-form';
 
 import Button from '@/components/ui/button';
 
@@ -75,9 +78,9 @@ const formatFileSize = (bytes: number): string => {
 const STATUS_STYLES: Record<string, string> = {
     pending: 'bg-surfaceContainerHigh text-onSurface/70',
     processing: 'bg-primary/10 text-primary',
-    validated: 'bg-blue-500/10 text-blue-400',
-    completed: 'bg-green-500/10 text-green-500',
-    failed: 'bg-errorContainer/30 text-onErrorContainer',
+    validated: 'bg-new/10 text-new',
+    completed: 'bg-success/10 text-success',
+    failed: 'bg-error/10 text-error',
 };
 
 const GameVersionImportDetailsModal = ({
@@ -86,11 +89,21 @@ const GameVersionImportDetailsModal = ({
     onClose,
     onUpdated,
 }: GameVersionImportDetailsModalProps) => {
+    const { get: getImport, isProcessing: isLoadingImport } =
+        useAxiosForm<GameVersionImportDetails>([]);
+    const { post: postDryRun, isProcessing: isLoadingDryRun } = useAxiosForm<
+        ApiResponse<GameVersionImportDetails>
+    >([]);
+    const { post: postRun, isProcessing: isLoadingRun } = useAxiosForm<
+        ApiResponse<GameVersionImportDetails>
+    >([]);
+    const { delete: deleteArchive, isProcessing: isDeletingArchive } =
+        useAxiosForm<ApiResponse<void>>([]);
+
     const [details, setDetails] = useState<GameVersionImportDetails | null>(
         null,
     );
 
-    const [isLoading, setIsLoading] = useState(false);
     const [operation, setOperation] = useState<Operation>(null);
 
     const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
@@ -103,23 +116,10 @@ const GameVersionImportDetailsModal = ({
     const fetchDetails = useCallback(async () => {
         if (!importId) return;
 
-        setIsLoading(true);
-
-        try {
-            const response = await axios.get<
-                ApiResponse<GameVersionImportDetails>
-            >(
-                apiGameVersionImportRoutes.show.url({
-                    import: importId,
-                }),
-            );
-
-            setDetails(response.data.data);
-        } catch (error) {
-            setErrors(getErrorMessages(error));
-        } finally {
-            setIsLoading(false);
-        }
+        getImport(apiGameVersionImportRoutes.show.url(importId), {
+            onSuccess: (response) => setDetails(response.data),
+            onError: (error) => setErrors(getErrorMessages(error)),
+        });
     }, [importId]);
 
     useEffect(() => {
@@ -153,22 +153,18 @@ const GameVersionImportDetailsModal = ({
         setOperation('validation');
         setErrors([]);
 
-        try {
-            await axios.post(
-                apiGameVersionImportRoutes.dryRun.url({
-                    import: importId,
-                }),
-            );
-
-            await fetchDetails();
-            onUpdated();
-        } catch (error) {
-            setErrors(getErrorMessages(error));
-            await fetchDetails();
-            onUpdated();
-        } finally {
-            setOperation(null);
-        }
+        postDryRun(apiGameVersionImportRoutes.dryRun.url(importId), {
+            onSuccess: async (res) => {
+                await fetchDetails();
+                onUpdated();
+            },
+            onError: async (err) => {
+                setErrors(getErrorMessages(err));
+                await fetchDetails();
+                onUpdated();
+            },
+            onFinish: () => setOperation(null),
+        });
     };
 
     /**
@@ -180,22 +176,18 @@ const GameVersionImportDetailsModal = ({
         setOperation('import');
         setErrors([]);
 
-        try {
-            await axios.post(
-                apiGameVersionImportRoutes.run.url({
-                    import: importId,
-                }),
-            );
-
-            await fetchDetails();
-            onUpdated();
-        } catch (error) {
-            setErrors(getErrorMessages(error));
-            await fetchDetails();
-            onUpdated();
-        } finally {
-            setOperation(null);
-        }
+        postRun(apiGameVersionImportRoutes.run.url(importId), {
+            onSuccess: async (res) => {
+                await fetchDetails();
+                onUpdated();
+            },
+            onError: async (err) => {
+                setErrors(getErrorMessages(err));
+                await fetchDetails();
+                onUpdated();
+            },
+            onFinish: () => setOperation(null),
+        });
     };
 
     /**
@@ -207,22 +199,15 @@ const GameVersionImportDetailsModal = ({
         setOperation('delete');
         setErrors([]);
 
-        try {
-            const showUrl = apiGameVersionImportRoutes.show.url({
-                import: importId,
-            });
-
-            await axios.delete(`${showUrl.replace(/\/$/, '')}/archive`);
-
-            setShowDeleteConfirmation(false);
-
-            await fetchDetails();
-            onUpdated();
-        } catch (error) {
-            setErrors(getErrorMessages(error));
-        } finally {
-            setOperation(null);
-        }
+        deleteArchive(apiGameVersionImportArchiveRoutes.destroy.url(importId), {
+            onSuccess: async (res) => {
+                setShowDeleteConfirmation(false);
+                await fetchDetails();
+                onUpdated();
+            },
+            onError: (err) => setErrors(getErrorMessages(err)),
+            onFinish: () => setOperation(null),
+        });
     };
 
     const handleClose = () => {
@@ -235,17 +220,17 @@ const GameVersionImportDetailsModal = ({
 
     const canValidate =
         details !== null &&
-        details.archive_available &&
+        details.archiveAvailable &&
         ['pending', 'failed'].includes(details.status);
 
     const canImport =
         details !== null &&
-        details.archive_available &&
+        details.archiveAvailable &&
         details.status === 'validated';
 
     const canDeleteArchive =
         details !== null &&
-        details.archive_available &&
+        details.archiveAvailable &&
         ['completed', 'failed'].includes(details.status);
 
     return (
@@ -302,7 +287,7 @@ const GameVersionImportDetailsModal = ({
                             </div>
                         )}
 
-                        {isLoading && !details ? (
+                        {isLoadingImport && !details ? (
                             <div className="space-y-4 py-8">
                                 <div className="h-6 animate-pulse rounded-lg bg-surfaceContainerHigh" />
                                 <div className="h-20 animate-pulse rounded-xl bg-surfaceContainerHigh" />
@@ -343,11 +328,11 @@ const GameVersionImportDetailsModal = ({
                                             </div>
                                         </div>
 
-                                        {details.failed_stage && (
+                                        {details.failedStage && (
                                             <div className="mt-4 flex items-center gap-2 text-sm text-error">
                                                 <FiAlertCircle />
                                                 Failed during{' '}
-                                                {details.failed_stage ===
+                                                {details.failedStage ===
                                                 'validation'
                                                     ? 'validation'
                                                     : 'the actual import'}
@@ -355,11 +340,11 @@ const GameVersionImportDetailsModal = ({
                                             </div>
                                         )}
 
-                                        {details.processing_stage && (
+                                        {details.processingStage && (
                                             <div className="mt-4 flex items-center gap-2 text-sm text-primary">
                                                 <FiRefreshCw className="animate-spin" />
                                                 Currently processing:{' '}
-                                                {details.processing_stage}.
+                                                {details.processingStage}.
                                             </div>
                                         )}
                                     </div>
@@ -391,22 +376,22 @@ const GameVersionImportDetailsModal = ({
 
                                         <span
                                             className={`text-xs font-medium ${
-                                                details.archive_available
-                                                    ? 'text-green-500'
+                                                details.archiveAvailable
+                                                    ? 'text-success'
                                                     : 'text-onSurface/40'
                                             }`}
                                         >
-                                            {details.archive_available
+                                            {details.archiveAvailable
                                                 ? 'Available'
                                                 : 'Deleted'}
                                         </span>
                                     </div>
 
-                                    {details.archive_deleted_at && (
+                                    {details.archiveDeletedAt && (
                                         <p className="mt-2 text-xs text-onSurface/50">
                                             Deleted on{' '}
                                             {formatDate(
-                                                details.archive_deleted_at,
+                                                details.archiveDeletedAt,
                                             )}
                                         </p>
                                     )}
@@ -423,15 +408,15 @@ const GameVersionImportDetailsModal = ({
                                         {[
                                             {
                                                 label: 'Uploaded',
-                                                date: details.created_at,
+                                                date: details.createdAt,
                                             },
                                             {
                                                 label: 'Processing started',
-                                                date: details.started_at,
+                                                date: details.startedAt,
                                             },
                                             {
                                                 label: 'Validated',
-                                                date: details.validated_at,
+                                                date: details.validatedAt,
                                             },
                                             {
                                                 label:
@@ -442,7 +427,7 @@ const GameVersionImportDetailsModal = ({
                                                             'failed'
                                                           ? 'Operation failed'
                                                           : 'Last operation ended',
-                                                date: details.completed_at,
+                                                date: details.completedAt,
                                             },
                                         ].map((item) => (
                                             <div

@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Api;
 use App\Enums\GameVersionImportStatusEnum;
 use App\Exceptions\GameVersionImportException;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\GameVersionImportDetailResource;
+use App\Http\Resources\GameVersionImportSummaryResource;
 use App\Models\GameVersionImport;
 use App\Services\GameVersionArchiveService;
 use App\Services\GameVersionImportService;
@@ -19,19 +21,14 @@ class GameVersionImportController extends Controller
 {
     private const DISK = 'game_imports';
 
-    public function index(Request $request): JsonResponse
+    public function index(Request $request)
     {
         $validated = $request->validate([
             'status' => [
                 'nullable',
                 'in:pending,processing,validated,completed,failed',
             ],
-            'per_page' => [
-                'nullable',
-                'integer',
-                'min:5',
-                'max:50',
-            ],
+            'per_page' => ['nullable', 'integer', 'min:5', 'max:50'],
         ]);
 
         $imports = GameVersionImport::query()
@@ -40,69 +37,14 @@ class GameVersionImportController extends Controller
                 fn ($query, $status) => $query->where('status', $status)
             )
             ->orderBy('created_at', 'desc')
-            ->paginate($validated['per_page'] ?? 10);
+            ->paginate($validated['per_page'] ?? 15);
 
-        $paginated = $imports->toArray();
-
-        $paginated['data'] = $imports->getCollection()
-            ->map(fn (GameVersionImport $import) => $this->importData($import))
-            ->values()
-            ->all();
-
-        return response()->json([
-            'data' => $paginated,
-        ]);
+        return GameVersionImportSummaryResource::collection($imports);
     }
 
-    public function show(GameVersionImport $import): JsonResponse
+    public function show(GameVersionImport $import)
     {
-        return response()->json([
-            'data' => array_merge(
-                $this->importData($import),
-                [
-                    'errors' => $import->errors ?? [],
-                    'warnings' => $import->warnings ?? [],
-                    'stats' => $import->stats ?? [],
-                ],
-            ),
-        ]);
-    }
-
-    private function importData(GameVersionImport $import): array
-    {
-        $status = $import->status instanceof GameVersionImportStatusEnum
-            ? $import->status->value
-            : $import->status;
-
-        return [
-            'id' => (string) $import->getKey(),
-
-            'status' => $status,
-
-            'filename' => $import->original_filename,
-            'file_size' => $import->file_size,
-            'archive_available' => ! empty($import->archive_path),
-
-            'archive_deleted_at' => $import->archive_deleted_at,
-
-            'version' => $import->version_name !== null
-                ? [
-                    'name' => $import->version_name,
-                    'number' => $import->version_number,
-                ]
-                : null,
-
-            'processing_stage' => $import->processing_stage,
-            'failed_stage' => $import->failed_stage,
-
-            'uploaded_by' => $import->uploaded_by,
-
-            'started_at' => $import->started_at,
-            'validated_at' => $import->validated_at,
-            'completed_at' => $import->completed_at,
-
-            'created_at' => $import->created_at,
-        ];
+        return new GameVersionImportDetailResource($import);
     }
 
     /**
@@ -168,13 +110,7 @@ class GameVersionImportController extends Controller
 
         return response()->json([
             'message' => 'Game version archive uploaded successfully.',
-            'data' => [
-                'id' => $import->id,
-                'status' => $import->status,
-                'filename' => $import->original_filename,
-                'file_size' => $import->file_size,
-                'created_at' => $import->created_at,
-            ],
+            'data' => new GameVersionImportDetailResource($import),
         ], 201);
     }
 
@@ -250,17 +186,7 @@ class GameVersionImportController extends Controller
 
             return response()->json([
                 'message' => 'Game version validated successfully.',
-                'data' => [
-                    'id' => $import->id,
-                    'status' => $import->status->value,
-                    'validated_at' => $import->validated_at,
-                    'version' => [
-                        'name' => $result->name,
-                        'number' => $result->number,
-                    ],
-                    'warnings' => $result->warnings,
-                    'stats' => $result->stats,
-                ],
+                'data' => new GameVersionImportDetailResource($import),
             ]);
 
         } catch (GameVersionImportException $e) {
@@ -274,11 +200,7 @@ class GameVersionImportController extends Controller
 
             return response()->json([
                 'message' => 'Game version validation failed.',
-                'data' => [
-                    'id' => $import->id,
-                    'status' => $import->status->value,
-                    'errors' => $e->errors,
-                ],
+                'data' => new GameVersionImportDetailResource($import),
             ], 422);
 
         } catch (Throwable $e) {
@@ -374,17 +296,7 @@ class GameVersionImportController extends Controller
 
             return response()->json([
                 'message' => 'Game version imported successfully.',
-                'data' => [
-                    'id' => $import->id,
-                    'status' => GameVersionImportStatusEnum::COMPLETED->value,
-                    'version' => [
-                        'name' => $result->name,
-                        'number' => $result->number,
-                    ],
-                    'warnings' => $result->warnings,
-                    'stats' => $result->stats,
-                    'completed_at' => $import->completed_at,
-                ],
+                'data' => new GameVersionImportDetailResource($import),
             ]);
 
         } catch (GameVersionImportException $e) {
@@ -398,11 +310,7 @@ class GameVersionImportController extends Controller
 
             return response()->json([
                 'message' => 'Game version import failed.',
-                'data' => [
-                    'id' => $import->id,
-                    'status' => GameVersionImportStatusEnum::FAILED->value,
-                    'errors' => $e->errors,
-                ],
+                'data' => new GameVersionImportDetailResource($import),
             ], 422);
 
         } catch (Throwable $e) {
@@ -469,7 +377,7 @@ class GameVersionImportController extends Controller
 
         return response()->json([
             'message' => 'Archive deleted successfully.',
-            'data' => $this->importData($import->fresh()),
+            'data' => new GameVersionImportDetailResource($import->fresh()),
         ]);
     }
 

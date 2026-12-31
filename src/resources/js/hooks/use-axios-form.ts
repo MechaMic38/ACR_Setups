@@ -5,7 +5,7 @@ import axios, { AxiosError, AxiosRequestConfig, AxiosResponse } from 'axios';
 
 type FormDataType = Record<string, any>;
 
-type CallbackHandler<T = any> = (arg: T) => void;
+type CallbackHandler<T = void> = (arg: T) => void | Promise<void>;
 
 type ValidationErrorResponse<T extends FormDataType> = {
     errors: Record<keyof T, string>;
@@ -50,30 +50,69 @@ export default function useAxiosForm<
             setIsProcessing(true);
             form.clearErrors();
 
-            axios[method]<TResponse, AxiosResponse<TResponse>, TForm>(
-                url,
-                form.data,
-                axiosConfig,
-            )
-                .then((response) => {
-                    setIsRecentlySuccessful(true);
-                    setTimeout(() => setIsRecentlySuccessful(false), 2000);
-                    onSuccess?.(response);
-                })
-                .catch((error) => {
-                    if (error.response?.status === 422) {
-                        const errorData = error.response.data;
+            try {
+                let response: AxiosResponse<TResponse>;
+
+                try {
+                    response = await axios[method]<
+                        TResponse,
+                        AxiosResponse<TResponse>,
+                        TForm
+                    >(url, form.data, axiosConfig);
+                } catch (error) {
+                    const axiosError = error as AxiosError<
+                        ValidationErrorResponse<TForm>
+                    >;
+
+                    if (axiosError.response?.status === 422) {
+                        const errorData = axiosError.response.data;
 
                         if (errorData?.errors) {
                             form.setError(errorData.errors);
                         }
                     }
-                    onError?.(error);
-                })
-                .finally(() => {
-                    setIsProcessing(false);
-                    onFinish?.();
-                });
+
+                    await onError?.(axiosError);
+
+                    return;
+                }
+
+                setIsRecentlySuccessful(true);
+                setTimeout(() => setIsRecentlySuccessful(false), 2000);
+
+                await onSuccess?.(response);
+
+                return response;
+            } finally {
+                setIsProcessing(false);
+
+                await onFinish?.();
+            }
+
+            // await axios[method]<TResponse, AxiosResponse<TResponse>, TForm>(
+            //     url,
+            //     form.data,
+            //     axiosConfig,
+            // )
+            //     .then(async (response) => {
+            //         setIsRecentlySuccessful(true);
+            //         setTimeout(() => setIsRecentlySuccessful(false), 2000);
+            //         await onSuccess?.(response);
+            //     })
+            //     .catch(async (error) => {
+            //         if (error.response?.status === 422) {
+            //             const errorData = error.response.data;
+
+            //             if (errorData?.errors) {
+            //                 form.setError(errorData.errors);
+            //             }
+            //         }
+            //         await onError?.(error);
+            //     })
+            //     .finally(async () => {
+            //         setIsProcessing(false);
+            //         await onFinish?.();
+            //     });
         };
     };
 

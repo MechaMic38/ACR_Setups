@@ -1,3 +1,10 @@
+// ===========================================================================
+// These are the types for the game version import archives.
+// They contain the status and stages of the import process, as well as the
+// statistics, warning and errors tied to the dry-run, and all related
+// timestamps.
+// ===========================================================================
+
 export type GameVersionImportStatus =
     | 'pending'
     | 'processing'
@@ -10,36 +17,29 @@ export type GameVersionImportStage =
     | 'import'
     | null;
 
-export interface CurrentGameVersion {
-    id: string;
-    number: number;
-    name: string;
-    released_at: string | null;
-}
-
 export interface GameVersionImport {
     id: string;
     status: GameVersionImportStatus;
 
     filename: string;
     file_size: number;
-    archive_available: boolean;
-    archive_deleted_at: string | null;
+    archiveAvailable: boolean;
+    archiveDeletedAt: string | null;
 
     version: {
         name: string;
         number: number;
     } | null;
 
-    processing_stage: GameVersionImportStage;
-    failed_stage: GameVersionImportStage;
+    processingStage: GameVersionImportStage;
+    failedStage: GameVersionImportStage;
 
-    uploaded_by: string | null;
+    uploadedBy: string | null;
 
-    started_at: string | null;
-    validated_at: string | null;
-    completed_at: string | null;
-    created_at: string;
+    startedAt: string | null;
+    validatedAt: string | null;
+    completedAt: string | null;
+    createdAt: string;
 }
 
 export interface GameVersionImportDetails extends GameVersionImport {
@@ -61,8 +61,8 @@ export interface GameVersionImportReport {
     stats: Record<string, number>;
     errors?: string[];
 
-    validated_at?: string;
-    completed_at?: string;
+    validatedAt?: string;
+    completedAt?: string;
 }
 
 export interface ApiResponse<T> {

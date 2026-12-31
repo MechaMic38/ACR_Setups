@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import type { ChangeEvent, DragEvent } from 'react';
 
 import { DialogPanel, DialogTitle } from '@headlessui/react';
 import axios from 'axios';
@@ -16,20 +17,24 @@ import {
 } from 'react-icons/fi';
 
 import type {
-    ChangeEvent,
-    DragEvent,
-} from 'react';
-
-import type {
+    ApiResponse,
     GameVersionImport,
+    GameVersionImportDetails,
     GameVersionImportReport,
 } from '@/types/game-version-import';
 
 import * as apiGameVersionImportRoutes from '@/routes/api/game-version-imports';
+import archive from '@/routes/api/game-version-imports/archive';
+
+import useAxiosForm from '@/hooks/use-axios-form';
 
 import Button from '@/components/ui/button';
 
 import BaseModal from '../base-modal';
+
+interface UploadArchiveFormData {
+    archive: File | null;
+}
 
 interface GameVersionImportModalProps {
     isOpen: boolean;
@@ -46,11 +51,6 @@ type ImportPhase =
     | 'importing'
     | 'completed'
     | 'failed';
-
-interface ApiResponse<T> {
-    message: string;
-    data: T;
-}
 
 const MAX_FILE_SIZE = 100 * 1024 * 1024;
 
@@ -93,11 +93,30 @@ const GameVersionImportModal = ({
     onClose,
     onSuccess,
 }: GameVersionImportModalProps) => {
+    const {
+        data: uploadArchiveData,
+        setData: setUploadArchiveData,
+        post: uploadArchive,
+        isProcessing: isUploadingArchive,
+    } = useAxiosForm<
+        ApiResponse<GameVersionImportReport>,
+        UploadArchiveFormData
+    >({
+        archive: null,
+    });
+
+    const { post: postDryRun, isProcessing: isLoadingDryRun } = useAxiosForm<
+        ApiResponse<GameVersionImportReport>
+    >([]);
+    const { post: postRun, isProcessing: isLoadingRun } = useAxiosForm<
+        ApiResponse<GameVersionImportReport>
+    >([]);
+
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     const [phase, setPhase] = useState<ImportPhase>('select');
 
-    const [file, setFile] = useState<File | null>(null);
+    // const [file, setFile] = useState<File | null>(null);
     const [importId, setImportId] = useState<string | null>(null);
 
     const [report, setReport] = useState<GameVersionImportReport | null>(null);
@@ -113,7 +132,7 @@ const GameVersionImportModal = ({
     useEffect(() => {
         if (isOpen) {
             setPhase('select');
-            setFile(null);
+            onFileChange(null);
             setImportId(null);
             setReport(null);
             setErrors([]);
@@ -121,6 +140,14 @@ const GameVersionImportModal = ({
             setIsDragging(false);
         }
     }, [isOpen]);
+
+    /**
+     * Handles image change.
+     * @param file The selected file
+     */
+    const onFileChange = (file: File | null) => {
+        setUploadArchiveData((prev) => ({ ...prev, archive: file }));
+    };
 
     /**
      * Select and validate an archive.
@@ -133,20 +160,20 @@ const GameVersionImportModal = ({
         }
 
         if (!selectedFile.name.toLowerCase().endsWith('.zip')) {
-            setFile(null);
+            onFileChange(null);
             setErrors(['Please select a ZIP archive.']);
             return;
         }
 
         if (selectedFile.size > MAX_FILE_SIZE) {
-            setFile(null);
+            onFileChange(null);
             setErrors([
                 `The archive exceeds the maximum size of ${formatFileSize(MAX_FILE_SIZE)}.`,
             ]);
             return;
         }
 
-        setFile(selectedFile);
+        onFileChange(selectedFile);
     };
 
     const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -177,23 +204,19 @@ const GameVersionImportModal = ({
      * Upload the archive and automatically start its dry-run.
      */
     const handleUpload = async () => {
-        if (!file) {
+        if (!uploadArchiveData.archive) {
             return;
         }
 
         setErrors([]);
         setUploadProgress(0);
 
-        try {
-            // 1. Upload archive.
-            setPhase('uploading');
+        // 1. Upload archive.
+        setPhase('uploading');
 
-            const formData = new FormData();
-            formData.append('archive', file);
-
-            const uploadResponse = await axios.post<
-                ApiResponse<GameVersionImport>
-            >(apiGameVersionImportRoutes.store.url(), formData, {
+        const uploadResponse = await uploadArchive(
+            apiGameVersionImportRoutes.store.url(),
+            {
                 onUploadProgress: (event) => {
                     if (event.total) {
                         setUploadProgress(
@@ -201,29 +224,34 @@ const GameVersionImportModal = ({
                         );
                     }
                 },
-            });
+                onError: (err) => {
+                    setErrors(getErrorMessages(err));
+                    setPhase('failed');
+                },
+                headers: {
+                    'Content-Type': 'multipart/form-data',
+                },
+            },
+        );
 
-            const uploadedImport = uploadResponse.data.data;
+        if (!uploadResponse) return;
 
-            setImportId(uploadedImport.id);
+        const uploadedImport = uploadResponse.data.data;
+        setImportId(uploadedImport.id);
 
-            // 2. Run dry-run.
-            setPhase('validating');
+        // 2. Run dry-run.
+        setPhase('validating');
 
-            const validationResponse = await axios.post<
-                ApiResponse<GameVersionImportReport>
-            >(
-                apiGameVersionImportRoutes.dryRun.url({
-                    import: uploadedImport.id,
-                }),
-            );
-
-            setReport(validationResponse.data.data);
-            setPhase('review');
-        } catch (error) {
-            setErrors(getErrorMessages(error));
-            setPhase('failed');
-        }
+        postDryRun(apiGameVersionImportRoutes.dryRun.url(uploadedImport.id), {
+            onSuccess: (res) => {
+                setReport(res.data.data);
+                setPhase('review');
+            },
+            onError: (err) => {
+                setErrors(getErrorMessages(err));
+                setPhase('failed');
+            },
+        });
     };
 
     /**
@@ -237,25 +265,20 @@ const GameVersionImportModal = ({
         setErrors([]);
         setPhase('importing');
 
-        try {
-            const response = await axios.post<
-                ApiResponse<GameVersionImportReport>
-            >(
-                apiGameVersionImportRoutes.run.url({
-                    import: importId,
-                }),
-            );
+        postRun(apiGameVersionImportRoutes.run.url(importId), {
+            onSuccess: (res) => {
+                const result = res.data.data;
 
-            const result = response.data.data;
+                setReport(result);
+                setPhase('completed');
 
-            setReport(result);
-            setPhase('completed');
-
-            onSuccess(result);
-        } catch (error) {
-            setErrors(getErrorMessages(error));
-            setPhase('failed');
-        }
+                onSuccess(result);
+            },
+            onError: (err) => {
+                setErrors(getErrorMessages(err));
+                setPhase('failed');
+            },
+        });
     };
 
     /**
@@ -263,7 +286,7 @@ const GameVersionImportModal = ({
      */
     const handleReset = () => {
         setPhase('select');
-        setFile(null);
+        onFileChange(null);
         setImportId(null);
         setReport(null);
         setErrors([]);
@@ -473,7 +496,7 @@ const GameVersionImportModal = ({
                                     </p>
                                 </div>
 
-                                {file && (
+                                {uploadArchiveData.archive && (
                                     <div className="flex items-center gap-4 rounded-xl border border-primary/30 bg-primary/5 p-4">
                                         <div className="rounded-lg bg-primary/10 p-3">
                                             <FiFile className="text-xl text-primary" />
@@ -481,11 +504,14 @@ const GameVersionImportModal = ({
 
                                         <div className="min-w-0 flex-1">
                                             <p className="truncate font-medium text-onSurface">
-                                                {file.name}
+                                                {uploadArchiveData.archive.name}
                                             </p>
 
                                             <p className="mt-1 text-xs text-onSurface/60">
-                                                {formatFileSize(file.size)}
+                                                {formatFileSize(
+                                                    uploadArchiveData.archive
+                                                        .size,
+                                                )}
                                             </p>
                                         </div>
 
@@ -493,7 +519,7 @@ const GameVersionImportModal = ({
                                             type="button"
                                             onClick={(event) => {
                                                 event.stopPropagation();
-                                                setFile(null);
+                                                onFileChange(null);
                                                 if (fileInputRef.current) {
                                                     fileInputRef.current.value =
                                                         '';
@@ -622,11 +648,11 @@ const GameVersionImportModal = ({
                                         </span>
                                     </div>
 
-                                    {report.validated_at && (
+                                    {report.validatedAt && (
                                         <p className="mt-3 text-xs text-onSurface/50">
                                             Validated on{' '}
                                             {new Date(
-                                                report.validated_at,
+                                                report.validatedAt,
                                             ).toLocaleString()}
                                         </p>
                                     )}
@@ -874,7 +900,7 @@ const GameVersionImportModal = ({
                             <Button
                                 type="button"
                                 onClick={handleUpload}
-                                disabled={!file}
+                                disabled={!uploadArchiveData.archive}
                                 variant="primary"
                                 appearance="solid"
                                 size="lg"

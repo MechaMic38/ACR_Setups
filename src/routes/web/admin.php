@@ -18,7 +18,7 @@ Route::get('/categories', [CategoryController::class, 'adminIndex'])
 
 Route::get(
     '/game-versions',
-    fn () => Inertia::render('admin/game-versions/index')
+    fn () => Inertia::render('admin/game-version-index')
 )->name('game-versions.index');
 
 // Locations
