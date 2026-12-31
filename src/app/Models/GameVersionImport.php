@@ -24,16 +24,24 @@ use MongoDB\Laravel\Eloquent\Model;
 #[Table(name: 'game_version_imports')]
 #[Fillable([
     'status',
+
     'version_name',
     'version_number',
+
     'disk',
     'archive_path',
     'original_filename',
     'file_size',
     'uploaded_by',
+
+    'processing_stage',
+    'failed_stage',
+
     'started_at',
-    'completed_at',
     'validated_at',
+    'completed_at',
+    'archive_deleted_at',
+
     'errors',
     'warnings',
     'stats',
@@ -51,9 +59,12 @@ class GameVersionImport extends Model
             'status' => GameVersionImportStatusEnum::class,
             'version_number' => 'integer',
             'file_size' => 'integer',
+
             'started_at' => 'datetime',
             'completed_at' => 'datetime',
             'validated_at' => 'datetime',
+            'archive_deleted_at' => 'datetime',
+
             'errors' => 'array',
             'warnings' => 'array',
             'stats' => 'array',

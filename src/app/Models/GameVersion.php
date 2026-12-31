@@ -39,7 +39,9 @@ class GameVersion extends Model
     protected function casts(): array
     {
         return [
+            'number' => 'integer',
             'is_current' => 'boolean',
+            'released_at' => 'datetime',
         ];
     }
 
