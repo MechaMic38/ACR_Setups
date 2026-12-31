@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\GameVersionImportStageEnum;
 use App\Enums\GameVersionImportStatusEnum;
 use App\Exceptions\GameVersionImportException;
 use App\Http\Controllers\Controller;
@@ -26,6 +27,9 @@ class GameVersionImportController extends Controller
 
     private const DISK = 'game_imports';
 
+    /**
+     * Retrieves a collection of game version imports.
+     */
     public function index(Request $request)
     {
         $validated = $request->validate([
@@ -47,6 +51,9 @@ class GameVersionImportController extends Controller
         return GameVersionImportSummaryResource::collection($imports);
     }
 
+    /**
+     * Retrieves a game version import data.
+     */
     public function show(GameVersionImport $import)
     {
         return new GameVersionImportDetailResource($import);
@@ -134,7 +141,7 @@ class GameVersionImportController extends Controller
             ->whereNotNull('archive_path')
             ->update([
                 'status' => GameVersionImportStatusEnum::PROCESSING,
-                'processing_stage' => 'validation',
+                'processing_stage' => GameVersionImportStageEnum::VALIDATION,
                 'failed_stage' => null,
 
                 'started_at' => now(),
@@ -157,14 +164,11 @@ class GameVersionImportController extends Controller
 
         $import->refresh();
 
-        $workspace = storage_path(
-            "app/temp/game-version-imports/{$import->id}"
-        );
-
         try {
-            $result = $this->withExtractedArchive(
-                $import,
-                fn (string $path) => $this->importService->import(
+            $result = $this->archiveService->withExtractedArchive(
+                disk: $import->disk,
+                archivePath: $import->archive_path,
+                callback: fn (string $path) => $this->importService->import(
                     path: $path,
                     dryRun: true,
                 ),
@@ -195,7 +199,7 @@ class GameVersionImportController extends Controller
             $import->update([
                 'status' => GameVersionImportStatusEnum::FAILED,
                 'processing_stage' => null,
-                'failed_stage' => 'validation',
+                'failed_stage' => GameVersionImportStageEnum::VALIDATION,
                 'errors' => $e->errors,
                 'completed_at' => now(),
             ]);
@@ -211,7 +215,7 @@ class GameVersionImportController extends Controller
             $import->update([
                 'status' => GameVersionImportStatusEnum::FAILED,
                 'processing_stage' => null,
-                'failed_stage' => 'validation',
+                'failed_stage' => GameVersionImportStageEnum::VALIDATION,
                 'errors' => ['An unexpected error occurred during validation.'],
                 'completed_at' => now(),
             ]);
@@ -220,8 +224,6 @@ class GameVersionImportController extends Controller
                 'message' => 'Unable to process the game version archive.',
             ], 500);
 
-        } finally {
-            File::deleteDirectory($workspace);
         }
     }
 
@@ -249,7 +251,7 @@ class GameVersionImportController extends Controller
             ->whereNotNull('validated_at')
             ->update([
                 'status' => GameVersionImportStatusEnum::PROCESSING,
-                'processing_stage' => 'import',
+                'processing_stage' => GameVersionImportStageEnum::IMPORT,
                 'failed_stage' => null,
 
                 'started_at' => now(),
@@ -268,9 +270,10 @@ class GameVersionImportController extends Controller
 
         try {
             // 1. Download, extract and execute the actual import.
-            $result = $this->withExtractedArchive(
-                $import,
-                fn (string $path) => $this->importService->import(
+            $result = $this->archiveService->withExtractedArchive(
+                disk: $import->disk,
+                archivePath: $import->archive_path,
+                callback: fn (string $path) => $this->importService->import(
                     path: $path,
                     number: $import->version_number,
                     dryRun: false,
@@ -302,7 +305,7 @@ class GameVersionImportController extends Controller
             $import->update([
                 'status' => GameVersionImportStatusEnum::FAILED,
                 'processing_stage' => null,
-                'failed_stage' => 'import',
+                'failed_stage' => GameVersionImportStageEnum::IMPORT,
                 'errors' => $e->errors,
                 'completed_at' => now(),
             ]);
@@ -318,7 +321,7 @@ class GameVersionImportController extends Controller
             $import->update([
                 'status' => GameVersionImportStatusEnum::FAILED,
                 'processing_stage' => null,
-                'failed_stage' => 'import',
+                'failed_stage' => GameVersionImportStageEnum::IMPORT,
                 'errors' => [
                     'An unexpected error occurred during the import.',
                 ],
@@ -334,9 +337,7 @@ class GameVersionImportController extends Controller
     public function destroyArchive(
         GameVersionImport $import,
     ): JsonResponse {
-        $status = $import->status instanceof GameVersionImportStatusEnum
-            ? $import->status
-            : GameVersionImportStatusEnum::from($import->status);
+        $status = $import->status;
 
         if ($status === GameVersionImportStatusEnum::PROCESSING) {
             return response()->json([
@@ -344,10 +345,12 @@ class GameVersionImportController extends Controller
             ], 409);
         }
 
-        if (! in_array($status, [
+        $deletableStatuses = [
             GameVersionImportStatusEnum::COMPLETED,
             GameVersionImportStatusEnum::FAILED,
-        ], true)) {
+        ];
+
+        if (! in_array($status, $deletableStatuses, true)) {
             return response()->json([
                 'message' => 'Only completed or failed imports can have their archives deleted.',
             ], 409);
@@ -378,69 +381,5 @@ class GameVersionImportController extends Controller
             'message' => 'Archive deleted successfully.',
             'data' => new GameVersionImportDetailResource($import->fresh()),
         ]);
-    }
-
-    /**
-     * Download and extract an import archive, then execute a callback.
-     *
-     * The temporary workspace is automatically deleted afterward.
-     */
-    private function withExtractedArchive(
-        GameVersionImport $import,
-        callable $callback,
-    ): mixed {
-        $workspace = storage_path(
-            "app/temp/game-version-imports/{$import->getKey()}"
-        );
-
-        try {
-            File::ensureDirectoryExists($workspace);
-
-            // 1. Download the archive.
-            $archivePath = "{$workspace}/archive.zip";
-
-            $stream = Storage::disk($import->disk)
-                ->readStream($import->archive_path);
-
-            if (! is_resource($stream)) {
-                throw new \RuntimeException(
-                    'Unable to retrieve the uploaded archive.'
-                );
-            }
-
-            try {
-                $output = fopen($archivePath, 'wb');
-
-                if (! is_resource($output)) {
-                    throw new \RuntimeException(
-                        'Unable to create the local archive.'
-                    );
-                }
-
-                try {
-                    if (stream_copy_to_stream($stream, $output) === false) {
-                        throw new \RuntimeException(
-                            'Unable to download the archive.'
-                        );
-                    }
-                } finally {
-                    fclose($output);
-                }
-            } finally {
-                fclose($stream);
-            }
-
-            // 2. Extract the archive.
-            $extractedPath = $this->archiveService->extract(
-                archivePath: $archivePath,
-                destination: "{$workspace}/extracted",
-            );
-
-            // 3. Execute the requested operation.
-            return $callback($extractedPath);
-
-        } finally {
-            File::deleteDirectory($workspace);
-        }
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\GameVersionImportStageEnum;
 use App\Enums\GameVersionImportStatusEnum;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -66,6 +67,9 @@ class GameVersionImport extends Model
     {
         return [
             'status' => GameVersionImportStatusEnum::class,
+            'processing_stage' => GameVersionImportStageEnum::class,
+            'failed_stage' => GameVersionImportStageEnum::class,
+
             'version_number' => 'integer',
             'file_size' => 'integer',
 
