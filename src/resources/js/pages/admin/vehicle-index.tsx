@@ -159,6 +159,7 @@ const VehicleIndex = ({
             },
             onError: (error) => {
                 console.error('Error fetching vehicles:', error);
+                setIsInitialLoading(false);
             },
         });
     };

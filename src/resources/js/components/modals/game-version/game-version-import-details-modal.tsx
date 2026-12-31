@@ -364,12 +364,12 @@ const GameVersionImportDetailsModal = ({
 
                                         <div className="min-w-0 flex-1">
                                             <p className="truncate font-medium text-onSurface">
-                                                {details.filename}
+                                                {details.fileName}
                                             </p>
 
                                             <p className="mt-1 text-xs text-onSurface/50">
                                                 {formatFileSize(
-                                                    details.file_size,
+                                                    details.fileSize,
                                                 )}
                                             </p>
                                         </div>

@@ -19,6 +19,11 @@ use Throwable;
 
 class GameVersionImportController extends Controller
 {
+    public function __construct(
+        private readonly GameVersionArchiveService $archiveService,
+        private readonly GameVersionImportService $importService,
+    ) {}
+
     private const DISK = 'game_imports';
 
     public function index(Request $request)
@@ -119,8 +124,6 @@ class GameVersionImportController extends Controller
      */
     public function dryRun(
         GameVersionImport $import,
-        GameVersionArchiveService $archiveService,
-        GameVersionImportService $importService,
     ): JsonResponse {
         $claimed = GameVersionImport::query()
             ->whereKey($import->getKey())
@@ -161,8 +164,7 @@ class GameVersionImportController extends Controller
         try {
             $result = $this->withExtractedArchive(
                 $import,
-                $archiveService,
-                fn (string $path) => $importService->import(
+                fn (string $path) => $this->importService->import(
                     path: $path,
                     dryRun: true,
                 ),
@@ -228,8 +230,6 @@ class GameVersionImportController extends Controller
      */
     public function run(
         GameVersionImport $import,
-        GameVersionArchiveService $archiveService,
-        GameVersionImportService $importService,
     ): JsonResponse {
         // A validated import must have a resolved version.
         if (
@@ -270,8 +270,7 @@ class GameVersionImportController extends Controller
             // 1. Download, extract and execute the actual import.
             $result = $this->withExtractedArchive(
                 $import,
-                $archiveService,
-                fn (string $path) => $importService->import(
+                fn (string $path) => $this->importService->import(
                     path: $path,
                     number: $import->version_number,
                     dryRun: false,
@@ -388,7 +387,6 @@ class GameVersionImportController extends Controller
      */
     private function withExtractedArchive(
         GameVersionImport $import,
-        GameVersionArchiveService $archiveService,
         callable $callback,
     ): mixed {
         $workspace = storage_path(
@@ -433,7 +431,7 @@ class GameVersionImportController extends Controller
             }
 
             // 2. Extract the archive.
-            $extractedPath = $archiveService->extract(
+            $extractedPath = $this->archiveService->extract(
                 archivePath: $archivePath,
                 destination: "{$workspace}/extracted",
             );

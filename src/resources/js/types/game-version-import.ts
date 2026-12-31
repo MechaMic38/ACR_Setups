@@ -21,8 +21,8 @@ export interface GameVersionImport {
     id: string;
     status: GameVersionImportStatus;
 
-    filename: string;
-    file_size: number;
+    fileName: string;
+    fileSize: number;
     archiveAvailable: boolean;
     archiveDeletedAt: string | null;
 

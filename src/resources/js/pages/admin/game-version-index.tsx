@@ -472,7 +472,7 @@ const GameVersionIndex = () => {
                                                         <h3 className="font-semibold text-onSurface">
                                                             {item.version
                                                                 ?.name ??
-                                                                item.filename}
+                                                                item.fileName}
                                                         </h3>
 
                                                         <span
@@ -494,12 +494,12 @@ const GameVersionIndex = () => {
                                                         )}
 
                                                         <span className="truncate">
-                                                            {item.filename}
+                                                            {item.fileName}
                                                         </span>
 
                                                         <span>
                                                             {formatFileSize(
-                                                                item.file_size,
+                                                                item.fileSize,
                                                             )}
                                                         </span>
 
