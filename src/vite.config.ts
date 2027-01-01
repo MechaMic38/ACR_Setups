@@ -29,6 +29,7 @@ export default defineConfig(({ mode }) => {
             tailwindcss(),
             wayfinder({
                 formVariants: true,
+                skipDatabase: true,
             }),
         ]),
         server: {

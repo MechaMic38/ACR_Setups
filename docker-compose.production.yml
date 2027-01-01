@@ -1,0 +1,20 @@
+services:
+    # Production application: PHP-Apache + Laravel
+    app:
+        image: acr-setups:production
+        build:
+            context: .
+            dockerfile: ./docker/production.dockerfile
+
+        env_file:
+            - ./.env.production
+
+        environment:
+            APP_ENV: production
+            APP_DEBUG: "false"
+            LOG_CHANNEL: stderr
+
+        restart: unless-stopped
+
+        ports:
+            - "10000:10000"
