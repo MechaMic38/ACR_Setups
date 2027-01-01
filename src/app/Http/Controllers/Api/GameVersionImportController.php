@@ -24,8 +24,6 @@ class GameVersionImportController extends Controller
         private readonly GameVersionImportService $importService,
     ) {}
 
-    private const DISK = config('game.imports.disk');
-
     /**
      * Retrieves a collection of game version imports.
      */
@@ -78,7 +76,7 @@ class GameVersionImportController extends Controller
 
         $directory = "imports/{$id}";
 
-        $path = Storage::disk(self::DISK)->putFileAs(
+        $path = Storage::disk(config('game.imports.disk'))->putFileAs(
             $directory,
             $file,
             'archive.zip',
@@ -96,7 +94,7 @@ class GameVersionImportController extends Controller
                 'version_name' => null,
                 'version_number' => null,
 
-                'disk' => self::DISK,
+                'disk' => config('game.imports.disk'),
                 'archive_path' => $path,
                 'original_filename' => $file->getClientOriginalName(),
                 'file_size' => $file->getSize(),
@@ -114,7 +112,7 @@ class GameVersionImportController extends Controller
             ]);
         } catch (Throwable $e) {
             // Avoid leaving an orphaned archive.
-            Storage::disk(self::DISK)->delete($path);
+            Storage::disk(config('game.imports.disk'))->delete($path);
 
             throw $e;
         }
