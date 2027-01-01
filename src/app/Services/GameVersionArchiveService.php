@@ -14,9 +14,9 @@ class GameVersionArchiveService
      * Download and extract an archive, execute a callback,
      * and automatically clean up the temporary workspace.
      *
-     * @param string $disk The storage disk from which to retrieve the archive.
-     * @param string $archivePath The path to the archive file.
-     * @param callable $callback Callback that receives the path to the extracted archive folder.
+     * @param  string  $disk  The storage disk from which to retrieve the archive.
+     * @param  string  $archivePath  The path to the archive file.
+     * @param  callable  $callback  Callback that receives the path to the extracted archive folder.
      */
     public function withExtractedArchive(
         string $disk,
@@ -49,9 +49,9 @@ class GameVersionArchiveService
     /**
      * Download an archive from a storage disk to local storage.
      *
-     * @param string $disk The storage disk from which to retrieve the archive.
-     * @param string $archivePath The path to the archive file.
-     * @param string $destination The destination path on the local storage.
+     * @param  string  $disk  The storage disk from which to retrieve the archive.
+     * @param  string  $archivePath  The path to the archive file.
+     * @param  string  $destination  The destination path on the local storage.
      */
     private function download(
         string $disk,
@@ -92,13 +92,13 @@ class GameVersionArchiveService
     /**
      * Extract a ZIP archive into a destination directory.
      *
-     * @param string $archivePath The path to the archive file.
-     * @param string $destination The destination path on the local storage.
+     * @param  string  $archivePath  The path to the archive file.
+     * @param  string  $destination  The destination path on the local storage.
      * @return string Path to the extracted archive files.
      */
     public function extract(string $archivePath, string $destination): string
     {
-        $zip = new ZipArchive();
+        $zip = new ZipArchive;
 
         if ($zip->open($archivePath) !== true) {
             throw new RuntimeException('Unable to open the ZIP archive.');
@@ -158,6 +158,7 @@ class GameVersionArchiveService
 
                 if (str_ends_with($name, '/')) {
                     File::ensureDirectoryExists($target);
+
                     continue;
                 }
 

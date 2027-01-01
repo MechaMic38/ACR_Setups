@@ -6,16 +6,9 @@
 // ===========================================================================
 
 export type GameVersionImportStatus =
-    | 'pending'
-    | 'processing'
-    | 'validated'
-    | 'completed'
-    | 'failed';
+    'pending' | 'processing' | 'validated' | 'completed' | 'failed';
 
-export type GameVersionImportStage =
-    | 'validation'
-    | 'import'
-    | null;
+export type GameVersionImportStage = 'validation' | 'import' | null;
 
 export interface GameVersionImport {
     id: string;

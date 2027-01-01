@@ -36,4 +36,3 @@ Route::get('/users', [UserController::class, 'adminIndex'])
 // Vehicles
 Route::get('/vehicles', [VehicleController::class, 'adminIndex'])
     ->name('vehicles.index');
-

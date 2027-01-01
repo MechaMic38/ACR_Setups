@@ -67,8 +67,8 @@ export default function VehicleIndex() {
             {
                 onSuccess: (response) => setVehicles(response.data.data),
                 onError: (err) => {
-                    console.error("Error while loading vehicles", err);
-                }
+                    console.error('Error while loading vehicles', err);
+                },
             },
         );
     }, []);

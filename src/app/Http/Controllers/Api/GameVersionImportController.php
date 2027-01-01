@@ -13,7 +13,6 @@ use App\Services\GameVersionArchiveService;
 use App\Services\GameVersionImportService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Throwable;
@@ -25,7 +24,7 @@ class GameVersionImportController extends Controller
         private readonly GameVersionImportService $importService,
     ) {}
 
-    private const DISK = 'game_imports';
+    private const DISK = config('game.imports.disk');
 
     /**
      * Retrieves a collection of game version imports.

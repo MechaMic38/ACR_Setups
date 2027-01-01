@@ -22,7 +22,8 @@ class AccountController extends Controller
     /**
      * Display account-level settings.
      */
-    public function edit(Request $request): Response {
+    public function edit(Request $request): Response
+    {
         $user = $request->user();
 
         return Inertia::render('settings/account', [
@@ -39,7 +40,8 @@ class AccountController extends Controller
      *
      * This supports password-based accounts only.
      */
-    public function destroy(ProfileDeleteRequest $request): RedirectResponse {
+    public function destroy(ProfileDeleteRequest $request): RedirectResponse
+    {
         $request->validated();
 
         $user = $request->user();
