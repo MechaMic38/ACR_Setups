@@ -24,7 +24,7 @@ export default function VehicleCard({
     };
 
     const baseClasses =
-        'bg-surfaceContainer rounded-xl border border-surfaceContainerHigh overflow-hidden group';
+        'cursor-pointer bg-surfaceContainer rounded-xl border border-surfaceContainerHigh overflow-hidden group';
     const selectionClasses = selected
         ? 'ring-2 ring-primary border-primary/30'
         : 'hover:border-primary/30';

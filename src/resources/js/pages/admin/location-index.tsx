@@ -138,6 +138,7 @@ const LocationIndex = ({ page, surface_type }: LocationIndexProps) => {
             },
             onError: (error) => {
                 console.error('Error fetching locations:', error);
+                setIsInitialLoading(false);
             },
         });
     };

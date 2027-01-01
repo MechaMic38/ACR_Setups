@@ -1,5 +1,6 @@
 # Build arguments
 ARG PHP_VERSION=8.5.13
+ARG COMPOSER_VERSION=2.11.4
 ARG PIE_VERSION=1.6.0
 ARG NODE_VERSION=26.13.1
 
@@ -8,6 +9,9 @@ FROM ghcr.io/php/pie:${PIE_VERSION}-bin AS pie
 
 # Node.js binaries and npm
 FROM node:${NODE_VERSION}-trixie-slim AS node
+
+# Composer
+FROM composer:${COMPOSER_VERSION} AS composer
 
 # PHP + Apache
 FROM php:${PHP_VERSION}-apache-trixie
@@ -23,7 +27,7 @@ RUN ln -sf /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
     && ln -sf /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
 
 # Copy Composer and PIE
-COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
+COPY --from=composer /usr/bin/composer /usr/local/bin/composer
 COPY --from=pie /pie /usr/local/bin/pie
 
 # Create the Laravel group and user
@@ -49,6 +53,7 @@ RUN apt-get update && \
         libjpeg62-turbo-dev \
         libpng-dev \
         libssl-dev \
+        libtool \
         libxml2-dev \
         libzip-dev \
         pkg-config \
@@ -92,5 +97,9 @@ RUN mkdir -p /var/www/html && \
 # Configure Apache
 COPY ./docker/apache/000-default.conf \
     /etc/apache2/sites-available/000-default.conf
+
+# Configure PHP upload limits
+COPY ./docker/php/uploads.ini \
+    /usr/local/etc/php/conf.d/zz-uploads.ini
 
 WORKDIR /var/www/html

@@ -38,6 +38,12 @@ return [
             'report' => false,
         ],
 
+        'game_imports' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/game-imports'),
+            'throw' => true,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

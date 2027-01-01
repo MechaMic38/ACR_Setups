@@ -16,6 +16,11 @@ Route::get('/dashboard', function () {
 Route::get('/categories', [CategoryController::class, 'adminIndex'])
     ->name('categories.index');
 
+Route::get(
+    '/game-versions',
+    fn () => Inertia::render('admin/game-version-index')
+)->name('game-versions.index');
+
 // Locations
 Route::get('/locations', [LocationController::class, 'adminIndex'])
     ->name('locations.index');
@@ -31,4 +36,3 @@ Route::get('/users', [UserController::class, 'adminIndex'])
 // Vehicles
 Route::get('/vehicles', [VehicleController::class, 'adminIndex'])
     ->name('vehicles.index');
-

@@ -15,11 +15,21 @@ class TireController extends Controller
      */
     public function index(Request $request): ResourceCollection
     {
+        $validated = $request->validate([
+            'type' => ['sometimes', 'string'],
+            'ids' => ['sometimes', 'array', 'max:100'],
+            'ids.*' => ['required', 'string', 'distinct'],
+        ]);
+
         $tires = Tire::query()
-            // Filter by type (exact match)
-            ->when($request->type, function ($query, $type) {
-                $query->where('type', $type);
-            })
+            ->when(
+                array_key_exists('ids', $validated),
+                fn ($query) => $query->whereIn('_id', $validated['ids'])
+            )
+            ->when(
+                $validated['type'] ?? null,
+                fn ($query, $type) => $query->where('type', $type)
+            )
             ->get();
 
         return TireResource::collection($tires);

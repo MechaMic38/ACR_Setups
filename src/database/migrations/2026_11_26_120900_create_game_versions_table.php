@@ -19,6 +19,10 @@ return new class extends Migration
                 'partialFilterExpression' => ['is_current' => true],
             ]);
         });
+
+        Schema::create('game_version_imports', function (Blueprint $collection) {
+            // Nothing to do
+        });
     }
 
     /**
@@ -26,6 +30,7 @@ return new class extends Migration
      */
     public function down(): void
     {
+        Schema::dropIfExists('game_version_imports');
         Schema::dropIfExists('game_versions');
     }
 };

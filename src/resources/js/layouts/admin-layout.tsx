@@ -5,6 +5,7 @@ import { Link, usePage } from '@inertiajs/react';
 import { BsTools } from 'react-icons/bs';
 import {
     FiChevronDown,
+    FiDatabase,
     FiLogOut,
     FiMapPin,
     FiMenu,
@@ -18,6 +19,7 @@ import { MdOutlineDashboard } from 'react-icons/md';
 
 import * as webAdminMainRoutes from '@/routes/admin';
 import * as webAdminCategoryRoutes from '@/routes/admin/categories';
+import * as webAdminGameVersionRoutes from '@/routes/admin/game-versions';
 import * as webAdminLocationRoutes from '@/routes/admin/locations';
 import * as webAdminManufacturerRoutes from '@/routes/admin/manufacturers';
 import * as webAdminUserRoutes from '@/routes/admin/users';
@@ -86,6 +88,15 @@ export default function AdminLayout({ children }: PropsWithChildren) {
             href: webAdminUserRoutes.index(),
             icon: FiUsers,
             current: isCurrentRoute(webAdminUserRoutes.index.url(), true),
+        },
+        {
+            name: 'Game Versions',
+            href: webAdminGameVersionRoutes.index(),
+            icon: FiDatabase,
+            current: isCurrentRoute(
+                webAdminGameVersionRoutes.index.url(),
+                true,
+            ),
         },
     ];
 

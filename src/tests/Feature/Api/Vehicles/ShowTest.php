@@ -1,7 +1,12 @@
 <?php
 
+use App\Models\GameVersion;
 use Illuminate\Support\Facades\Storage;
 use Tests\Support\VehicleTestData;
+
+beforeEach(function () {
+    GameVersion::factory()->current()->create();
+});
 
 it('allows guests to retrieve an individual vehicle with its relationships', function () {
     $vehicle = VehicleTestData::create([

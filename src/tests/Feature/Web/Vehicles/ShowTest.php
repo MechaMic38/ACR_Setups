@@ -1,7 +1,12 @@
 <?php
 
+use App\Models\GameVersion;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\VehicleTestData;
+
+beforeEach(function () {
+    GameVersion::factory()->current()->create();
+});
 
 it('renders the vehicle page with its resource and relationships', function () {
     $vehicle = VehicleTestData::create();

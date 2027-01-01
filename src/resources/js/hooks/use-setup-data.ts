@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
 
-import type { Location, Tire } from '@/types/catalog';
+import { PaginatedData } from '@/types';
+import type { Tire } from '@/types/catalog';
 import { SetupDetail } from '@/types/setup';
 import type { SetupBlueprint } from '@/types/setup-blueprint';
 import type { SetupDefinition } from '@/types/setup-definition';
 
-import * as apiLocationRoutes from '@/routes/api/locations';
 import * as apiBlueprintRoutes from '@/routes/api/setup-blueprints';
 import * as apiDefinitionRoutes from '@/routes/api/setup-definitions';
 import * as apiSetupRoutes from '@/routes/api/setups';
+import * as apiTireRoutes from '@/routes/api/tires';
 
 import useAxiosForm from '@/hooks/use-axios-form';
 
@@ -34,8 +35,9 @@ export default function useSetupData(setupId: string): UseSetupDataResult {
         useAxiosForm<SetupBlueprint>([]);
     const { get: getDefinition, isProcessing: isProcessingDefinition } =
         useAxiosForm<SetupDefinition>([]);
-    const { get: getLocation, isProcessing: isProcessingLocation } =
-        useAxiosForm<Location>([]);
+    const { get: getTires, isProcessing: isProcessingTires } = useAxiosForm<
+        PaginatedData<Tire>
+    >([]);
 
     const [setup, setSetup] = useState<SetupDetail | null>(null);
     const [blueprint, setBlueprint] = useState<SetupBlueprint | null>(null);
@@ -76,14 +78,15 @@ export default function useSetupData(setupId: string): UseSetupDataResult {
                     },
                 );
 
-                getLocation(
-                    apiLocationRoutes.show.url(savedSetup.location.id, {
-                        query: { with_tires: true },
+                getTires(
+                    apiTireRoutes.index.url({
+                        query: {
+                            ids: savedSetup.location.tireCompoundIds,
+                        },
                     }),
                     {
-                        onSuccess: (locationResponse) => {
-                            setTires(locationResponse.data.tires ?? []);
-                        },
+                        onSuccess: (tiresResponse) =>
+                            setTires(tiresResponse.data.data),
                     },
                 );
             },
@@ -98,7 +101,7 @@ export default function useSetupData(setupId: string): UseSetupDataResult {
         !setup ||
         isProcessingBlueprint ||
         isProcessingDefinition ||
-        isProcessingLocation;
+        isProcessingTires;
 
     const hasMissingAsset =
         Boolean(setup) && !isLoading && (!blueprint || !definition);

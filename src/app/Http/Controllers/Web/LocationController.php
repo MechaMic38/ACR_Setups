@@ -3,14 +3,17 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
-use App\Http\Resources\LocationResource;
-use App\Models\Location;
+use App\Services\Catalog\LocationCatalogService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class LocationController extends Controller
 {
+    public function __construct(
+        private readonly LocationCatalogService $locationCatalog,
+    ) {}
+
     /**
      * Display a listing of the resource.
      */
@@ -35,7 +38,7 @@ class LocationController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Location $location, Request $request)
+    public function show(string $location, Request $request): Response
     {
         $data = $request->validate([
             'page' => 'integer|min:1',
@@ -43,7 +46,10 @@ class LocationController extends Controller
         ]);
 
         return Inertia::render('public/location-show', [
-            'location' => new LocationResource($location),
+            'location' => $this->locationCatalog->show(
+                $location,
+                $request,
+            ),
             'page' => $data['page'] ?? null,
             'vehicle_id' => $data['vehicle_id'] ?? null,
         ]);

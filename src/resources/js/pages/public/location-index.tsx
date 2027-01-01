@@ -45,6 +45,9 @@ export default function LocationIndex() {
             onSuccess: (response) => {
                 setLocations(response.data.data);
             },
+            onError: (err) => {
+                console.error('Error while loading locations', err);
+            },
         });
     };
 

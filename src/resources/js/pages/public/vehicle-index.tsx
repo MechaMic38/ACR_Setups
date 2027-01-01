@@ -66,6 +66,9 @@ export default function VehicleIndex() {
             apiVehicleRoutes.index.url({ query: { paginate: false } }),
             {
                 onSuccess: (response) => setVehicles(response.data.data),
+                onError: (err) => {
+                    console.error('Error while loading vehicles', err);
+                },
             },
         );
     }, []);

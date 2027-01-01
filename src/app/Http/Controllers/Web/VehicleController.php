@@ -3,14 +3,17 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
-use App\Http\Resources\VehicleResource;
-use App\Models\Vehicle;
+use App\Services\Catalog\VehicleCatalogService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class VehicleController extends Controller
 {
+    public function __construct(
+        private readonly VehicleCatalogService $vehicleCatalog,
+    ) {}
+
     /**
      * Display a listing of the resource.
      */
@@ -36,17 +39,17 @@ class VehicleController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Vehicle $vehicle, Request $request)
-    {
+    public function show(
+        string $vehicle,
+        Request $request,
+    ): Response {
         $data = $request->validate([
             'page' => 'integer|min:1',
             'location_id' => 'string',
         ]);
 
-        $vehicle->load(['category', 'manufacturer']);
-
         return Inertia::render('public/vehicle-show', [
-            'vehicle' => new VehicleResource($vehicle),
+            'vehicle' => $this->vehicleCatalog->show($vehicle, $request),
             'page' => $data['page'] ?? null,
             'location_id' => $data['location_id'] ?? null,
         ]);

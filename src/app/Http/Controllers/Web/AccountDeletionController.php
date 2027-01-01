@@ -23,7 +23,8 @@ class AccountDeletionController extends Controller
      * Request or resend an email-based deletion confirmation link.
      * This endpoint is only for accounts without a local password.
      */
-    public function request(Request $request): RedirectResponse {
+    public function request(Request $request): RedirectResponse
+    {
         /** @var User $user */
         $user = $request->user();
 
@@ -36,7 +37,8 @@ class AccountDeletionController extends Controller
      * Display a confirmation page without consuming the token. This avoids
      * automatic link scanners deleting an account simply by opening the URL.
      */
-    public function show(string $token): Response {
+    public function show(string $token): Response
+    {
         $user = $this->accountDeletionService->findPendingUser($token);
 
         return Inertia::render('auth/confirm-account-deletion', [
