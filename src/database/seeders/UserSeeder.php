@@ -17,9 +17,9 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
-        $adminName = env('ADMIN_NAME', 'DevAdmin');
-        $adminEmail = env('ADMIN_EMAIL', 'devadmin@example.com');
-        $adminPassword = env('ADMIN_PASSWORD', 'devpassword');
+        $adminName = env('ADMIN_NAME');
+        $adminEmail = env('ADMIN_EMAIL');
+        $adminPassword = env('ADMIN_PASSWORD');
 
         // Create default admin user
         $admin = new User;

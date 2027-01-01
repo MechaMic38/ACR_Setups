@@ -16,7 +16,7 @@ FROM composer:${COMPOSER_VERSION} AS composer
 # PHP + Apache
 FROM php:${PHP_VERSION}-apache-trixie
 
-ARG MONGODB_EXTENSION_VERSION=2.5.8
+ARG MONGODB_EXTENSION_VERSION=2.5.11
 
 # Copy Node.js and npm from the Node image
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
