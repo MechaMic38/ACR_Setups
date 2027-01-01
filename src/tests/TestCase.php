@@ -40,6 +40,8 @@ abstract class TestCase extends BaseTestCase
         }
 
         parent::setUp();
+
+        $this->withoutVite();
     }
 
     protected function skipUnlessFortifyHas(string $feature, ?string $message = null): void
